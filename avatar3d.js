@@ -229,7 +229,7 @@ const A3D=(()=>{
       if(v.acena>0){v.acena-=.032;P.bracoD.rotation.z=2.55+Math.sin(t/110)*.25;P.bracoD.rotation.x=-.2;P.anteD.rotation.x=0;P.anteD.rotation.z=Math.sin(t/95)*.45}
       else{P.bracoD.rotation.z=.17+b*.025;P.bracoD.rotation.x=-Math.sin(s*.9)*.05;P.anteD.rotation.x=-.12;P.anteD.rotation.z=0}
       v.pisca-=.032;const fe=v.pisca<0&&v.pisca>-.12;if(v.pisca<-.12)v.pisca=2+Math.random()*3.5;P.olhos.forEach(o=>o.scale.y=fe?.12:1);
-      const k=CAM[v.p];R.setSize(k.w*v.dpr,k.h*v.dpr,false);R.render(v.S,camera(v.p));v.ctx.clearRect(0,0,v.cv.width,v.cv.height);v.ctx.drawImage(R.domElement,0,0)})}
+      const k=CAM[v.p];R.setSize(k.w,k.h,false);R.render(v.S,camera(v.p));v.ctx.clearRect(0,0,v.cv.width,v.cv.height);v.ctx.drawImage(R.domElement,0,0,v.cv.width,v.cv.height)})}
   return{ok:true,img,peca,vivo,parar,acenar(cv){vivos.forEach(v=>{if(v.cv===cv)v.acena=1.7})}}
 })();
 function fundoAvatar(c){const f=AV.fundo[c.fundo]||AV.fundo[0];return `radial-gradient(circle at 50% 38%,${tom(f,1.45)},${tom(f,.6)} 78%)`}
