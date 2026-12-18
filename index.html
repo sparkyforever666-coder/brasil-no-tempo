@@ -36,6 +36,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
   <button class="btn" id="jogar">▶ Jogar sozinho</button>
   <button class="btn duelo" id="duelar">⚔️ Duelo 1x1</button>
   <button class="btn sec" id="comoJogar">Como jogar</button>
+  <button class="perfil" id="perfil"><div class="avBox" id="avMenu"></div><div><b id="perfilNome">Você</b><small>✏️ Editar avatar</small></div><span class="seta">›</span></button>
   <div class="info"><span id="recorde"></span><span id="nivelTxt"></span></div>
   <div id="ajuda" class="painel" hidden>
     <p>1. Observe a imagem. Toque nela para ampliar; use dois dedos para dar zoom.</p>
@@ -128,6 +129,38 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 #oponente{position:fixed;inset:0;z-index:700;background:rgba(3,12,8,.92);display:flex;align-items:center;justify-content:center;padding:20px}
 #oponente .painel{text-align:center;max-width:420px;width:100%;animation:vira .6s ease}
 #oponente .av{font-size:4rem}
+.avatar{border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px var(--ouro),0 10px 22px rgba(0,0,0,.55);background:#0b2a1c;will-change:transform}
+.avatar svg,.avBox svg{width:100%;height:100%;display:block}
+.perfil{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:8px 12px;border-radius:16px;border:1px solid rgba(255,210,63,.35);background:rgba(0,0,0,.3);color:#fff;text-align:left;font:inherit;cursor:pointer}
+.perfil .avBox{width:58px;height:58px;flex:none}.perfil b{display:block;color:var(--ouro);font-size:1.05rem}.perfil small{opacity:.8}.perfil .seta{margin-left:auto;font-size:1.3rem;opacity:.7}
+#avatarTela{text-align:center}
+#avGrande{width:min(62vw,240px);height:min(62vw,240px);margin:10px auto 4px;touch-action:none;cursor:grab}
+.avAbasW{display:flex;gap:6px;overflow-x:auto;padding:10px 0 6px;scrollbar-width:none}.avAbasW .aba{flex:none;white-space:nowrap;padding:8px 12px}
+.avOpcoes{display:grid;gap:8px;margin-top:4px}.avOpcoes.estilo{grid-template-columns:repeat(4,1fr)}.avOpcoes.cor{grid-template-columns:repeat(5,1fr)}
+.avOpcoes .op{border:2px solid rgba(255,210,63,.25);background:rgba(0,0,0,.3);color:#fff;border-radius:12px;padding:4px;font-size:.7rem;font-weight:700}
+.avOpcoes .op .mini{display:block;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;margin-bottom:2px}.avOpcoes .op .mini svg{width:100%;height:100%;display:block}
+.avOpcoes .op.on,.avOpcoes .sw.on{border-color:var(--ouro);box-shadow:0 0 0 2px var(--ouro)}
+.avOpcoes .sw{aspect-ratio:1;border-radius:50%;border:3px solid rgba(255,255,255,.3)}
+.campoNome{width:100%;padding:12px;border-radius:12px;border:2px solid rgba(255,210,63,.4);background:rgba(0,0,0,.35);color:#fff;font-size:1rem;margin-top:8px;text-align:center}
+#avatarTela .linha .btn{flex:1}
+.opTit{font-size:1.25rem;font-weight:900;color:var(--ouro);margin-bottom:18px}
+.pts3 i{animation:pisca 1.2s infinite;font-style:normal}.pts3 i:nth-child(2){animation-delay:.2s}.pts3 i:nth-child(3){animation-delay:.4s}
+@keyframes pisca{0%,100%{opacity:.2}50%{opacity:1}}
+.vsLinha{display:flex;align-items:flex-start;justify-content:center;gap:6px}
+.lado{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;min-width:0}
+.lado b{margin-top:12px;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.lado small{opacity:.8}
+.avBox{width:min(32vw,130px);height:min(32vw,130px);position:relative;z-index:1}
+.slot{border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #3a86ff,0 10px 22px rgba(0,0,0,.55);filter:brightness(.5) saturate(.6)}
+.slot svg{width:100%;height:100%;display:block}.slot.pula{animation:pula .12s}
+@keyframes pula{from{transform:translateY(-12%)}to{transform:none}}
+.avBox.achou{filter:none;box-shadow:0 0 0 3px #3a86ff,0 0 28px rgba(58,134,255,.85),0 10px 22px rgba(0,0,0,.55)}
+.radar{position:absolute;top:0;left:50%;width:min(32vw,130px);height:min(32vw,130px);transform:translateX(-50%);pointer-events:none}
+.radar span{position:absolute;inset:0;border-radius:50%;border:2px solid var(--ouro);animation:onda 1.8s infinite ease-out}.radar span+span{animation-delay:.9s}.radar.az span{border-color:#3a86ff}
+@keyframes onda{from{transform:scale(1);opacity:.8}to{transform:scale(1.7);opacity:0}}
+.vs{align-self:center;margin-top:-30px;font-size:2rem;font-weight:900;color:#fff;text-shadow:0 3px 0 #c23b3b,0 0 14px rgba(255,80,80,.7)}
+.vs.bate{animation:bate .5s}
+@keyframes bate{0%{transform:scale(2.2)}60%{transform:scale(.9)}100%{transform:none}}
+.tempo{margin-top:14px;opacity:.7;font-variant-numeric:tabular-nums}.opRegra{opacity:.85}
 </style>
 <section id="fim" hidden>
   <h1 class="titulo3d" style="font-size:2rem" id="fimTitulo">FIM DE JOGO</h1>
@@ -137,6 +170,14 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
   <button class="btn sec" id="voltar">Menu</button>
 </section>
 <div id="viewer" hidden><button class="btn sec" id="fechar">✕ Fechar</button><img id="vimg" alt="Imagem ampliada"></div>
+<section id="avatarTela" hidden>
+  <h1 class="titulo3d" style="font-size:1.7rem">MEU AVATAR</h1>
+  <div id="avGrande"></div><div class="aviso">Arraste para girar</div>
+  <input id="avNome" class="campoNome" maxlength="16" placeholder="Seu nome no jogo" autocomplete="off">
+  <div class="avAbasW" id="avAbas"></div>
+  <div id="avOpcoes" class="avOpcoes"></div>
+  <div class="linha"><button class="btn sec" id="avSorte">🎲 Aleatório</button><button class="btn" id="avSalvar">✓ Salvar</button></div>
+</section>
 <div id="oponente" hidden><div class="painel" id="opCard"></div></div>
 </main>
 
@@ -154,7 +195,7 @@ const DIF={facil:{nome:"Fácil",fator:1},normal:{nome:"Normal",fator:2},dificil:
 const RODADAS=5;
 const guardar=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const ler=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
-const telas=["menu","jogo","fim"];
+const telas=["menu","jogo","fim","avatarTela"];
 const mostrar=id=>{telas.forEach(s=>$(s).hidden=s!==id);scrollTo(0,0)};
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 const vibra=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
@@ -299,6 +340,136 @@ function palpiteBot(b,item){
   const ano=x=>Math.max(1500,Math.min(2026,Math.round(x+gauss()*sd)));
   return{p:[lon,lat],anos:{ev:ev?ano(ev[0]):0,ob:ano(item.y)}}}
 
+/* ---------- Avatares 3D ---------- */
+const AV={
+  pele:["#fbd9bb","#eab68c","#c98c5e","#a2693f","#7a4a2a","#4f2f1c"],
+  corCab:["#1b1310","#4a2b1a","#8a5a2b","#d9a441","#b5382c","#9aa0a6","#ece6da","#3a6fd8","#d65fa0"],
+  roupa:["#1d6b45","#2e5aa8","#c23b3b","#e0a91c","#6b3fa0","#222831","#f2f2f2","#e86f2c"],
+  fundo:["#1f7a4d","#244c8f","#8f2d2d","#a87f00","#4b2d7a","#0f3b4f"],
+  cabelo:["Careca","Curto","Topete","Longo","Black","Coque","Rabo"],
+  olhos:["Normal","Feliz","Sério","Grandes"],
+  boca:["Sorriso","Risada","Neutra","Surpresa"],
+  barba:["Nenhuma","Bigode","Barba"],
+  acess:["Nenhum","Óculos","Cangaceiro","Coroa","Quepe","Boné","Palha","Cartola"]};
+const AV_PADRAO={pele:1,cabelo:1,corCab:1,olhos:0,boca:0,barba:0,acess:0,roupa:0,fundo:0};
+let avUid=0;
+function tom(h,f){const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(f>1?v+(255-v)*(f-1):v*f))));return"#"+c.map(v=>v.toString(16).padStart(2,"0")).join("")}
+function avatarSVG(c){
+  const u="a"+(++avUid),pele=AV.pele[c.pele],cab=AV.corCab[c.corCab],roupa=AV.roupa[c.roupa],fundo=AV.fundo[c.fundo];
+  const sob=c.cabelo===0?"#3a2a20":tom(cab,.8);
+  const g=(id,a,b)=>`<radialGradient id="${u}${id}" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`;
+  let tras="",frente="";const capa=`<path d="M56,92C54,52 78,38 100,38C124,38 146,52 144,92C138,70 126,60 100,58C74,60 62,70 56,92Z" fill="url(#${u}c)"/>`;
+  switch(c.cabelo){
+    case 1:frente=capa;break;
+    case 2:frente=`<path d="M60,84C56,48 86,30 112,33C134,36 147,56 144,86C136,66 120,58 100,58C80,58 66,68 60,84Z" fill="url(#${u}c)"/><path d="M82,44C90,18 128,18 136,40C118,32 98,34 82,44Z" fill="url(#${u}c)"/>`;break;
+    case 3:tras=`<path d="M50,95C46,50 72,34 100,34C128,34 154,50 150,95L158,172C138,182 62,182 42,172Z" fill="url(#${u}c)"/>`;
+      frente=`<path d="M56,88C52,50 80,38 100,38C126,38 148,52 144,88C134,64 116,56 96,58C80,62 64,72 56,88Z" fill="url(#${u}c)"/>`;break;
+    case 4:tras=`<circle cx="100" cy="80" r="62" fill="url(#${u}c)"/>`;
+      frente=[[62,74],[74,56],[92,46],[110,46],[128,56],[140,74],[84,52],[118,52]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="15" fill="url(#${u}c)"/>`).join("");break;
+    case 5:tras=`<circle cx="100" cy="34" r="17" fill="url(#${u}c)"/>`;frente=capa;break;
+    case 6:tras=`<path d="M128,62C170,70 170,142 150,166C152,132 146,98 126,82Z" fill="url(#${u}c)"/>`;frente=capa;break}
+  const olho=x=>{switch(c.olhos){
+    case 1:return`<path d="M${x-7},99Q${x},90 ${x+7},99" stroke="#2a1a12" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+    case 2:return`<ellipse cx="${x}" cy="97" rx="5" ry="4" fill="#2a1a12"/><path d="M${x-8},93L${x+8},93" stroke="${tom(pele,.75)}" stroke-width="3"/>`;
+    case 3:return`<ellipse cx="${x}" cy="96" rx="8" ry="9" fill="#fff"/><circle cx="${x+1}" cy="97" r="5" fill="#3b2a1a"/><circle cx="${x+2.6}" cy="94.5" r="1.8" fill="#fff"/>`;
+    default:return`<ellipse cx="${x}" cy="96" rx="5" ry="6.2" fill="#2a1a12"/><circle cx="${x+1.6}" cy="93.8" r="1.7" fill="#fff"/>`}};
+  const boca=[`<path d="M88,119Q100,131 112,119" stroke="#7a2e2e" stroke-width="3.2" fill="none" stroke-linecap="round"/>`,
+    `<path d="M86,117Q100,139 114,117Z" fill="#6b1f1f"/><path d="M89,118L111,118L109,122L91,122Z" fill="#fff"/>`,
+    `<path d="M92,123L108,123" stroke="#7a2e2e" stroke-width="3.2" stroke-linecap="round"/>`,
+    `<ellipse cx="100" cy="123" rx="5" ry="6.5" fill="#6b1f1f"/>`][c.boca];
+  const bigode=`<path d="M85,116Q93,108 100,113Q107,108 115,116Q107,114 100,117Q93,114 85,116Z" fill="${sob}"/>`;
+  const barba=c.barba===1?bigode:c.barba===2?`<path d="M57,100C59,142 80,151 100,151C120,151 141,142 143,100C137,126 124,135 100,135C76,135 63,126 57,100Z" fill="${sob}"/>${bigode}`:"";
+  const oculos=c.acess===1?`<g fill="rgba(200,230,255,.25)" stroke="#1c1c1c" stroke-width="3"><circle cx="84" cy="97" r="11"/><circle cx="116" cy="97" r="11"/><path d="M95,96L105,96M73,95L58,92M127,95L142,92" fill="none"/></g>`:"";
+  const ouro=`url(#${u}o)`;
+  const acess=["","",
+    `<path d="M62,62Q100,-6 138,62Z" fill="#6e4320"/><path d="M34,66Q100,10 166,66Q100,50 34,66Z" fill="#8a5a2b" stroke="#5a3515" stroke-width="2"/><path d="M100,30L104,40L114,40L106,46L109,56L100,50L91,56L94,46L86,40L96,40Z" fill="${ouro}"/>`,
+    `<path d="M64,56L62,28L78,42L90,18L100,36L110,18L122,42L138,28L136,56Z" fill="${ouro}" stroke="#8a6800" stroke-width="2"/><circle cx="100" cy="47" r="5" fill="#2e7d32"/><circle cx="80" cy="49" r="3.5" fill="#c62828"/><circle cx="120" cy="49" r="3.5" fill="#1565c0"/>`,
+    `<path d="M57,62C56,32 144,32 143,62Z" fill="#55663f"/><rect x="57" y="54" width="86" height="9" fill="#3c4a2c"/><path d="M60,62Q100,78 140,62L140,66Q100,84 60,66Z" fill="#1a1a1a"/><circle cx="100" cy="47" r="6" fill="${ouro}"/>`,
+    `<path d="M56,66C56,28 144,28 144,66Z" fill="${tom(roupa,1.15)}"/><path d="M98,62Q142,56 168,70Q142,76 100,68Z" fill="${tom(roupa,.7)}"/><circle cx="100" cy="34" r="4" fill="${tom(roupa,.6)}"/>`,
+    `<path d="M70,60C70,26 130,26 130,60Z" fill="#d4ae5e"/><rect x="70" y="48" width="60" height="8" fill="#b5382c"/><ellipse cx="100" cy="60" rx="66" ry="12" fill="#e3c27a" stroke="#b8924a" stroke-width="2"/>`,
+    `<rect x="72" y="8" width="56" height="48" rx="4" fill="#222"/><rect x="72" y="42" width="56" height="8" fill="#8f2d2d"/><ellipse cx="100" cy="57" rx="50" ry="8" fill="#141414"/>`][c.acess];
+  return `<svg viewBox="0 0 200 200" class="avsvg" xmlns="http://www.w3.org/2000/svg"><defs>${g("f",tom(fundo,1.35),tom(fundo,.55))}${g("p",tom(pele,1.12),tom(pele,.78))}${g("c",tom(cab,1.35),tom(cab,.7))}
+    <linearGradient id="${u}r" x1="0" x2="1"><stop offset="0" stop-color="${tom(roupa,1.25)}"/><stop offset="1" stop-color="${tom(roupa,.65)}"/></linearGradient>
+    <linearGradient id="${u}o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs>
+    <circle cx="100" cy="100" r="100" fill="url(#${u}f)"/>
+    <g class="av-corpo"><path d="M26,204C26,162 58,146 100,146C142,146 174,162 174,204Z" fill="url(#${u}r)"/>
+      <rect x="87" y="118" width="26" height="36" rx="10" fill="${tom(pele,.8)}"/><path d="M84,148L100,168L116,148Z" fill="${tom(pele,.9)}"/></g>
+    <g class="av-tras">${tras}</g>
+    <g class="av-cab"><ellipse cx="56" cy="98" rx="7" ry="11" fill="${tom(pele,.88)}" class="av-orE"/><ellipse cx="144" cy="98" rx="7" ry="11" fill="${tom(pele,.88)}" class="av-orD"/>
+      <ellipse cx="100" cy="92" rx="44" ry="49" fill="url(#${u}p)"/>
+      <g class="av-rosto"><circle cx="76" cy="112" r="7" fill="#ff6b6b" opacity=".22"/><circle cx="124" cy="112" r="7" fill="#ff6b6b" opacity=".22"/>
+        <path d="M76,85Q84,80 92,85M108,85Q116,80 124,85" stroke="${sob}" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+        ${olho(84)}${olho(116)}${barba}${boca}${oculos}<path class="av-nariz" d="M100,100Q95,110 99,112Q103,113 105,110" stroke="${tom(pele,.7)}" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
+      <ellipse cx="84" cy="66" rx="15" ry="9" fill="#fff" opacity=".2" class="av-brilho"/>
+      <g class="av-frente">${frente}</g><g class="av-acess">${acess}</g></g></svg>`}
+const avVivos=new Set();
+function avatarEm(el,c,opt){avVivos.forEach(a=>{if(a.el===el)avVivos.delete(a)});el.innerHTML=avatarSVG(c);el.classList.add("avatar");
+  if(opt&&opt.vivo){const s=el.querySelector("svg"),q=k=>s.querySelector(k);
+    avVivos.add({el,ph:Math.random()*6,yaw:0,arr:opt.arrastar?{v:0}:null,parts:{corpo:q(".av-corpo"),tras:q(".av-tras"),cab:q(".av-cab"),rosto:q(".av-rosto"),frente:q(".av-frente"),acess:q(".av-acess"),brilho:q(".av-brilho"),orE:q(".av-orE"),orD:q(".av-orD")}});
+    if(opt.arrastar)ligarArrasto(el);avLoop()}}
+let avRaf=0;
+function avLoop(){if(avRaf)return;const f=t=>{avRaf=0;let algum=false;
+  avVivos.forEach(a=>{if(!a.el.isConnected){avVivos.delete(a);return}
+    if(!a.el.offsetParent)return;algum=true;
+    const extra=a.el._giro||0,y=Math.sin(t/1700+a.ph)*.32+extra,b=Math.sin(t/900+a.ph),P=a.parts,tr=(e,x,yy)=>e&&e.setAttribute("transform",`translate(${x.toFixed(2)} ${(yy||0).toFixed(2)})`);
+    tr(P.corpo,y*5,b*.8);tr(P.cab,y*7,b*1.4);tr(P.rosto,y*13);tr(P.frente,y*6);tr(P.acess,y*8,-1.2*Math.max(0,b));tr(P.tras,-y*7);tr(P.brilho,-y*9);
+    P.orE&&P.orE.setAttribute("transform",`translate(${(y*6).toFixed(2)} 0)`);P.orD&&P.orD.setAttribute("transform",`translate(${(y*6).toFixed(2)} 0)`);
+    a.el.style.transform=`perspective(500px) rotateY(${(y*22).toFixed(1)}deg)`});
+  if(algum||avVivos.size)avRaf=requestAnimationFrame(f)};avRaf=requestAnimationFrame(f)}
+function ligarArrasto(el){let x0=null,g0=0;
+  el.addEventListener("pointerdown",e=>{x0=e.clientX;g0=el._giro||0;el.setPointerCapture&&el.setPointerCapture(e.pointerId)});
+  el.addEventListener("pointermove",e=>{if(x0!=null)el._giro=Math.max(-.7,Math.min(.7,g0+(e.clientX-x0)/220))});
+  const solta=()=>{x0=null;const v=()=>{el._giro*=.88;if(Math.abs(el._giro)>.01&&x0==null)requestAnimationFrame(v);else if(x0==null)el._giro=0};v()};
+  el.addEventListener("pointerup",solta);el.addEventListener("pointercancel",solta)}
+function meuAvatar(){try{return{...AV_PADRAO,...JSON.parse(ler("bnt_avatar")||"{}")}}catch(e){return{...AV_PADRAO}}}
+const meuNome=()=>ler("bnt_nome")||"Você";
+function hashTxt(s){let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))%2147483647;return h}
+function avatarBot(nome){const r=rng(hashTxt(nome)),i=n=>Math.floor(r()*n),fem=/a$/i.test(nome.split(" ")[0]);
+  return{pele:i(6),cabelo:fem?[3,4,5,6,1][i(5)]:[0,1,2,4,1][i(5)],corCab:i(6),olhos:i(4),boca:[0,0,1,2,3][i(5)],barba:fem?0:[0,0,1,2][i(4)],acess:r()<.45?1+i(7):0,roupa:i(8),fundo:i(6)}}
+function avatarAleatorio(){const r=Math.random,i=n=>Math.floor(r()*n);return{pele:i(6),cabelo:i(7),corCab:i(9),olhos:i(4),boca:i(4),barba:i(3),acess:r()<.5?i(8):0,roupa:i(8),fundo:i(6)}}
+
+/* ---------- Editor de avatar ---------- */
+let avEdit=null,avAba="pele";
+const AV_ABAS=[["pele","🎨 Pele","cor"],["cabelo","💇 Cabelo","estilo"],["corCab","🖌️ Cor do cabelo","cor"],["olhos","👀 Olhos","estilo"],["boca","👄 Boca","estilo"],["barba","🧔 Barba","estilo"],["acess","🎩 Acessório","estilo"],["roupa","👕 Roupa","cor"],["fundo","🟢 Fundo","cor"]];
+function abrirAvatar(){avEdit=meuAvatar();$("avNome").value=ler("bnt_nome")||"";if(location.hash!=="#avatar")location.hash="avatar";globo.desligar();mostrar("avatarTela");desenhaEditor()}
+function desenhaEditor(){
+  avatarEm($("avGrande"),avEdit,{vivo:true,arrastar:true});
+  $("avAbas").innerHTML=AV_ABAS.map(a=>`<button class="aba ${a[0]===avAba?"on":""}" data-a="${a[0]}">${a[1]}</button>`).join("");
+  $("avAbas").querySelectorAll(".aba").forEach(b=>b.onclick=()=>{avAba=b.dataset.a;desenhaEditor()});
+  const aba=AV_ABAS.find(a=>a[0]===avAba),lista=aba[2]==="cor"?AV[aba[0]==="corCab"?"corCab":aba[0]]:AV[aba[0]];
+  $("avOpcoes").className="avOpcoes "+aba[2];
+  $("avOpcoes").innerHTML=lista.map((v,i)=>aba[2]==="cor"?`<button class="sw ${avEdit[aba[0]]===i?"on":""}" data-i="${i}" style="background:${v}" aria-label="Cor ${i+1}"></button>`
+    :`<button class="op ${avEdit[aba[0]]===i?"on":""}" data-i="${i}"><span class="mini">${avatarSVG({...avEdit,[aba[0]]:i})}</span>${v}</button>`).join("");
+  $("avOpcoes").querySelectorAll("button").forEach(b=>b.onclick=()=>{avEdit[aba[0]]=+b.dataset.i;vibra(10);desenhaEditor()})}
+function salvarAvatar(){guardar("bnt_avatar",JSON.stringify(avEdit));const n=$("avNome").value.trim().slice(0,16);if(n)guardar("bnt_nome",n);else try{localStorage.removeItem("bnt_nome")}catch(e){};history.back();setTimeout(menu,50)}
+
+/* ---------- Procurando oponente ---------- */
+function procurarOponente(){
+  const o=duelo.op,ov=$("oponente");ov.hidden=false;
+  $("opCard").innerHTML=`<div class="busca">
+    <div class="opTit" id="opTit">Procurando oponente<span class="pts3"><i>.</i><i>.</i><i>.</i></span></div>
+    <div class="vsLinha">
+      <div class="lado"><div class="radar"><span></span><span></span></div><div class="avBox" id="avEu"></div><b>${esc(meuNome())}</b><small>⭐ ${xp()} XP</small></div>
+      <div class="vs" id="vsTxt">VS</div>
+      <div class="lado"><div class="radar az"><span></span><span></span></div><div class="avBox slot" id="avOp"></div><b id="opNome">???</b><small id="opCid">&nbsp;</small></div>
+    </div>
+    <div class="tempo" id="opTempo">0:00</div>
+    <p id="opRegra" class="opRegra" hidden>5 rodadas, sem pressa. Quando um confirmar a jogada, o outro terá 15 segundos.</p>
+    <button class="btn" id="opOk" hidden>Começar duelo ⚔️</button><button class="btn sec" id="opCancelar">Cancelar</button></div>`;
+  avatarEm($("avEu"),meuAvatar(),{vivo:true});
+  const slot=$("avOp"),ini=Date.now(),dur=2600+Math.random()*2600;let cancelado=false,intervalo=90;
+  const rel=setInterval(()=>{const s=Math.floor((Date.now()-ini)/1000);$("opTempo").textContent=`0:${String(s).padStart(2,"0")}`},250);
+  const gira=()=>{if(cancelado||ov.hidden){clearInterval(rel);return}const passou=Date.now()-ini;
+    if(passou<dur){const n=NOMES[Math.floor(Math.random()*NOMES.length)];slot.innerHTML=avatarSVG(avatarBot(n[0]));slot.classList.remove("pula");void slot.offsetWidth;slot.classList.add("pula");
+      if(passou>dur-1300)intervalo*=1.22;setTimeout(gira,intervalo);return}
+    clearInterval(rel);slot.classList.remove("slot");slot.classList.add("achou");avatarEm(slot,avatarBot(o.nome),{vivo:true});
+    $("opNome").textContent=o.nome;$("opCid").textContent=o.cid;$("opTit").textContent="Oponente encontrado!";$("vsTxt").classList.add("bate");
+    document.querySelectorAll("#opCard .radar").forEach(r=>r.hidden=true);vibra([40,60,80]);
+    setTimeout(()=>{$("opRegra").hidden=false;$("opOk").hidden=false;$("opCancelar").hidden=true},650)};
+  setTimeout(gira,300);
+  $("opCancelar").onclick=()=>{cancelado=true;clearInterval(rel);ov.hidden=true;duelo=null;history.back();setTimeout(menu,60)};
+  $("opOk").onclick=()=>{ov.hidden=true;mostrar("jogo");novaRodada()}}
+
 /* ---------- Partida ---------- */
 let modoJogo="solo",partida=[],rodada=0,total=0,palpite=null,atual=null,hist=[],respondido=false,anos={ev:1850,ob:1850},campo="ob";
 let duelo=null,tick=null;
@@ -312,7 +483,7 @@ function iniciar(modo){
   partida=embaralhar(p).slice(0,RODADAS);
   if(dif==="dificil"&&!partida.some(d=>EVENTOS[d.t])){const e=embaralhar(p.filter(d=>EVENTOS[d.t]));if(e.length)partida[Math.floor(Math.random()*RODADAS)]=e[0]}
   rodada=0;total=0;hist=[];
-  if(modoJogo==="duelo"){duelo={op:escolherOponente(),meu:0,dele:0};mostrarOponente()}else{duelo=null;mostrar("jogo");novaRodada()}}
+  if(modoJogo==="duelo"){duelo={op:escolherOponente(),meu:0,dele:0};procurarOponente()}else{duelo=null;mostrar("jogo");novaRodada()}}
 function mostrarOponente(){
   const o=duelo.op;$("opCard").innerHTML=`<div style="opacity:.8">Oponente encontrado</div><div class="av">${o.av}</div><h2 style="color:var(--ouro)">${esc(o.nome)}</h2><div>${esc(o.cid)}</div><p style="opacity:.85">5 rodadas, sem pressa. Quando um confirmar a jogada, o outro terá 15 segundos.</p><button class="btn" id="opOk">Começar duelo ⚔️</button>`;
   $("oponente").hidden=false;$("opOk").onclick=()=>{$("oponente").hidden=true;mostrar("jogo");novaRodada()}}
@@ -448,7 +619,7 @@ function liga(pontos){
   if(st.w!==w)st={w,best:0,jogos:0};st.jogos++;if(pontos>st.best)st.best=pontos;guardar("bnt_liga",JSON.stringify(st));
   const ti=st.best>=650?2:st.best>=400?1:0,nome=["🥉 Liga Bronze","🥈 Liga Prata","🥇 Liga Ouro"][ti],base=[180,380,600][ti];
   const r=rng(w*31+ti*7+1),bots=embaralharSemente(NOMES,r).slice(0,14).map(n=>({n:n[1]+" "+n[0],s:Math.round(base+r()*330)}));
-  const lista=[...bots,{n:"🧑 Você",s:st.best,eu:true}].sort((a,b)=>b.s-a.s),pos=lista.findIndex(x=>x.eu);
+  const lista=[...bots,{n:"🧑 "+meuNome(),s:st.best,eu:true}].sort((a,b)=>b.s-a.s),pos=lista.findIndex(x=>x.eu);
   const ini=Math.max(0,Math.min(pos-4,lista.length-9)),fimI=ini+9;
   const sobe=pos<3?"Zona de promoção ⬆️":pos>=lista.length-3?"Zona de rebaixamento ⬇️":"";
   return `<h3>${nome} · semana ${w}</h3><div class="aviso">Sua melhor partida da semana conta no ranking. ${sobe}</div>`+
@@ -478,7 +649,8 @@ function fim(){
     contar($("placar"),total);$("denovo").textContent="Jogar de novo"}
   $("liga").innerHTML=liga(duelo?duelo.meu:total)}
 function menu(){pararRelogio();$("controles").hidden=true;$("resultado").hidden=true;$("mapaModal").hidden=true;$("oponente").hidden=true;mostrar("menu");
-  const rec=ler("bnt_recorde");$("recorde").textContent=rec?`🏆 Recorde ${rec}`:"";$("nivelTxt").textContent=`⭐ ${xp()} XP`;globo.ligar()}
+  const rec=ler("bnt_recorde");$("recorde").textContent=rec?`🏆 Recorde ${rec}`:"";$("nivelTxt").textContent=`⭐ ${xp()} XP`;globo.ligar();
+  avatarEm($("avMenu"),meuAvatar(),{vivo:true});$("perfilNome").textContent=ler("bnt_nome")||"Crie seu avatar"}
 
 $("cartao").addEventListener("click",()=>{if(atual)Viewer.abrir(atual.f)});
 $("ano").oninput=e=>mudaAno(e.target.value);
@@ -488,7 +660,8 @@ document.querySelectorAll(".aba").forEach(a=>a.onclick=()=>escolheCampo(a.datase
 $("chutar").onclick=()=>confirmar(false);$("abrirMapa").onclick=abrirMapa;$("mFechar").onclick=fecharMapa;$("mOk").onclick=fecharMapa;
 $("jogar").onclick=()=>iniciar("solo");$("duelar").onclick=()=>iniciar("duelo");$("denovo").onclick=()=>iniciar();
 $("voltar").onclick=()=>{if(location.hash)history.back();else menu()};
-addEventListener("hashchange",()=>{const h=location.hash;if(h!=="#zoom")$("viewer").hidden=true;if(h!=="#mapa")$("mapaModal").hidden=true;if(!h&&$("menu").hidden)menu()});
+addEventListener("hashchange",()=>{const h=location.hash;if(h!=="#zoom")$("viewer").hidden=true;if(h!=="#mapa")$("mapaModal").hidden=true;if(!h&&($("menu").hidden||!$("oponente").hidden))menu()});
+$("perfil").onclick=abrirAvatar;$("avSorte").onclick=()=>{avEdit=avatarAleatorio();vibra(15);desenhaEditor()};$("avSalvar").onclick=salvarAvatar;
 $("comoJogar").onclick=()=>{$("ajuda").hidden=!$("ajuda").hidden};
 DADOS.forEach(d=>{const i=new Image();i.src=d.f});
 if(location.hash)history.replaceState(null,"",location.pathname);menu();
