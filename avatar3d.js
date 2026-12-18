@@ -35,7 +35,7 @@ const A3D=(()=>{
   const S=(r,a,b)=>new T.SphereGeometry(r,a||28,b||20);
   const Cap=(r,l,a)=>new T.CapsuleGeometry(r,l,6,a||16);
   const Cil=(a,b,h,n,o)=>new T.CylinderGeometry(a,b,h,n||28,1,!!o);
-  const HC=new T.Vector3(0,3.2,0),HR=.74;
+  const HC=new T.Vector3(0,3.28,0),HR=.8;
   function naCara(x,y,f){const z=Math.sqrt(Math.max(.01,HR*HR-x*x-y*y))*.93;return new T.Vector3(x,y,z+(f||0))}
   function olhando(m){const p=m.position;m.lookAt(p.x*1.7,p.y*1.7,p.z*2.2);return m}
   function canvasTex(w,h,f){const cv=document.createElement("canvas");cv.width=w;cv.height=h;f(cv.getContext("2d"),w,h);const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t}
@@ -97,7 +97,7 @@ const A3D=(()=>{
       if(c.calca===1)gS.add(M(Cil(.145,.145,.05,20),mCa,[x,.22,0]));
     });
     /* tronco */
-    const perfil=[[0,1.52],[.4,1.53],[.42,1.75],[.44,2.0],[.47,2.24],[.43,2.38],[.22,2.49],[0,2.51]].map(p=>new T.Vector2(p[0],p[1]-1.52));
+    const perfil=[[0,1.52],[.42,1.53],[.44,1.75],[.47,2.0],[.5,2.24],[.46,2.38],[.23,2.49],[0,2.51]].map(p=>new T.Vector2(p[0],p[1]-1.52));
     const tronco=M(new T.LatheGeometry(perfil,48,Math.PI,Math.PI*2),mat("#ffffff",{r:.8,map:texCamisa(c,corCamisa)}),[0,1.52,0],{esc:[1,1,.8]});gT.add(tronco);P.tronco=tronco;
     gT.add(M(Cil(.12,.13,.25,18),mP,[0,2.55,0]));
     const mCam=mat(corCamisa,{r:.8}),mManga=mat(manga,{r:.8});
@@ -106,16 +106,16 @@ const A3D=(()=>{
     else gT.add(M(new T.TorusGeometry(.17,.035,8,24),mat(tom(corCamisa,c.camisa===1?.3:.82),{r:.8}),[0,2.49,.02],{rot:[Math.PI/2-.15,0,0]}));
     /* braços */
     const longa=c.camisa===3||c.camisa===4,semManga=c.camisa===2;
-    [-1,1].forEach(s=>{const b=new T.Group();b.position.set(s*.47,2.34,0);b.rotation.z=s*.17;gT.add(b);
+    [-1,1].forEach(s=>{const b=new T.Group();b.position.set(s*.5,2.34,0);b.rotation.z=s*.17;gT.add(b);
       b.add(M(S(.15),semManga?mP:mManga,[0,-.02,0]));
-      b.add(M(Cap(.105,.42),longa?mManga:mP,[0,-.28,0]));
+      b.add(M(Cap(.115,.42),longa?mManga:mP,[0,-.28,0]));
       if(!semManga&&!longa)b.add(M(Cil(.15,.14,.3,20),mManga,[0,-.13,0]));
       const ante=new T.Group();ante.position.set(0,-.52,0);ante.rotation.x=-.12;b.add(ante);
-      ante.add(M(Cap(.09,.38),longa?mManga:mP,[0,-.22,0]));
+      ante.add(M(Cap(.1,.38),longa?mManga:mP,[0,-.22,0]));
       if(longa)ante.add(M(Cil(.105,.105,.07,18),mat(tom(manga,.8)),[0,-.4,0]));
       const mao=new T.Group();mao.position.set(0,-.48,0);ante.add(mao);
-      mao.add(M(S(.12),mP,[0,0,0],{esc:[.6,1.05,1]}));
-      for(let i=0;i<4;i++)mao.add(M(Cap(.028,.1,8),mP,[0,-.15,-.06+i*.04],{rot:[(i-1.5)*.08,0,0]}));
+      mao.add(M(S(.14),mP,[0,0,0],{esc:[.6,1.05,1]}));
+      for(let i=0;i<4;i++)mao.add(M(Cap(.032,.12,8),mP,[0,-.17,-.07+i*.045],{rot:[(i-1.5)*.08,0,0]}));
       mao.add(M(Cap(.03,.08,8),mP,[0,-.03,.11],{rot:[-.7,0,0]}));
       P[s<0?"bracoE":"bracoD"]=b;P[s<0?"anteE":"anteD"]=ante});
     /* cabeça */
@@ -131,17 +131,17 @@ const A3D=(()=>{
       const bo=new T.Mesh(new T.CircleGeometry(.085,16),new T.MeshBasicMaterial({color:0xff7f7f,transparent:true,opacity:.28}));bo.position.copy(naCara(s*.42,-.18,.012));olhando(bo);gR.add(bo)});
     P.olhos=olhos;
     const nz=M(S(.065,12,10),mat(tom(pele,.9),{r:.55}),null,{esc:[1,.85,1]});nz.position.copy(naCara(0,-.1,.0));gR.add(nz);
-    let boca;const bp=naCara(0,-.31,.012);
+    let boca;const fb=c.barba===2?.06:.012,bp=naCara(0,-.33,fb);
     if(c.boca===1){boca=new T.Mesh(new T.CircleGeometry(.13,22,Math.PI,Math.PI),plano("#5e1b1b"));boca.position.copy(bp);olhando(boca);const d=M(new T.PlaneGeometry(.19,.035),mBr,[0,-.018,.002]);boca.add(d)}
     else if(c.boca===2){boca=M(Cap(.016,.13,8),plano("#6e2a2a"));boca.position.copy(bp);olhando(boca);boca.rotateZ(Math.PI/2)}
     else if(c.boca===3){boca=new T.Mesh(new T.CircleGeometry(.055,18),plano("#5e1b1b"));boca.position.copy(bp);olhando(boca);boca.scale.set(.9,1.25,1)}
-    else{boca=M(new T.TorusGeometry(.11,.02,8,20,Math.PI),plano("#6e2a2a"));boca.position.copy(naCara(0,-.25,.012));olhando(boca);boca.rotateZ(Math.PI)}
+    else{boca=M(new T.TorusGeometry(.11,.02,8,20,Math.PI),plano("#6e2a2a"));boca.position.copy(naCara(0,-.27,fb));olhando(boca);boca.rotateZ(Math.PI)}
     gR.add(boca);
     /* barba */
     const mB=mat(manequim?"#2b2b30":(c.cabelo===0?"#2b2018":tom(cab,.85)),{r:.9});
     if(c.barba){const big=new T.Group();big.position.copy(naCara(0,-.2,.035));olhando(big);
       [-1,1].forEach(s=>big.add(M(Cap(.045,.15,10),mB,[s*.09,0,0],{rot:[0,0,Math.PI/2-s*.25]})));gH.add(big);
-      if(c.barba===2)gH.add(M(new T.SphereGeometry(HR*1.03,40,20,Math.PI*.04,Math.PI*.92,Math.PI*.56,Math.PI*.36),mB,[0,0,0],{esc:[1,1,.96]}));
+      if(c.barba===2)gH.add(M(new T.SphereGeometry(HR*1.03,40,20,Math.PI*.04,Math.PI*.92,Math.PI*.6,Math.PI*.34),mB,[0,0,0],{esc:[1,1,.96]}));
       if(c.barba===3){const cv=M(S(.12),mB,null,{esc:[1,1.2,.6]});cv.position.copy(naCara(0,-.48,.0));gH.add(cv)}}
     /* cabelo */
     const capa=(esc)=>M(new T.SphereGeometry(HR*1.06,40,20,0,Math.PI*2,0,Math.PI*.52),mC,[0,.03,-.03],{rot:[-.28,0,0],esc:esc||[1.02,1,1]});
@@ -150,7 +150,7 @@ const A3D=(()=>{
       case 1:gH.add(capa());tufos(5,.6,.42,.2);break;
       case 2:gH.add(capa());gH.add(M(S(.34,20,14),mC,[.08,.66,.36],{esc:[1.5,.85,1.1],rot:[.3,0,-.2]}));tufos(4,.62,.38,.2);break;
       case 3:gH.add(capa());gH.add(M(Cap(.66,.8,24),mC,[0,-.35,-.3],{esc:[1.15,1,.62]}));tufos(5,.6,.4,.2);break;
-      case 4:gH.add(M(S(.98,32,24),mC,[0,.3,-.2],{esc:[1.18,.98,1]}));break;
+      case 4:gH.add(M(S(.92,32,24),mC,[0,.3,-.22],{esc:[1.12,.95,.95]}));break;
       case 5:gH.add(capa());gH.add(M(S(.3,18,14),mC,[0,.82,-.3]));break;
       case 6:gH.add(capa());gH.add(M(Cap(.16,.7,12),mC,[0,-.05,-.9],{rot:[.4,0,0]}));gH.add(M(Cil(.1,.1,.08,12),mat("#c23b3b"),[0,.3,-.78],{rot:[.6,0,0]}));break;
       case 7:gH.add(capa([1.05,1.02,1.02]));for(let i=0;i<22;i++){const a=i*2.4,r=.25+((i*37)%10)/22,th=.35+((i*13)%9)/14;gH.add(M(S(.17,12,10),mC,[Math.sin(a)*r*.95,.55+Math.cos(th)*.22,Math.cos(a)*r*.75-.08]))}break}
@@ -166,7 +166,7 @@ const A3D=(()=>{
     const ouro=mat("#e8b93a",{r:.3,m:.6});
     switch(c.chapeu){
       case 1:{gH.add(M(new T.SphereGeometry(.8,30,14,0,Math.PI*2,0,Math.PI*.5),mat("#6e4320",{r:.8}),[0,.3,0],{esc:[1.05,.85,1]}));
-        gH.add(M(new T.CylinderGeometry(.98,.98,.07,40,1,false,-Math.PI/2,Math.PI),mat("#8a5a2b",{r:.8}),[0,.42,.4],{rot:[-Math.PI/2+.3,0,0]}));
+        gH.add(M(new T.CylinderGeometry(.9,.9,.07,40,1,false,-Math.PI/2,Math.PI),mat("#8a5a2b",{r:.8}),[0,.42,.4],{rot:[-Math.PI/2+.3,0,0]}));
         const est=new T.Shape();for(let i=0;i<10;i++){const r=i%2?.085:.19,a=i*Math.PI/5-Math.PI/2;i?est.lineTo(Math.cos(a)*r,Math.sin(a)*r):est.moveTo(Math.cos(a)*r,Math.sin(a)*r)}
         gH.add(M(new T.ExtrudeGeometry(est,{depth:.04,bevelEnabled:false}),ouro,[0,.95,.6],{rot:[-.3,0,Math.PI]}));break}
       case 2:{const k=new T.Group();k.position.set(0,.62,0);k.add(M(Cil(.54,.58,.32,28,true),ouro));
@@ -195,8 +195,8 @@ const A3D=(()=>{
     const f=new T.DirectionalLight(0xb8c8ff,.35);f.position.set(-4,2,3);Sc.add(f);
     const r=new T.DirectionalLight(0xffffff,.55);r.position.set(0,4,-6);Sc.add(r);
     const g=modelo(c,manequim);Sc.add(g);return{S:Sc,g}}
-  const CAM={corpo:{w:300,h:420,pos:[0,2.15,9.4],alvo:[0,2.05,0]},busto:{w:256,h:256,pos:[0,3.0,5.4],alvo:[0,2.88,0]},
-    cab:{w:160,h:160,pos:[0,3.35,4.3],alvo:[0,3.3,0]},rosto:{w:160,h:160,pos:[0,3.2,3.6],alvo:[0,3.15,0]},
+  const CAM={corpo:{w:300,h:420,pos:[0,2.4,9.2],alvo:[0,2.3,0]},busto:{w:256,h:256,pos:[0,3.1,5.6],alvo:[0,2.98,0]},
+    cab:{w:160,h:160,pos:[0,3.55,4.8],alvo:[0,3.5,0]},rosto:{w:160,h:160,pos:[0,3.3,3.9],alvo:[0,3.25,0]},
     tronco:{w:160,h:160,pos:[0,2.0,3.9],alvo:[0,1.92,0]},pernas:{w:160,h:160,pos:[0,1.0,4.1],alvo:[0,.88,0]},
     pes:{w:160,h:160,pos:[0,.75,1.9],alvo:[0,.14,.05]},semCab:{w:160,h:160,pos:[0,1.6,6],alvo:[0,1.32,0]}};
   function camera(p){const k=CAM[p],c=new T.PerspectiveCamera(30,k.w/k.h,.1,60);c.position.set(...k.pos);c.lookAt(...k.alvo);return c}
