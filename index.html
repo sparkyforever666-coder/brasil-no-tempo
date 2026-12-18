@@ -204,7 +204,8 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 .edDica{font-size:.7rem;opacity:.55;margin:-6px 0 6px;letter-spacing:.5px}
 .edNome{max-width:300px;display:block;margin:0 auto 12px;background:rgba(0,0,0,.35)!important;border:2px solid rgba(150,130,255,.4)!important;font-weight:700}
 .edPainel{display:flex;max-width:520px;height:min(50vh,400px);margin:0 auto;border-radius:18px;overflow:hidden;box-shadow:0 12px 34px rgba(0,0,0,.5);background:#15112f}
-.edCol{overflow-y:auto;scrollbar-width:thin;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 14px}
+.edCol::-webkit-scrollbar{display:none}
+.edCol{overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 14px}
 .edCol.c1{width:25%;background:#fff;border-radius:18px;z-index:2;box-shadow:6px 0 16px rgba(0,0,0,.22)}
 .edCol.c2{width:22%;background:#dcd6f5;margin-left:-16px;padding-left:20px}
 .edCol.c3{width:28%;background:#1d1842}
@@ -297,7 +298,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 <script src="dados.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/ol@10.3.1/dist/ol.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-<script src="avatar3d.js?v=2"></script>
+<script src="avatar3d.js?v=3"></script>
 <script>
 "use strict";
 if(typeof A3D==="undefined")window.A3D={ok:false};if(typeof avNorm!=="function")window.avNorm=c=>({...c});
