@@ -23,7 +23,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 .chips{display:flex;gap:8px;margin-top:10px}.chip{flex:1;border:2px solid rgba(255,210,63,.4);background:rgba(0,0,0,.3);color:#fff;border-radius:12px;padding:9px 4px;font-weight:800;font-size:.95rem}
 .chip.on{background:var(--ouro);color:#0b2a1c;border-color:var(--ouro)}
 .info{display:flex;justify-content:center;gap:14px;margin-top:10px;font-weight:700;color:var(--ouro);font-size:.95rem}
-#globo{display:block;margin:0 auto;width:min(80vw,320px);height:min(80vw,320px);touch-action:none}
+#globo{display:block;margin:0 auto;width:min(90vw,380px);height:min(90vw,380px);touch-action:none}
 .marco{text-align:center;min-height:2.6em;font-weight:700;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;margin-top:-4px}.marco.on{opacity:1;transform:none}.marco b{display:block;color:var(--ouro);font-size:1.25rem;font-weight:900}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><main>
@@ -73,6 +73,20 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 #resultado h3{margin:.1em 0;color:var(--ouro)}
 .pts{display:flex;gap:8px;margin:8px 0}.pts>div{flex:1;text-align:center;background:rgba(0,0,0,.3);border-radius:12px;padding:8px;font-size:.9rem}.pts b{display:block;font-size:1.5rem;color:var(--ouro)}
 .pts .bot b{color:#9cc0ff}.vence{outline:2px solid var(--ouro)}
+.cmp{display:flex;gap:8px;margin:8px 0}.cmp>div{flex:1;min-width:0;background:rgba(0,0,0,.3);border-radius:12px;padding:6px 6px 8px;text-align:center;font-size:.85rem}
+.cmp b{display:block;font-size:1.45rem;color:var(--ouro);line-height:1.15}.cmp .sub{font-size:.8rem;opacity:.9}
+.cmp svg{width:100%;height:124px;display:block;margin:4px 0}
+.linhaT{position:relative;height:124px;margin:4px 0;overflow:hidden}
+.linhaT .eixo{position:absolute;top:4px;bottom:4px;width:4px;margin-left:-2px;border-radius:2px;background:linear-gradient(#8a6800,var(--ouro))}
+.linhaT .gap{position:absolute;width:8px;margin-left:-4px;border-radius:4px;opacity:.55}
+.linhaT .pt{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.linhaT .rot{position:absolute;font-size:.72rem;font-weight:800;white-space:nowrap;transform:translateY(-50%)}
+.linhaT .real{position:absolute;transform:translate(-50%,-50%) scale(0);background:#2fbf71;color:#fff;font-weight:900;font-size:.78rem;padding:1px 6px;border-radius:8px;border:2px solid #fff;box-shadow:0 0 0 0 rgba(47,191,113,.7);z-index:2}
+.linhaT .real.on{animation:pop .45s cubic-bezier(.2,1.6,.4,1) forwards,brilho 1.4s .45s 2}
+.linhaT .col{position:absolute;bottom:0;font-size:.62rem;opacity:.8;transform:translateX(-50%)}
+@keyframes pop{to{transform:translate(-50%,-50%) scale(1)}}
+@keyframes brilho{0%{box-shadow:0 0 0 0 rgba(47,191,113,.7)}100%{box-shadow:0 0 0 12px rgba(47,191,113,0)}}
+#resultado{background:linear-gradient(#144630,#06180f);max-height:74vh}
 .fonte{font-size:.8rem;opacity:.8}.fonte a{color:#9fe3ff}
 #mapa{flex:1;min-height:0;overflow:hidden;background:#a9d6e5;position:relative}#mapa svg{width:100%;height:100%;display:block}
 #mapaModal{position:fixed;inset:0;z-index:600;background:#06180f;display:flex;flex-direction:column;animation:sobe .35s ease}
@@ -151,7 +165,7 @@ const xp=()=>+(ler("bnt_xp")||0);
 /* ---------- Globo 3D com marcos históricos ---------- */
 const MARCOS=[["⛵",1500,"Chegada de Cabral a Porto Seguro",-39.06,-16.45],["⛪",1554,"Fundação de São Paulo",-46.63,-23.55],["🛡️",1630,"Holandeses em Pernambuco",-34.9,-8.05],["✊",1695,"Morte de Zumbi dos Palmares",-36.0,-9.17],["👑",1763,"Rio de Janeiro vira capital",-43.2,-22.9],["⚔️",1822,"Independência do Brasil",-46.61,-23.58],["🐎",1835,"Revolução Farroupilha",-51.2,-30.0],["⛓️",1888,"Abolição da escravatura",-43.17,-22.9],["🎭",1896,"Inauguração do Teatro Amazonas",-60.02,-3.12],["🏙️",1960,"Inauguração de Brasília",-47.88,-15.79]];
 const globo=(()=>{
-  const cv=$("globo"),cx=cv.getContext("2d");let vivo=false,raf,arr=null,off=0,ativo=-1,tAtivo=-1e9;
+  const cv=$("globo"),cx=cv.getContext("2d");let vivo=false,raf,arr=null,off=0,ativo=-1,tAtivo=-1e9,t0=-1;
   const estrelas=Array.from({length:60},()=>[Math.random(),Math.random(),Math.random()*1.2+.3,Math.random()*6]);
   const ease=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
   function tamanho(){const r=devicePixelRatio||1,w=cv.clientWidth||300;cv.width=w*r;cv.height=w*r}
@@ -160,32 +174,32 @@ const globo=(()=>{
     const y=y0*Math.cos(t)-z0*Math.sin(t),z=y0*Math.sin(t)+z0*Math.cos(t);return [c+x*k,c-y*k,z]}
   function legenda(i){const m=MARCOS[i],el=$("marco");el.classList.remove("on");void el.offsetWidth;el.innerHTML=`<b>${m[1]}</b>${m[0]} ${m[2]}`;el.classList.add("on")}
   function desenha(tm){
-    const W=cv.width,R=W*.42,c=W/2;
+    const W=cv.width,R0=W*.46,c=W/2;if(t0<0)t0=tm;const Z=1+.95*ease((tm-t0)/2200),R=R0*Z;
     if(!arr)off*=.96;
-    const rot=-52+10*Math.sin(tm/9000)+off;
+    const rot=-53+4*Math.sin(tm/9000)+off;
     if(tm-tAtivo>3400){ativo=(ativo+1)%MARCOS.length;tAtivo=tm;legenda(ativo)}
     const fase=(tm-tAtivo)/700;
     cx.clearRect(0,0,W,W);
     estrelas.forEach(s=>{cx.globalAlpha=.25+.5*Math.abs(Math.sin(tm/1200+s[3]));cx.fillStyle="#fff";cx.beginPath();cx.arc(s[0]*W,s[1]*W,s[2]*W/450,0,7);cx.fill()});cx.globalAlpha=1;
-    const halo=cx.createRadialGradient(c,c,R*.96,c,c,R*1.12);halo.addColorStop(0,"rgba(110,190,255,.5)");halo.addColorStop(1,"rgba(110,190,255,0)");
-    cx.fillStyle=halo;cx.beginPath();cx.arc(c,c,R*1.12,0,7);cx.fill();
-    const g=cx.createRadialGradient(c-R*.4,c-R*.45,R*.05,c,c,R);g.addColorStop(0,"#6cc3f0");g.addColorStop(.6,"#1d5f9a");g.addColorStop(1,"#0a2747");
-    cx.fillStyle=g;cx.beginPath();cx.arc(c,c,R,0,7);cx.fill();
-    cx.save();cx.beginPath();cx.arc(c,c,R,0,7);cx.clip();
+    const halo=cx.createRadialGradient(c,c,R0*.96,c,c,R0*1.08);halo.addColorStop(0,"rgba(110,190,255,.5)");halo.addColorStop(1,"rgba(110,190,255,0)");
+    cx.fillStyle=halo;cx.beginPath();cx.arc(c,c,R0*1.08,0,7);cx.fill();
+    const g=cx.createRadialGradient(c-R0*.4,c-R0*.45,R0*.05,c,c,R0);g.addColorStop(0,"#6cc3f0");g.addColorStop(.6,"#1d5f9a");g.addColorStop(1,"#0a2747");
+    cx.fillStyle=g;cx.beginPath();cx.arc(c,c,R0,0,7);cx.fill();
+    cx.save();cx.beginPath();cx.arc(c,c,R0,0,7);cx.clip();
     cx.strokeStyle="rgba(255,255,255,.09)";cx.lineWidth=W*.002;
     for(let la=-60;la<=60;la+=20){cx.beginPath();let on=false;for(let lo=-180;lo<=180;lo+=4){const p=proj(lo,la,R,c,rot);if(p[2]>0){on?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]);on=true}else on=false}cx.stroke()}
     for(let lo=-180;lo<180;lo+=20){cx.beginPath();let on=false;for(let la=-90;la<=90;la+=4){const p=proj(lo,la,R,c,rot);if(p[2]>0){on?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]);on=true}else on=false}cx.stroke()}
     const pts=CONTORNO.map(p=>proj(p[0],p[1],R,c,rot));
     cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();
     cx.shadowColor="rgba(0,0,0,.45)";cx.shadowBlur=W*.03;cx.shadowOffsetY=W*.01;
-    const gb=cx.createLinearGradient(c-R*.6,c-R*.6,c+R*.4,c+R*.6);gb.addColorStop(0,"#8fdc8a");gb.addColorStop(1,"#2f8f55");cx.fillStyle=gb;cx.fill();
+    const gb=cx.createLinearGradient(c-R0*.6,c-R0*.6,c+R0*.4,c+R0*.6);gb.addColorStop(0,"#8fdc8a");gb.addColorStop(1,"#2f8f55");cx.fillStyle=gb;cx.fill();
     cx.shadowColor="transparent";cx.strokeStyle="#ffe169";cx.lineWidth=W*.005;cx.stroke();
-    MARCOS.forEach((m,i)=>{if(i===ativo)return;const p=proj(m[3],m[4],R,c,rot);if(p[2]<=0)return;cx.fillStyle="rgba(122,0,0,.85)";cx.beginPath();cx.arc(p[0],p[1],W*.008,0,7);cx.fill()});
-    const luz=cx.createRadialGradient(c-R*.5,c-R*.5,R*.2,c,c,R*1.05);luz.addColorStop(0,"rgba(255,255,255,.18)");luz.addColorStop(.55,"rgba(255,255,255,0)");luz.addColorStop(1,"rgba(0,0,20,.55)");
+    MARCOS.forEach((m,i)=>{if(i===ativo)return;const p=proj(m[3],m[4],R,c,rot);if(p[2]<=0)return;cx.fillStyle="rgba(122,0,0,.85)";cx.beginPath();cx.arc(p[0],p[1],W*.011,0,7);cx.fill()});
+    const luz=cx.createRadialGradient(c-R0*.5,c-R0*.5,R0*.2,c,c,R0*1.05);luz.addColorStop(0,"rgba(255,255,255,.18)");luz.addColorStop(.55,"rgba(255,255,255,0)");luz.addColorStop(1,"rgba(0,0,20,.55)");
     cx.fillStyle=luz;cx.fillRect(0,0,W,W);cx.restore();
-    cx.strokeStyle="rgba(255,210,63,.55)";cx.lineWidth=W*.005;cx.beginPath();cx.arc(c,c,R,0,7);cx.stroke();
+    cx.strokeStyle="rgba(255,210,63,.55)";cx.lineWidth=W*.005;cx.beginPath();cx.arc(c,c,R0,0,7);cx.stroke();
     if(ativo>=0){const m=MARCOS[ativo],b=proj(m[3],m[4],R,c,rot);
-      if(b[2]>0){const h=proj(m[3],m[4],R,c,rot,1+.32*ease(fase)),pul=(tm%1400)/1400;
+      if(b[2]>0){const h=proj(m[3],m[4],R,c,rot,1+.26/Z*ease(fase)),pul=(tm%1400)/1400;
         cx.strokeStyle=`rgba(255,210,63,${1-pul})`;cx.lineWidth=W*.006;cx.beginPath();cx.arc(b[0],b[1],W*(.012+.05*pul),0,7);cx.stroke();
         cx.fillStyle="#ffd23f";cx.beginPath();cx.arc(b[0],b[1],W*.011,0,7);cx.fill();
         const gl=cx.createLinearGradient(b[0],b[1],h[0],h[1]);gl.addColorStop(0,"rgba(255,210,63,1)");gl.addColorStop(1,"rgba(255,255,255,.9)");
@@ -199,7 +213,7 @@ const globo=(()=>{
   cv.addEventListener("pointermove",e=>{if(arr)off=Math.max(-70,Math.min(70,arr.o-(e.clientX-arr.x)*.4))});
   const solta=()=>{arr=null};cv.addEventListener("pointerup",solta);cv.addEventListener("pointercancel",solta);
   addEventListener("resize",tamanho);
-  return{ligar(){vivo=true;cancelAnimationFrame(raf);tamanho();raf=requestAnimationFrame(loop)},desligar(){vivo=false;cancelAnimationFrame(raf)}}
+  return{ligar(){vivo=true;t0=-1;cancelAnimationFrame(raf);tamanho();raf=requestAnimationFrame(loop)},desligar(){vivo=false;cancelAnimationFrame(raf)}}
 })();
 
 /* ---------- Pontuação ---------- */
@@ -310,7 +324,7 @@ function novaRodada(){
   $("rodada").textContent=`Rodada ${rodada+1}/${RODADAS}`;topoPlacar();
   $("foto").src=atual.f;const c=$("cartao");c.classList.remove("entra");void c.offsetWidth;c.classList.add("entra");
   Mapa.iniciar();Mapa.reset();const ev=duplo(atual);$("abas").hidden=!ev;escolheCampo(ev?"ev":"ob");
-  $("controles").hidden=false;$("resultado").hidden=true;
+  $("controles").hidden=false;$("resultado").hidden=true;document.querySelector(".dica").hidden=false;
   $("chutar").disabled=true;$("status").textContent=ev?"🎨 Pintura de um fato anterior: responda os dois anos":"📍 Local ainda não marcado";
   $("abrirMapa").textContent="🗺️ Marcar local";$("mTitulo").textContent="Toque onde a imagem foi feita";$("mOk").textContent="✓ Usar este local";$("mOk").disabled=true;
   pararRelogio();if(duelo)iniciarDuelo();scrollTo(0,0)}
@@ -341,6 +355,58 @@ function confirmar(auto){
   else $("status").textContent=auto?"⏰ Tempo esgotado!":"✓ Confirmado"}
 function fecharMapaSeAberto(){if(!$("mapaModal").hidden)fecharMapa()}
 
+/* ---------- Comparação animada (ano e local) ---------- */
+function tween(ms,delay,fn){fn(0);const ini=performance.now()+delay;
+  function f(t){const k=Math.min(1,Math.max(0,(t-ini)/ms));fn(1-Math.pow(1-k,3));if(k<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
+const KX=Math.cos(14*Math.PI/180);
+function pinoPath(x,y,r){return `M${x},${y}L${x-.7*r},${y-1.3*r}A${r},${r} 0 1 1 ${x+.7*r},${y-1.3*r}Z`}
+function mapaComparacao(real,js){
+  const pts=[...CONTORNO,real,...js.filter(j=>j.p).map(j=>j.p)];
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pts.forEach(p=>{const x=p[0]*KX,y=-p[1];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
+  const pad=Math.max(x1-x0,y1-y0)*.07;x0-=pad;x1+=pad;y0-=pad*2.2;y1+=pad;
+  const s=Math.max(x1-x0,(y1-y0)*1.3)/120,P=p=>[p[0]*KX,-p[1]],rp=P(real);
+  const contorno=CONTORNO.map(p=>P(p).map(v=>v.toFixed(2)).join(",")).join(" ");
+  let h=`<svg viewBox="${x0} ${y0} ${x1-x0} ${y1-y0}" preserveAspectRatio="xMidYMid meet" aria-label="Seu ponto e o local correto">
+    <polygon points="${contorno}" fill="#2f8f55" stroke="#ffe169" stroke-width="1.4" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+  js.forEach((j,i)=>{if(!j.p)return;const g=P(j.p);
+    h+=`<line id="cmpL${i}" x1="${g[0]}" y1="${g[1]}" x2="${g[0]}" y2="${g[1]}" stroke="${j.cor}" stroke-width="2.4" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" stroke-linecap="round"/>`});
+  h+=`<circle id="cmpOnda" cx="${rp[0]}" cy="${rp[1]}" r="0" fill="none" stroke="#2fbf71" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <path id="cmpReal" d="${pinoPath(rp[0],rp[1],s*5.5)}" fill="#2fbf71" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke" opacity="0"/>`;
+  js.forEach((j,i)=>{if(!j.p)return;const g=P(j.p);
+    h+=`<path id="cmpP${i}" d="${pinoPath(g[0],g[1],s*5)}" fill="${j.cor}" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke" opacity="0"/>`});
+  return {html:h+"</svg>",anima(){
+    let d=0;js.forEach((j,i)=>{if(!j.p)return;const g=P(j.p),pin=$("cmpP"+i),ln=$("cmpL"+i);
+      tween(380,d,k=>{pin.setAttribute("opacity",k>0?1:0);pin.setAttribute("transform",`translate(0 ${-(1-k)*s*28})`)});
+      tween(800,d+420,k=>{ln.setAttribute("x2",g[0]+(rp[0]-g[0])*k);ln.setAttribute("y2",g[1]+(rp[1]-g[1])*k);const ke=j.kmEl&&$(j.kmEl);if(ke&&j.km!=null)ke.textContent=Math.round(j.km*k)});
+      d+=160});
+    const dr=js.some(j=>j.p)?1150+160*(js.length-1):100,rl=$("cmpReal"),on=$("cmpOnda");
+    tween(420,dr,k=>{rl.setAttribute("opacity",k>0?1:0);rl.setAttribute("transform",`translate(${rp[0]} ${rp[1]}) scale(${.3+.7*k+.25*Math.sin(k*Math.PI)}) translate(${-rp[0]} ${-rp[1]})`)});
+    tween(1100,dr+250,k=>{on.setAttribute("r",s*22*k);on.setAttribute("opacity",1-k)});
+    setTimeout(()=>vibra(20),dr)}}}
+function linhaComparacao(cols,js){
+  /* cols: [{real, nome, chave}] ; js: [{anos, cor, nome, lado}] */
+  const anosT=cols.flatMap(c=>[c.real,...js.map(j=>j.anos[c.chave])]);
+  let lo=Math.min(...anosT),hi=Math.max(...anosT);const pad=Math.max(6,(hi-lo)*.22);lo-=pad;hi+=pad;
+  const esp=cols.length>1?92:108,Y=a=>(8+(a-lo)/(hi-lo)*esp);
+  let h=`<div class="linhaT">`;const anim=[];
+  cols.forEach((c,ci)=>{const x=cols.length===1?50:ci===0?30:72;
+    h+=`<div class="eixo" style="left:${x}%"></div>`;
+    js.forEach((j,ji)=>{const a=j.anos[c.chave],id=`cmpY${ci}_${ji}`,cy=Y(a),ry=Y(c.real);
+      h+=`<div class="gap" id="${id}g" style="left:${x}%;top:${cy}px;height:0;background:${j.cor}"></div>
+          <div class="pt" id="${id}p" style="left:${x}%;top:${cy}px;background:${j.cor};opacity:0"></div>
+          <div class="rot" id="${id}r" style="top:${cy}px;color:${j.cor==="#d62828"?"#ff8a8a":"#9cc0ff"};${j.lado==="dir"?`left:calc(${x}% + 9px)`:`right:calc(${100-x}% + 9px)`};opacity:0">${a}</div>`;
+      anim.push({id,cy,ry,ji})});
+    h+=`<div class="real" id="cmpR${ci}" style="left:${x}%;top:${Y(c.real)}px">${c.real}</div>`;
+    if(cols.length>1)h+=`<div class="col" style="left:${x}%">${c.nome}</div>`});
+  return {html:h+"</div>",anima(){
+    anim.forEach(a=>{const d=a.ji*160,p=$(a.id+"p"),r=$(a.id+"r"),g=$(a.id+"g");
+      tween(350,d,k=>{p.style.opacity=k;r.style.opacity=k;p.style.transform=`scale(${.4+.6*k})`});
+      tween(800,d+420,k=>{const y=a.cy+(a.ry-a.cy)*k;g.style.top=Math.min(a.cy,y)+"px";g.style.height=Math.abs(y-a.cy)+"px"})});
+    const dr=1150+160*(js.length-1);cols.forEach((c,ci)=>setTimeout(()=>$("cmpR"+ci).classList.add("on"),dr))}}}
+function textoErroAno(ev,anos,item){
+  if(ev){const a=Math.abs(anos.ev-ev[0]),b=Math.abs(anos.ob-item.y);return `evento ${a} · obra ${b} anos`}
+  const d=Math.abs(anos.ob-item.y);return d===0?"🎯 ano exato!":`${d} ${d===1?"ano":"anos"} de diferença`}
+
 /* ---------- Resultado da rodada ---------- */
 function contar(el,ate){let v=0;const passo=Math.max(1,Math.ceil(ate/25));const t=setInterval(()=>{v=Math.min(ate,v+passo);el.textContent=v;if(v>=ate)clearInterval(t)},30)}
 function revelar(){
@@ -350,13 +416,18 @@ function revelar(){
   const anoTxt=a=>ev?`${a.ev} / ${a.ob}`:`${a.ob}`;
   const certo=ev?`Evento ${ev[0]} · Obra ${atual.y}`:esc(atual.yl);
   let linhas=[{p:meuP,cor:"#d62828"}],corpo;
+  const cols=ev?[{real:ev[0],nome:"Evento",chave:"ev"},{real:atual.y,nome:"Obra",chave:"ob"}]:[{real:atual.y,nome:"",chave:"ob"}];
+  const js=[{p:meuP,anos:meusAnos,cor:"#d62828",lado:"esq",km:eu.km,kmEl:"cmpKm0"}];
+  if(duelo){const b=duelo.r.bot;js.push({p:b.p,anos:b.anos,cor:"#3a86ff",lado:"dir"})}
+  const cm=mapaComparacao([atual.lon,atual.lat],js),ct=linhaComparacao(cols,js);
   if(duelo){const b=duelo.r.bot,bot=avaliar(atual,b.p,b.anos);duelo.meu+=eu.t;duelo.dele+=bot.t;linhas.push({p:b.p,cor:"#3a86ff"});
     hist.push([atual.t,eu.t,bot.t]);const ganhei=eu.t>bot.t,empate=eu.t===bot.t;
-    corpo=`<div class="pts"><div class="${ganhei?"vence":""}">🧑 Você<b id="pE">0</b>📍${eu.km==null?"sem local":Math.round(eu.km)+" km"} · 📅 ${anoTxt(meusAnos)}</div><div class="bot ${!ganhei&&!empate?"vence":""}">${duelo.op.av} ${esc(duelo.op.nome.split(" ")[0])}<b id="pB">0</b>📍${Math.round(bot.km)} km · 📅 ${anoTxt(b.anos)}</div></div>
+    corpo=`<div class="cmp"><div>📍 Lugar${cm.html}<div class="sub"><span style="color:#ff8a8a">● você</span> <span style="color:#9cc0ff">● ${esc(duelo.op.nome.split(" ")[0])}</span> <span style="color:#7ee2a8">● certo</span></div></div><div>📅 Ano${ct.html}<div class="sub">${esc(atual.yl)}</div></div></div>
+      <div class="pts"><div class="${ganhei?"vence":""}">🧑 Você<b id="pE">0</b>📍${eu.km==null?"sem local":Math.round(eu.km)+" km"} · 📅 ${anoTxt(meusAnos)}</div><div class="bot ${!ganhei&&!empate?"vence":""}">${duelo.op.av} ${esc(duelo.op.nome.split(" ")[0])}<b id="pB">0</b>📍${Math.round(bot.km)} km · 📅 ${anoTxt(b.anos)}</div></div>
       <div style="text-align:center;font-weight:800">${empate?"Empate na rodada":ganhei?"🏆 Você venceu a rodada!":"Rodada do oponente"}</div>`;
     setTimeout(()=>{contar($("pE"),eu.t);contar($("pB"),bot.t)},10);vibra(ganhei?[30,40,30]:40)}
   else{hist.push([atual.t,eu.t]);
-    corpo=`<div class="pts"><div>📍 Lugar<b id="pL">0</b>${eu.km==null?"sem local":Math.round(eu.km)+" km de erro"}</div><div>📅 Ano<b id="pA">0</b>você: ${anoTxt(meusAnos)}</div></div>`;
+    corpo=`<div class="cmp"><div>📍 Lugar${cm.html}<b id="pL">0</b><div class="sub">${eu.km==null?"sem local":`<span id="cmpKm0">0</span> km de erro`}</div></div><div>📅 Ano${ct.html}<b id="pA">0</b><div class="sub">${textoErroAno(ev,meusAnos,atual)}</div></div></div>`;
     setTimeout(()=>{contar($("pL"),eu.pl);contar($("pA"),eu.pa)},10);vibra(eu.t>150?[30,40,30]:40)}
   Mapa.resposta([atual.lon,atual.lat],linhas);
   topoPlacar();$("controles").hidden=true;fecharMapaSeAberto();
@@ -365,6 +436,7 @@ function revelar(){
    <div>📍 ${esc(atual.p)} · 📅 ${certo}</div>${ev?`<div class="fonte">Evento retratado: ${esc(ev[1])} (${ev[0]}). A obra é de ${atual.y}.</div>`:""}
    <p class="fonte">${esc(atual.lic)} · <a href="${esc(atual.u)}" target="_blank" rel="noopener">fonte</a></p>
    <button class="btn sec" id="verMapa">🗺️ Ver no mapa</button><button class="btn" id="prox">${rodada<RODADAS-1?"Próxima rodada ▶":"Ver resultado 🏆"}</button>`;
+  cm.anima();ct.anima();document.querySelector(".dica").hidden=true;
   $("prox").onclick=()=>{if(++rodada<RODADAS)novaRodada();else fim()};
   $("verMapa").onclick=abrirMapa;$("mTitulo").textContent=duelo?"Vermelho: você · Azul: oponente · Verde: resposta":"Vermelho: você · Verde: resposta";$("mOk").textContent="Fechar";$("mOk").disabled=false}
 
