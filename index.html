@@ -82,7 +82,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 .linhaT .pt{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.5)}
 .linhaT .rot{position:absolute;font-size:.72rem;font-weight:800;white-space:nowrap;transform:translateY(-50%)}
 .linhaT .real{position:absolute;transform:translate(-50%,-50%) scale(0);background:#2fbf71;color:#fff;font-weight:900;font-size:.78rem;padding:1px 6px;border-radius:8px;border:2px solid #fff;box-shadow:0 0 0 0 rgba(47,191,113,.7);z-index:2}
-.linhaT .real.on{animation:pop .45s cubic-bezier(.2,1.6,.4,1) forwards,brilho 1.4s .45s 2}
+.linhaT .real.on{animation:brilho 1.4s 2}
 .linhaT .col{position:absolute;bottom:0;font-size:.62rem;opacity:.8;transform:translateX(-50%)}
 @keyframes pop{to{transform:translate(-50%,-50%) scale(1)}}
 @keyframes brilho{0%{box-shadow:0 0 0 0 rgba(47,191,113,.7)}100%{box-shadow:0 0 0 12px rgba(47,191,113,0)}}
@@ -402,7 +402,7 @@ function linhaComparacao(cols,js){
     anim.forEach(a=>{const d=a.ji*160,p=$(a.id+"p"),r=$(a.id+"r"),g=$(a.id+"g");
       tween(350,d,k=>{p.style.opacity=k;r.style.opacity=k;p.style.transform=`scale(${.4+.6*k})`});
       tween(800,d+420,k=>{const y=a.cy+(a.ry-a.cy)*k;g.style.top=Math.min(a.cy,y)+"px";g.style.height=Math.abs(y-a.cy)+"px"})});
-    const dr=1150+160*(js.length-1);cols.forEach((c,ci)=>setTimeout(()=>$("cmpR"+ci).classList.add("on"),dr))}}}
+    const dr=1150+160*(js.length-1);cols.forEach((c,ci)=>{const el=$("cmpR"+ci);tween(450,dr,k=>{el.style.transform=`translate(-50%,-50%) scale(${k+.3*Math.sin(k*Math.PI)})`});setTimeout(()=>el.classList.add("on"),dr+450)})}}}
 function textoErroAno(ev,anos,item){
   if(ev){const a=Math.abs(anos.ev-ev[0]),b=Math.abs(anos.ob-item.y);return `evento ${a} · obra ${b} anos`}
   const d=Math.abs(anos.ob-item.y);return d===0?"🎯 ano exato!":`${d} ${d===1?"ano":"anos"} de diferença`}
