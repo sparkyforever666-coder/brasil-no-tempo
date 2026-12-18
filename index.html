@@ -47,6 +47,23 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 .ctRod{font-family:"IM Fell English",Georgia,serif;font-style:italic;color:#e8c170;font-size:1.3rem;letter-spacing:2px}
 .ctNum{font-family:"IM Fell English SC",Georgia,serif;color:#f3e2b8;font-size:8rem;line-height:1.1;text-shadow:0 4px 0 #6e4f22,0 10px 30px rgba(0,0,0,.7)}
 .rosa,.pinoBsb,.ondaBsb{transform-box:fill-box;transform-origin:center}.pinoBsb{transform-origin:50% 100%}
+.hud{display:flex;align-items:center;gap:4px;margin:6px 0 4px;position:relative}
+.hud .hLado{flex:1;display:flex;align-items:center;min-width:0;position:relative}
+.hud .hLado.dir{flex-direction:row-reverse}
+.hud .hAv{width:46px;height:46px;flex:none;z-index:2;position:relative}
+.hud .hBar{flex:1;height:24px;margin:0 -10px;position:relative;border-radius:12px;background:#4a0e0e;border:3px solid #2a1a0e;box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 0 0 2px #e8c170;overflow:hidden}
+.hud .hLado .hBar{padding-left:0}
+.hud .hFant,.hud .hVida{position:absolute;top:0;bottom:0;left:0;width:100%;transform-origin:left center}
+.hud .dir .hFant,.hud .dir .hVida{transform-origin:right center}
+.hud .hFant{background:#fff3c4}
+.hud .hVida{background:repeating-linear-gradient(115deg,#8fe04f 0 10px,#7ccc3f 10px 20px);box-shadow:inset 0 3px 0 rgba(255,255,255,.35)}
+.hud .hVida.am{background:repeating-linear-gradient(115deg,#f2c94c 0 10px,#e0b43a 10px 20px)}.hud .hVida.vm{background:repeating-linear-gradient(115deg,#e4572e 0 10px,#c9461f 10px 20px)}
+.hud .hNum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.95rem;color:#fff;text-shadow:0 2px 0 #2a1a0e,0 0 4px #000;z-index:1;font-variant-numeric:tabular-nums}
+.hud .hVs{font-family:"IM Fell English SC",Georgia,serif;font-size:1.3rem;color:#f3e2b8;text-shadow:0 2px 0 #6e4f22;padding:0 8px;z-index:3}
+.hud .hDano{position:absolute;top:-6px;font-size:1.6rem;font-weight:900;color:#ff4d3d;text-shadow:0 2px 0 #3b0a05,0 0 10px rgba(255,60,40,.8);z-index:5;pointer-events:none;opacity:0;left:50%}
+.hud.mini .hAv{width:34px;height:34px}.hud.mini .hBar{height:18px}.hud.mini .hNum{font-size:.78rem}.hud.mini .hVs{font-size:1rem}
+.ko{position:absolute;left:50%;top:50%;z-index:6;font-family:"IM Fell English SC",Georgia,serif;font-size:4rem;color:#ff4d3d;text-shadow:0 4px 0 #3b0a05,0 0 24px rgba(255,60,40,.9);pointer-events:none;opacity:0;white-space:nowrap}
+.multi{text-align:center;font-size:.8rem;color:#e8c170;font-weight:800;letter-spacing:1px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="splash" class="splash" aria-label="BrasHist">
@@ -128,6 +145,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 </style>
 <section id="jogo" hidden>
   <div class="topo"><span class="pill" id="rodada">1/5</span><span id="relogio" hidden></span><span class="pill" id="total">0 pts</span></div>
+  <div class="hud mini" id="hudJogo" hidden></div>
   <div class="palco"><div class="cartao" id="cartao"><img id="foto" alt="Imagem da rodada"><span class="dica">🔍 toque para ampliar</span></div></div>
   <div class="status" id="status"></div>
 </section>
@@ -588,6 +606,31 @@ function contagemPartida(depois){
       setTimeout(()=>{const a=anima(ov,[{opacity:1},{opacity:0}],{duration:350});const sai=()=>{ov.hidden=true;ov.getAnimations&&ov.getAnimations().forEach(x=>x.cancel());depois()};if(a)a.onfinish=sai;else sai()},550)}};
   passo()}
 
+/* ---------- Barra de vida do duelo ---------- */
+const VIDA=6000,MULT=[1,1,1.5,2,2.5];
+const multRodada=()=>MULT[Math.min(rodada,MULT.length-1)];
+function hudHTML(px){return `<div class="hLado"><div class="hAv avBox" id="${px}A"></div><div class="hBar"><div class="hFant" id="${px}fE"></div><div class="hVida" id="${px}vE"></div><div class="hNum" id="${px}nE"></div></div><div class="hDano" id="${px}dE"></div></div>
+  <div class="hVs">VS.</div>
+  <div class="hLado dir"><div class="hAv avBox" id="${px}B"></div><div class="hBar"><div class="hFant" id="${px}fB"></div><div class="hVida" id="${px}vB"></div><div class="hNum" id="${px}nB"></div></div><div class="hDano" id="${px}dB"></div></div>`}
+function hudPinta(px,lado,v){const k=Math.max(0,v)/VIDA,el=$(px+"v"+lado);el.style.transform=`scaleX(${k})`;el.classList.toggle("am",k<=.5&&k>.25);el.classList.toggle("vm",k<=.25);$(px+"n"+lado).textContent=Math.max(0,Math.round(v))}
+function hudMonta(cont,px,vE,vB){cont.innerHTML=hudHTML(px);avatarEm($(px+"A"),meuAvatar());avatarEm($(px+"B"),avatarBot(duelo.op.nome));
+  hudPinta(px,"E",vE);hudPinta(px,"B",vB);$(px+"fE").style.transform=`scaleX(${Math.max(0,vE)/VIDA})`;$(px+"fB").style.transform=`scaleX(${Math.max(0,vB)/VIDA})`}
+function hudDano(px,lado,antes,depois,dano,ko){
+  const vida=$(px+"v"+lado),fant=$(px+"f"+lado),av=$(px+(lado==="E"?"A":"B")),num=$(px+"d"+lado),box=vida.closest(".hud");
+  const k0=Math.max(0,antes)/VIDA,k1=Math.max(0,depois)/VIDA;
+  hudPinta(px,lado,depois);
+  anima(vida,[{filter:"brightness(3)"},{filter:"none"}],{duration:300,fill:"none"});
+  anima(fant,[{transform:`scaleX(${k0})`,background:"#fff3c4"},{transform:`scaleX(${k0})`,background:"#ff4d3d",offset:.3},{transform:`scaleX(${k1})`,background:"#ff4d3d"}],{duration:1300,easing:"ease-in-out",fill:"forwards"});
+  anima(av,[{transform:"translateX(0)"},{transform:"translateX(-8px) rotate(-8deg)"},{transform:"translateX(8px) rotate(6deg)"},{transform:"translateX(-5px)"},{transform:"translateX(0)"}],{duration:450,fill:"none"});
+  tween(1100,0,t=>{$(px+"n"+lado).textContent=Math.max(0,Math.round(antes-(antes-Math.max(0,depois))*t))});
+  num.textContent="-"+dano;
+  anima(num,[{opacity:0,transform:"translate(-50%,10px) scale(.5)"},{opacity:1,transform:"translate(-50%,-14px) scale(1.25)",offset:.25},{opacity:1,transform:"translate(-50%,-22px) scale(1)",offset:.7},{opacity:0,transform:"translate(-50%,-40px) scale(.9)"}],{duration:1600,easing:"ease-out",fill:"forwards"});
+  anima(box,[{transform:"translateX(0)"},{transform:"translateX(4px)"},{transform:"translateX(-4px)"},{transform:"translateX(0)"}],{duration:250,fill:"none"});
+  vibra(lado==="E"?[60,40,60]:30);
+  if(ko){const k=document.createElement("div");k.className="ko";k.textContent="K.O.!";box.appendChild(k);
+    anima(k,[{opacity:0,transform:"translate(-50%,-50%) scale(3) rotate(-12deg)"},{opacity:1,transform:"translate(-50%,-50%) scale(1) rotate(-6deg)"}],{duration:500,delay:700,easing:"cubic-bezier(.3,1.6,.5,1)"});
+    setTimeout(()=>vibra([100,50,150]),750)}}
+
 /* ---------- Partida ---------- */
 let modoJogo="solo",partida=[],rodada=0,total=0,palpite=null,atual=null,hist=[],respondido=false,anos={ev:1850,ob:1850},campo="ob";
 let duelo=null,tick=null;
@@ -601,13 +644,14 @@ function iniciar(modo){
   partida=embaralhar(p).slice(0,RODADAS);
   if(dif==="dificil"&&!partida.some(d=>EVENTOS[d.t])){const e=embaralhar(p.filter(d=>EVENTOS[d.t]));if(e.length)partida[Math.floor(Math.random()*RODADAS)]=e[0]}
   rodada=0;total=0;hist=[];
-  if(modoJogo==="duelo"){duelo={op:escolherOponente(),meu:0,dele:0};procurarOponente()}else{duelo=null;mostrar("jogo");contagemPartida(novaRodada)}}
+  if(modoJogo==="duelo"){duelo={op:escolherOponente(),meu:0,dele:0,vE:VIDA,vB:VIDA};procurarOponente()}else{duelo=null;mostrar("jogo");contagemPartida(novaRodada)}}
 function mostrarOponente(){
   const o=duelo.op;$("opCard").innerHTML=`<div style="opacity:.8">Oponente encontrado</div><div class="av">${o.av}</div><h2 style="color:var(--ouro)">${esc(o.nome)}</h2><div>${esc(o.cid)}</div><p style="opacity:.85">5 rodadas, sem pressa. Quando um confirmar a jogada, o outro terá 15 segundos.</p><button class="btn" id="opOk">Começar duelo ⚔️</button>`;
   $("oponente").hidden=false;$("opOk").onclick=()=>{$("oponente").hidden=true;mostrar("jogo");novaRodada()}}
 function topoPlacar(){
-  if(duelo)$("total").innerHTML=`<span class="placarDuelo">Você <b>${duelo.meu}</b> × <i>${duelo.dele}</i> ${duelo.op.av}</span>`;
-  else $("total").textContent=`${total} pts`}
+  const h=$("hudJogo");
+  if(duelo){$("total").textContent=`Dano ×${multRodada()}`;h.hidden=false;hudMonta(h,"hj",duelo.vE,duelo.vB)}
+  else{h.hidden=true;$("total").textContent=`${total} pts`}}
 function novaRodada(){
   atual=partida[rodada];palpite=null;respondido=false;anos={ev:1850,ob:1850};
   $("rodada").textContent=`Rodada ${rodada+1}/${RODADAS}`;topoPlacar();
@@ -722,11 +766,15 @@ function revelar(){
   const cols=ev?[{real:ev[0],nome:"Evento",chave:"ev"},{real:atual.y,nome:"Obra",chave:"ob"}]:[{real:atual.y,nome:"",chave:"ob"}];
   const js=[{p:meuP,anos:meusAnos,cor:"#d62828"}];
   const marcas=[{p:meuP,cor:"#d62828",km:eu.km,txt:`${meuNome()} · ${anoTxt(meusAnos)}`}];
-  let corpo;
+  let corpo,hudR=null;
   if(duelo){const b=duelo.r.bot,bot=avaliar(atual,b.p,b.anos);duelo.meu+=eu.t;duelo.dele+=bot.t;
     js.push({p:b.p,anos:b.anos,cor:"#3a86ff"});marcas.push({p:b.p,cor:"#3a86ff",km:bot.km,txt:`${duelo.op.nome.split(" ")[0]} · ${anoTxt(b.anos)}`});
     hist.push([atual.t,eu.t,bot.t]);const ganhei=eu.t>bot.t,empate=eu.t===bot.t;
-    corpo=`<div class="pts"><div class="${ganhei?"vence":""}">🧑 ${esc(meuNome())}<b id="pE">0</b>📍${eu.km==null?"sem local":Math.round(eu.km)+" km"} · 📅 ${anoTxt(meusAnos)}</div><div class="bot ${!ganhei&&!empate?"vence":""}">${duelo.op.av} ${esc(duelo.op.nome.split(" ")[0])}<b id="pB">0</b>📍${Math.round(bot.km)} km · 📅 ${anoTxt(b.anos)}</div></div>
+    const mult=multRodada(),dano=Math.round(Math.abs(eu.t-bot.t)*10*mult),alvoLado=ganhei?"B":"E",antes=ganhei?duelo.vB:duelo.vE;
+    if(!empate){if(ganhei)duelo.vB-=dano;else duelo.vE-=dano}
+    const ko=duelo.vE<=0||duelo.vB<=0;duelo.ko=ko;
+    hudR={antesE:ganhei||empate?duelo.vE:antes,antesB:ganhei?antes:duelo.vB,lado:alvoLado,antes,depois:ganhei?duelo.vB:duelo.vE,dano,ko,empate};
+    corpo=`<div class="hud" id="hudR"></div>${mult>1?`<div class="multi">DANO ×${mult}</div>`:""}<div class="pts"><div class="${ganhei?"vence":""}">🧑 ${esc(meuNome())}<b id="pE">0</b>📍${eu.km==null?"sem local":Math.round(eu.km)+" km"} · 📅 ${anoTxt(meusAnos)}</div><div class="bot ${!ganhei&&!empate?"vence":""}">${duelo.op.av} ${esc(duelo.op.nome.split(" ")[0])}<b id="pB">0</b>📍${Math.round(bot.km)} km · 📅 ${anoTxt(b.anos)}</div></div>
       <div style="text-align:center;font-weight:800">${empate?"Empate na rodada":ganhei?"🏆 Você venceu a rodada!":"Rodada do oponente"}</div>`;
     setTimeout(()=>{contar($("pE"),eu.t);contar($("pB"),bot.t)},10);vibra(ganhei?[30,40,30]:40)}
   else{hist.push([atual.t,eu.t]);
@@ -741,7 +789,9 @@ function revelar(){
    <p class="fonte">${esc(atual.lic)} · <a href="${esc(atual.u)}" target="_blank" rel="noopener">fonte</a></p>
    <div class="linha"><button class="btn sec mini" id="verImg" aria-label="Ver imagem">🖼️</button><button class="btn sec mini" id="verMapa" aria-label="Ver mapa">🗺️</button><button class="btn" id="prox">${rodada<RODADAS-1?"Próxima rodada ▶":"Ver resultado 🏆"}</button></div>`;
   ah.anima();
-  $("prox").onclick=()=>{if(++rodada<RODADAS)novaRodada();else fim()};
+  $("prox").onclick=()=>{if(duelo&&duelo.ko){fim();return}if(++rodada<RODADAS)novaRodada();else fim()};
+  if(hudR){const H=hudR;hudMonta($("hudR"),"hr",H.antesE,H.antesB);if(H.ko)$("prox").textContent="Ver resultado 🏆";
+    setTimeout(()=>{if(!$("hudR"))return;if(H.empate){const d=$("hrdE");d.textContent="Empate!";d.style.color="#f3e2b8";anima(d,[{opacity:0},{opacity:1,offset:.3},{opacity:0}],{duration:1500,fill:"forwards"})}else hudDano("hr",H.lado,H.antes,H.depois,H.dano,H.ko)},2300)}
   $("verImg").onclick=()=>Viewer.abrir(atual.f);$("verMapa").onclick=abrirMapa;
   const m=$("mapaModal");m.classList.add("res");$("mTitulo").textContent=`Rodada ${rodada+1}/${RODADAS} · resultado`;$("mOk").textContent="Fechar";$("mOk").disabled=false;
   const txtR=`${atual.p.split(",")[0]} · ${ev?ev[0]+" / "+atual.y:atual.yl}`;
@@ -768,19 +818,19 @@ function patente(t){return t>=850?"🏛️ Mestre da História":t>=600?"📜 His
 function fim(){
   pararRelogio();$("controles").hidden=true;$("resultado").hidden=true;$("mapaModal").classList.remove("res");fecharMapaSeAberto();mostrar("fim");
   const rec=+(ler("bnt_recorde")||0);if(total>rec)guardar("bnt_recorde",total);
-  const ganhoXP=duelo?duelo.meu+(duelo.meu>duelo.dele?150:duelo.meu===duelo.dele?50:0):total;guardar("bnt_xp",xp()+ganhoXP);
+  const ganhoXP=duelo?duelo.meu+(duelo.vE>duelo.vB?150:duelo.vE===duelo.vB?50:0):total;guardar("bnt_xp",xp()+ganhoXP);
   if(!duelo){let n=nivelJogador();if(total>=650)n+=.3;else if(total<300)n-=.3;guardar("bnt_nivel",Math.min(10,Math.max(1,n)))}
   const xpTxt=`<p style="text-align:center;font-weight:800;color:var(--ouro)">+${ganhoXP} XP · total ${xp()} XP</p>`;
-  if(duelo){const o=duelo.op,v=duelo.meu>duelo.dele,e=duelo.meu===duelo.dele;
+  if(duelo){const o=duelo.op,v=duelo.vE>duelo.vB,e=duelo.vE===duelo.vB;
     let seq=sequencia(),niv=nivelJogador();
     if(e){seq=0}else if(v){seq=seq>0?seq+1:1;niv=Math.min(10,niv+.5)}else{seq=seq<0?seq-1:-1;niv=Math.max(1,niv-.5)}
     guardar("bnt_seq",seq);guardar("bnt_nivel",niv);
     const vit=+(ler("bnt_vit")||0)+(v?1:0),der=+(ler("bnt_der")||0)+(!v&&!e?1:0);guardar("bnt_vit",vit);guardar("bnt_der",der);
-    $("fimTitulo").textContent=e?"EMPATE":v?"VITÓRIA!":"DERROTA";
-    $("fimPainel").innerHTML=`<div class="vs"><div><div class="av">🧑</div>Você<b>${duelo.meu}</b></div><div style="font-size:1.6rem;font-weight:900">×</div><div class="bot"><div class="av">${o.av}</div>${esc(o.nome)}<b>${duelo.dele}</b></div></div>
+    $("fimTitulo").textContent=e?"EMPATE":v?(duelo.ko?"VITÓRIA POR K.O.!":"VITÓRIA!"):(duelo.ko?"NOCAUTE":"DERROTA");
+    $("fimPainel").innerHTML=`<div class="hud" id="hudFim"></div><p style="text-align:center;margin:4px 0">Vida restante · ${esc(meuNome())} ${Math.max(0,duelo.vE)} × ${Math.max(0,duelo.vB)} ${esc(o.nome)}</p>
       <div class="hist">${hist.map(h=>`<p><span>${esc(h[0])}</span><span><b>${h[1]}</b> × ${h[2]}</span></p>`).join("")}</div>
       <p style="text-align:center">Duelos: ${vit} ${vit===1?"vitória":"vitórias"} · ${der} ${der===1?"derrota":"derrotas"}</p>${xpTxt}`;
-    $("denovo").textContent="Novo duelo ⚔️"}
+    $("denovo").textContent="Novo duelo ⚔️";hudMonta($("hudFim"),"hf",duelo.vE,duelo.vB)}
   else{$("fimTitulo").textContent="FIM DE JOGO";
     $("fimPainel").innerHTML=`<div class="grande" id="placar">0</div><div class="patente">${patente(total)}</div><div class="hist">${hist.map(h=>`<p><span>${esc(h[0])}</span><b>${h[1]}</b></p>`).join("")}<p><span>Recorde</span><b>${Math.max(rec,total)}</b></p></div>${xpTxt}`;
     contar($("placar"),total);$("denovo").textContent="Jogar de novo"}
