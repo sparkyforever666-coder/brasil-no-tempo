@@ -569,13 +569,13 @@ const A3D=(()=>{
   const HC=new T.Vector3(0,2.45,0),HR=.78;
   function naCara(x,y,f){const dy=y-HC.y,z=Math.sqrt(Math.max(.01,HR*HR-x*x-dy*dy))*.95;return new T.Vector3(x,y,z+(f||0))}
   function olhando(m){const p=m.position.clone(),d=p.clone().sub(HC);m.lookAt(p.add(d));return m}
-  function camisaTex(c,cor){const e=c.estado&&window.EST_MAP&&EST_MAP[c.estado];const cv=document.createElement("canvas");cv.width=512;cv.height=256;const g=cv.getContext("2d");
+  function camisaTex(c,cor){const e=c.estado&&typeof EST_MAP!=="undefined"&&EST_MAP[c.estado];const cv=document.createElement("canvas");cv.width=512;cv.height=256;const g=cv.getContext("2d");
     g.fillStyle=cor;g.fillRect(0,0,512,256);
     if(e){const cores=e[3],t=e[4];
       if(t==="h"){for(let y=0,i=0;y<256;y+=32,i++){g.fillStyle=cores[i%cores.length];g.fillRect(0,y,512,32)}}
       else{g.save();if(t==="d"){g.translate(256,128);g.rotate(-.6);g.translate(-256,-128)}const w=t==="v"?44:34;for(let x=-400,i=0;x<900;x+=w,i++){g.fillStyle=cores[i%cores.length];g.fillRect(x,-400,w,1100)}g.restore()}
-      g.fillStyle="#fffdf6";g.beginPath();g.arc(300,110,34,0,7);g.fill();g.lineWidth=6;g.strokeStyle="#2a1a0e";g.stroke();
-      g.fillStyle="#2a1a0e";g.font="900 34px system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(e[0],300,112)}
+      g.fillStyle="#fffdf6";g.beginPath();g.arc(292,92,27,0,7);g.fill();g.lineWidth=5;g.strokeStyle="#2a1a0e";g.stroke();
+      g.fillStyle="#2a1a0e";g.font="900 26px system-ui,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(e[0],292,94)}
     else{g.fillStyle="rgba(0,0,0,.12)";g.fillRect(0,0,512,18)}
     const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;return tx}
   function modelo(c){
