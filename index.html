@@ -420,12 +420,20 @@ function escolherOponente(){
   const ult=ler("bnt_ultop");let n;do{n=NOMES[Math.floor(Math.random()*NOMES.length)]}while(n[0]===ult&&NOMES.length>1);
   guardar("bnt_ultop",n[0]);return{nome:n[0],av:n[1],cid:n[2],nivel:alvo}}
 function gauss(){return Math.sqrt(-2*Math.log(Math.random()||1e-9))*Math.cos(2*Math.PI*Math.random())}
+const CIDADES_EXTRA=[[-43.50,-20.39],[-43.18,-22.51],[-46.33,-23.96],[-47.06,-22.91],[-44.71,-23.22],[-34.85,-8.01],[-52.34,-31.77],[-49.07,-26.92],[-43.35,-21.76],[-43.60,-18.24],[-44.26,-21.14],[-38.96,-12.62],[-57.65,-19.01],[-40.35,-3.69],[-35.88,-7.23],[-48.85,-26.30],[-39.32,-7.21],[-48.51,-25.52],[-39.05,-14.79],[-54.71,-2.44],[-54.59,-25.55],[-48.28,-18.92],[-47.81,-21.18],[-51.16,-23.31],[-51.18,-29.17],[-38.97,-12.27],[-37.34,-5.19],[-49.12,-5.37],[-47.49,-5.52],[-40.84,-14.86]];
+function noBrasil(lon,lat){let d=false;for(let i=0,j=CONTORNO.length-1;i<CONTORNO.length;j=i++){const[xi,yi]=CONTORNO[i],[xj,yj]=CONTORNO[j];if((yi>lat)!==(yj>lat)&&lon<(xj-xi)*(lat-yi)/(yj-yi)+xi)d=!d}return d}
+function desloca(lon,lat,km,th){return[lon+km/(111*Math.cos(lat*Math.PI/180))*Math.sin(th),lat+km/111*Math.cos(th)]}
 function palpiteBot(b,item){
-  const media=Math.max(120,1500-130*b.nivel),d=-media*Math.log(Math.random()||1e-9),th=Math.random()*2*Math.PI;
-  const lat=Math.max(-33,Math.min(5,item.lat+d/111*Math.cos(th))),lon=item.lon+d/(111*Math.cos(item.lat*Math.PI/180))*Math.sin(th);
-  const sd=Math.max(4,58-5.2*b.nivel),ev=duplo(item);
-  const ano=x=>Math.max(1500,Math.min(2026,Math.round(x+gauss()*sd)));
-  return{p:[lon,lat],anos:{ev:ev?ano(ev[0]):0,ob:ano(item.y)}}}
+  const n=b.nivel,ev=duplo(item),lugares=[...CAPITAIS.map(c=>[c[1],c[2]]),...CIDADES_EXTRA];
+  let p=null;
+  if(Math.random()<.06+.07*n){for(let k=0;k<6&&!p;k++){const q=desloca(item.lon,item.lat,3+Math.abs(gauss())*(95-7*n),Math.random()*2*Math.PI);if(noBrasil(q[0],q[1]))p=q}}
+  if(!p){const esc=Math.max(250,2300-190*n),pesos=lugares.map(l=>Math.exp(-distancia(l[1],l[0],item.lat,item.lon)/esc)*(.6+Math.random()*.8));
+    let s=pesos.reduce((x,y)=>x+y,0)*Math.random(),i=0;while(i<pesos.length-1&&(s-=pesos[i])>0)i++;
+    const base=lugares[i];for(let k=0;k<6&&!p;k++){const q=desloca(base[0],base[1],Math.abs(gauss())*18,Math.random()*2*Math.PI);if(noBrasil(q[0],q[1]))p=q}
+    if(!p)p=[base[0],base[1]]}
+  const sd=Math.max(4,58-5.2*n);
+  const ano=x=>{let v=x+gauss()*sd;const r=Math.random();v=r<.45?Math.round(v/10)*10:r<.75?Math.round(v/5)*5:Math.round(v);return Math.max(1500,Math.min(2026,v))};
+  return{p,anos:{ev:ev?ano(ev[0]):0,ob:ano(item.y)}}}
 
 /* ---------- Avatares 3D ---------- */
 const AV={
