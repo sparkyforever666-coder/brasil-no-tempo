@@ -23,15 +23,16 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 .chips{display:flex;gap:8px;margin-top:10px}.chip{flex:1;border:2px solid rgba(255,210,63,.4);background:rgba(0,0,0,.3);color:#fff;border-radius:12px;padding:9px 4px;font-weight:800;font-size:.95rem}
 .chip.on{background:var(--ouro);color:#0b2a1c;border-color:var(--ouro)}
 .info{display:flex;justify-content:center;gap:14px;margin-top:10px;font-weight:700;color:var(--ouro);font-size:.95rem}
-#globo{display:block;margin:0 auto;width:min(86vw,340px);height:min(86vw,340px);touch-action:none}
+#globo{display:block;margin:0 auto;width:min(80vw,320px);height:min(80vw,320px);touch-action:none}
+.marco{text-align:center;min-height:2.6em;font-weight:700;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;margin-top:-4px}.marco.on{opacity:1;transform:none}.marco b{display:block;color:var(--ouro);font-size:1.25rem;font-weight:900}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body><main>
 
 <section id="menu">
   <canvas id="globo" aria-label="Globo 3D com marcos da história do Brasil; arraste para girar"></canvas>
+  <div class="marco" id="marco"></div>
   <h1 class="titulo3d">BRASIL NO TEMPO</h1>
   <p class="sub">Descubra <b>onde</b> e <b>quando</b>. Imagens reais da história do Brasil.</p>
-  <div class="chips" id="difs"><button class="chip" data-d="facil">Fácil</button><button class="chip" data-d="normal">Normal</button><button class="chip" data-d="dificil">Difícil</button></div>
   <button class="btn" id="jogar">▶ Jogar sozinho</button>
   <button class="btn duelo" id="duelar">⚔️ Duelo 1x1</button>
   <button class="btn sec" id="comoJogar">Como jogar</button>
@@ -40,8 +41,8 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
     <p>1. Observe a imagem. Toque nela para ampliar; use dois dedos para dar zoom.</p>
     <p>2. Toque em <b>Marcar local</b> e indique no mapa onde ela foi feita.</p>
     <p>3. Escolha o ano e confirme. Cada rodada vale até 200 pontos: 100 pelo lugar e 100 pelo ano.</p>
-    <p><b>Difícil:</b> entram pinturas que retratam um fato anterior. Você responde o <b>ano do evento</b> e o <b>ano da obra</b>.</p>
-    <p><b>Duelo 1x1:</b> você enfrenta um oponente do seu nível. Quando um dos dois confirma, o outro tem 15 segundos.</p>
+    <p>Às vezes aparece uma pintura de um fato anterior: aí você responde o <b>ano do evento</b> e o <b>ano da obra</b>.</p><p>Cada partida soma <b>XP</b>. O jogo ajusta o desafio ao seu desempenho.</p>
+    <p><b>Duelo 1x1:</b> cada rodada é livre. Quando um dos dois confirma a jogada, o outro passa a ter 15 segundos para confirmar a dele.</p>
   </div>
 </section>
 
@@ -143,52 +144,59 @@ const telas=["menu","jogo","fim"];
 const mostrar=id=>{telas.forEach(s=>$(s).hidden=s!==id);scrollTo(0,0)};
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 const vibra=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
-let dif=DIF[ler("bnt_dif")]?ler("bnt_dif"):"normal";
+let dif="normal";
+const difInterna=()=>{const n=nivelJogador();return n<3.5?"facil":n<6.5?"normal":"dificil"};
+const xp=()=>+(ler("bnt_xp")||0);
 
 /* ---------- Globo 3D com marcos históricos ---------- */
-const MARCOS=[["⛵",1500,"Chegada de Cabral",-39.06,-16.45],["⛪",1554,"Fundação de São Paulo",-46.63,-23.55],["🛡️",1630,"Holandeses em Pernambuco",-34.9,-8.05],["✊",1695,"Zumbi dos Palmares",-36.0,-9.17],["👑",1763,"Rio vira capital",-43.2,-22.9],["⚔️",1822,"Independência",-46.61,-23.58],["🐎",1835,"Revolução Farroupilha",-51.2,-30.0],["⛓️",1888,"Abolição",-43.17,-22.6],["🎭",1896,"Teatro Amazonas",-60.02,-3.12],["🏙️",1960,"Brasília",-47.88,-15.79]];
+const MARCOS=[["⛵",1500,"Chegada de Cabral a Porto Seguro",-39.06,-16.45],["⛪",1554,"Fundação de São Paulo",-46.63,-23.55],["🛡️",1630,"Holandeses em Pernambuco",-34.9,-8.05],["✊",1695,"Morte de Zumbi dos Palmares",-36.0,-9.17],["👑",1763,"Rio de Janeiro vira capital",-43.2,-22.9],["⚔️",1822,"Independência do Brasil",-46.61,-23.58],["🐎",1835,"Revolução Farroupilha",-51.2,-30.0],["⛓️",1888,"Abolição da escravatura",-43.17,-22.9],["🎭",1896,"Inauguração do Teatro Amazonas",-60.02,-3.12],["🏙️",1960,"Inauguração de Brasília",-47.88,-15.79]];
 const globo=(()=>{
-  const cv=$("globo"),cx=cv.getContext("2d");let rot=-50,vivo=false,raf,t0=0,arr=null,vel=0;
-  const estrelas=Array.from({length:70},()=>[Math.random(),Math.random(),Math.random()*1.5+.3,Math.random()*6]);
+  const cv=$("globo"),cx=cv.getContext("2d");let vivo=false,raf,arr=null,off=0,ativo=-1,tAtivo=-1e9;
+  const estrelas=Array.from({length:60},()=>[Math.random(),Math.random(),Math.random()*1.2+.3,Math.random()*6]);
+  const ease=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
   function tamanho(){const r=devicePixelRatio||1,w=cv.clientWidth||300;cv.width=w*r;cv.height=w*r}
-  function proj(lon,lat,R,c,alt){const l=(lon-rot)*Math.PI/180,f=lat*Math.PI/180,t=-14*Math.PI/180,k=R*(alt||1);
+  function proj(lon,lat,R,c,rot,alt){const l=(lon-rot)*Math.PI/180,f=lat*Math.PI/180,t=-13*Math.PI/180,k=R*(alt||1);
     const x=Math.cos(f)*Math.sin(l),y0=Math.sin(f),z0=Math.cos(f)*Math.cos(l);
     const y=y0*Math.cos(t)-z0*Math.sin(t),z=y0*Math.sin(t)+z0*Math.cos(t);return [c+x*k,c-y*k,z]}
+  function legenda(i){const m=MARCOS[i],el=$("marco");el.classList.remove("on");void el.offsetWidth;el.innerHTML=`<b>${m[1]}</b>${m[0]} ${m[2]}`;el.classList.add("on")}
   function desenha(tm){
-    const W=cv.width,R=W*.36,c=W/2;cx.clearRect(0,0,W,W);
-    estrelas.forEach(s=>{cx.globalAlpha=.4+.6*Math.abs(Math.sin(tm/900+s[3]));cx.fillStyle="#fff";cx.beginPath();cx.arc(s[0]*W,s[1]*W,s[2]*W/400,0,7);cx.fill()});cx.globalAlpha=1;
-    // anel de datas (metade de trás)
-    const anel=(frente)=>{MARCOS.forEach((m,i)=>{const a=tm/5000+i*2*Math.PI/MARCOS.length,x=c+Math.cos(a)*R*1.32,y=c+Math.sin(a)*R*.3+R*.05,z=Math.sin(a);
-      if((z>0)!==frente)return;cx.globalAlpha=frente?1:.35;cx.font=`900 ${W*(frente?.045:.035)}px system-ui`;cx.textAlign="center";cx.fillStyle="#ffd23f";cx.fillText(m[1],x,y)});cx.globalAlpha=1};
-    anel(false);
-    const halo=cx.createRadialGradient(c,c,R*.95,c,c,R*1.18);halo.addColorStop(0,"rgba(120,200,255,.45)");halo.addColorStop(1,"rgba(120,200,255,0)");
-    cx.fillStyle=halo;cx.beginPath();cx.arc(c,c,R*1.18,0,7);cx.fill();
-    const g=cx.createRadialGradient(c-R*.35,c-R*.4,R*.1,c,c,R);g.addColorStop(0,"#5fb4e6");g.addColorStop(1,"#0b2d55");
+    const W=cv.width,R=W*.42,c=W/2;
+    if(!arr)off*=.96;
+    const rot=-52+10*Math.sin(tm/9000)+off;
+    if(tm-tAtivo>3400){ativo=(ativo+1)%MARCOS.length;tAtivo=tm;legenda(ativo)}
+    const fase=(tm-tAtivo)/700;
+    cx.clearRect(0,0,W,W);
+    estrelas.forEach(s=>{cx.globalAlpha=.25+.5*Math.abs(Math.sin(tm/1200+s[3]));cx.fillStyle="#fff";cx.beginPath();cx.arc(s[0]*W,s[1]*W,s[2]*W/450,0,7);cx.fill()});cx.globalAlpha=1;
+    const halo=cx.createRadialGradient(c,c,R*.96,c,c,R*1.12);halo.addColorStop(0,"rgba(110,190,255,.5)");halo.addColorStop(1,"rgba(110,190,255,0)");
+    cx.fillStyle=halo;cx.beginPath();cx.arc(c,c,R*1.12,0,7);cx.fill();
+    const g=cx.createRadialGradient(c-R*.4,c-R*.45,R*.05,c,c,R);g.addColorStop(0,"#6cc3f0");g.addColorStop(.6,"#1d5f9a");g.addColorStop(1,"#0a2747");
     cx.fillStyle=g;cx.beginPath();cx.arc(c,c,R,0,7);cx.fill();
-    cx.strokeStyle="rgba(255,255,255,.13)";cx.lineWidth=1;
-    for(let la=-60;la<=60;la+=30){cx.beginPath();let on=false;for(let lo=-180;lo<=180;lo+=5){const p=proj(lo,la,R,c);if(p[2]>0){on?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]);on=true}else on=false}cx.stroke()}
-    for(let lo=-180;lo<180;lo+=30){cx.beginPath();let on=false;for(let la=-90;la<=90;la+=5){const p=proj(lo,la,R,c);if(p[2]>0){on?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]);on=true}else on=false}cx.stroke()}
-    const pts=CONTORNO.map(p=>proj(p[0],p[1],R,c));
-    if(pts.some(p=>p[2]>0)){cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();
-      const gb=cx.createLinearGradient(c-R,c-R,c+R,c+R);gb.addColorStop(0,"#ffe169");gb.addColorStop(1,"#2fae6b");
-      cx.fillStyle=gb;cx.fill();cx.strokeStyle="#0b3d2a";cx.lineWidth=2;cx.stroke()}
-    const s=cx.createRadialGradient(c,c,R*.7,c,c,R*1.02);s.addColorStop(0,"rgba(0,0,0,0)");s.addColorStop(1,"rgba(0,0,0,.55)");
-    cx.fillStyle=s;cx.beginPath();cx.arc(c,c,R,0,7);cx.fill();
-    // marcos 3D: haste saindo da superfície com ícone e ano
-    const destaque=Math.floor(tm/2200)%MARCOS.length;
-    MARCOS.map((m,i)=>{const b=proj(m[3],m[4],R,c,1),h=proj(m[3],m[4],R,c,1.2+.05*Math.sin(tm/600+i));return{m,i,b,h}}).filter(o=>o.b[2]>.12).sort((a,b)=>a.b[2]-b.b[2]).forEach(o=>{
-      const k=.55+.45*o.b[2];cx.strokeStyle="rgba(255,210,63,.9)";cx.lineWidth=W*.006*k;cx.beginPath();cx.moveTo(o.b[0],o.b[1]);cx.lineTo(o.h[0],o.h[1]);cx.stroke();
-      cx.fillStyle="#7a0000";cx.beginPath();cx.arc(o.b[0],o.b[1],W*.008,0,7);cx.fill();
-      const r=W*.04*k;cx.fillStyle=o.i===destaque?"rgba(255,210,63,.95)":"rgba(6,24,15,.85)";cx.strokeStyle="#ffd23f";cx.lineWidth=2;cx.beginPath();cx.arc(o.h[0],o.h[1],r,0,7);cx.fill();cx.stroke();
-      cx.font=`${r*1.15}px system-ui`;cx.textAlign="center";cx.textBaseline="middle";cx.fillText(o.m[0],o.h[0],o.h[1]+r*.05);
-      if(o.i===destaque){cx.font=`800 ${W*.036}px system-ui`;const txt=o.m[1]+" · "+o.m[2],tw=cx.measureText(txt).width+W*.04;
-        let x=Math.min(Math.max(o.h[0],tw/2+4),W-tw/2-4),y=o.h[1]-r-W*.05;cx.fillStyle="rgba(6,24,15,.92)";cx.strokeStyle="#ffd23f";cx.beginPath();cx.roundRect?cx.roundRect(x-tw/2,y-W*.03,tw,W*.06,W*.02):cx.rect(x-tw/2,y-W*.03,tw,W*.06);cx.fill();cx.stroke();cx.fillStyle="#ffd23f";cx.fillText(txt,x,y)}
-      cx.textBaseline="alphabetic"});
-    anel(true);
-    cx.strokeStyle="rgba(255,210,63,.6)";cx.lineWidth=W*.006;cx.beginPath();cx.arc(c,c,R,0,7);cx.stroke()}
-  function loop(tm){if(!arr){vel*=.95;rot+= .12+vel;const alvo=-50+38*Math.sin(tm/7000);rot+=(alvo-rot)*.01}desenha(tm);if(vivo)raf=requestAnimationFrame(loop)}
-  cv.addEventListener("pointerdown",e=>{arr={x:e.clientX,r:rot};vel=0;cv.setPointerCapture&&cv.setPointerCapture(e.pointerId)});
-  cv.addEventListener("pointermove",e=>{if(!arr)return;const n=arr.r-(e.clientX-arr.x)*.5;vel=(n-rot)*.3;rot=n});
+    cx.save();cx.beginPath();cx.arc(c,c,R,0,7);cx.clip();
+    cx.strokeStyle="rgba(255,255,255,.09)";cx.lineWidth=W*.002;
+    for(let la=-60;la<=60;la+=20){cx.beginPath();let on=false;for(let lo=-180;lo<=180;lo+=4){const p=proj(lo,la,R,c,rot);if(p[2]>0){on?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]);on=true}else on=false}cx.stroke()}
+    for(let lo=-180;lo<180;lo+=20){cx.beginPath();let on=false;for(let la=-90;la<=90;la+=4){const p=proj(lo,la,R,c,rot);if(p[2]>0){on?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]);on=true}else on=false}cx.stroke()}
+    const pts=CONTORNO.map(p=>proj(p[0],p[1],R,c,rot));
+    cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();
+    cx.shadowColor="rgba(0,0,0,.45)";cx.shadowBlur=W*.03;cx.shadowOffsetY=W*.01;
+    const gb=cx.createLinearGradient(c-R*.6,c-R*.6,c+R*.4,c+R*.6);gb.addColorStop(0,"#8fdc8a");gb.addColorStop(1,"#2f8f55");cx.fillStyle=gb;cx.fill();
+    cx.shadowColor="transparent";cx.strokeStyle="#ffe169";cx.lineWidth=W*.005;cx.stroke();
+    MARCOS.forEach((m,i)=>{if(i===ativo)return;const p=proj(m[3],m[4],R,c,rot);if(p[2]<=0)return;cx.fillStyle="rgba(122,0,0,.85)";cx.beginPath();cx.arc(p[0],p[1],W*.008,0,7);cx.fill()});
+    const luz=cx.createRadialGradient(c-R*.5,c-R*.5,R*.2,c,c,R*1.05);luz.addColorStop(0,"rgba(255,255,255,.18)");luz.addColorStop(.55,"rgba(255,255,255,0)");luz.addColorStop(1,"rgba(0,0,20,.55)");
+    cx.fillStyle=luz;cx.fillRect(0,0,W,W);cx.restore();
+    cx.strokeStyle="rgba(255,210,63,.55)";cx.lineWidth=W*.005;cx.beginPath();cx.arc(c,c,R,0,7);cx.stroke();
+    if(ativo>=0){const m=MARCOS[ativo],b=proj(m[3],m[4],R,c,rot);
+      if(b[2]>0){const h=proj(m[3],m[4],R,c,rot,1+.32*ease(fase)),pul=(tm%1400)/1400;
+        cx.strokeStyle=`rgba(255,210,63,${1-pul})`;cx.lineWidth=W*.006;cx.beginPath();cx.arc(b[0],b[1],W*(.012+.05*pul),0,7);cx.stroke();
+        cx.fillStyle="#ffd23f";cx.beginPath();cx.arc(b[0],b[1],W*.011,0,7);cx.fill();
+        const gl=cx.createLinearGradient(b[0],b[1],h[0],h[1]);gl.addColorStop(0,"rgba(255,210,63,1)");gl.addColorStop(1,"rgba(255,255,255,.9)");
+        cx.strokeStyle=gl;cx.lineWidth=W*.008;cx.lineCap="round";cx.beginPath();cx.moveTo(b[0],b[1]);cx.lineTo(h[0],h[1]);cx.stroke();
+        const r=W*.055*ease(fase*1.3);if(r>1){cx.shadowColor="rgba(0,0,0,.5)";cx.shadowBlur=W*.02;
+          cx.fillStyle="#ffd23f";cx.beginPath();cx.arc(h[0],h[1],r,0,7);cx.fill();cx.shadowColor="transparent";
+          cx.strokeStyle="#fff";cx.lineWidth=W*.005;cx.stroke();
+          cx.font=`${r*1.1}px system-ui`;cx.textAlign="center";cx.textBaseline="middle";cx.fillText(m[0],h[0],h[1]+r*.06);cx.textBaseline="alphabetic"}}}}
+  function loop(tm){desenha(tm);if(vivo)raf=requestAnimationFrame(loop)}
+  cv.addEventListener("pointerdown",e=>{arr={x:e.clientX,o:off};cv.setPointerCapture&&cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener("pointermove",e=>{if(arr)off=Math.max(-70,Math.min(70,arr.o-(e.clientX-arr.x)*.4))});
   const solta=()=>{arr=null};cv.addEventListener("pointerup",solta);cv.addEventListener("pointercancel",solta);
   addEventListener("resize",tamanho);
   return{ligar(){vivo=true;cancelAnimationFrame(raf);tamanho();raf=requestAnimationFrame(loop)},desligar(){vivo=false;cancelAnimationFrame(raf)}}
@@ -264,11 +272,11 @@ const NOMES=[["Ana Beatriz","🦜","Salvador"],["João Pedro","🧭","Recife"],[
 const nivelJogador=()=>Math.min(10,Math.max(1,+(ler("bnt_nivel")||4)));
 const sequencia=()=>+(ler("bnt_seq")||0);
 function escolherOponente(){
-  let alvo=nivelJogador(),seq=sequencia(),motivo="do seu nível";
-  if(seq<=-2){alvo-=2;motivo="mais acessível"}else if(seq>=2){alvo+=2;motivo="mais difícil"}
+  let alvo=nivelJogador(),seq=sequencia();
+  if(seq<=-2)alvo-=2;else if(seq>=2)alvo+=2;
   alvo=Math.min(10,Math.max(1,alvo+(Math.random()-.5)));
   const ult=ler("bnt_ultop");let n;do{n=NOMES[Math.floor(Math.random()*NOMES.length)]}while(n[0]===ult&&NOMES.length>1);
-  guardar("bnt_ultop",n[0]);return{nome:n[0],av:n[1],cid:n[2],nivel:Math.round(alvo*10)/10,motivo}}
+  guardar("bnt_ultop",n[0]);return{nome:n[0],av:n[1],cid:n[2],nivel:alvo}}
 function gauss(){return Math.sqrt(-2*Math.log(Math.random()||1e-9))*Math.cos(2*Math.PI*Math.random())}
 function palpiteBot(b,item){
   const media=Math.max(120,1500-130*b.nivel),d=-media*Math.log(Math.random()||1e-9),th=Math.random()*2*Math.PI;
@@ -284,7 +292,7 @@ function mudaAno(v){v=Math.max(1500,Math.min(2026,+v));anos[campo]=v;$("ano").va
 function escolheCampo(c){campo=c;document.querySelectorAll(".aba").forEach(a=>a.classList.toggle("on",a.dataset.c===c));mudaAno(anos[c])}
 function pool(){return DADOS.filter(d=>dif==="dificil"||!EVENTOS[d.t])}
 function iniciar(modo){
-  modoJogo=modo||modoJogo;const p=pool();if(p.length<RODADAS){alert("Faltam imagens no jogo.");return}
+  modoJogo=modo||modoJogo;dif=difInterna();const p=pool();if(p.length<RODADAS){alert("Faltam imagens no jogo.");return}
   if(location.hash!=="#jogo")location.hash="jogo";globo.desligar();
   // no Difícil, garante pelo menos uma obra com ano do evento
   partida=embaralhar(p).slice(0,RODADAS);
@@ -292,14 +300,14 @@ function iniciar(modo){
   rodada=0;total=0;hist=[];
   if(modoJogo==="duelo"){duelo={op:escolherOponente(),meu:0,dele:0};mostrarOponente()}else{duelo=null;mostrar("jogo");novaRodada()}}
 function mostrarOponente(){
-  const o=duelo.op;$("opCard").innerHTML=`<div style="opacity:.8">Oponente encontrado · ${esc(o.motivo)}</div><div class="av">${o.av}</div><h2 style="color:var(--ouro)">${esc(o.nome)}</h2><div>${esc(o.cid)} · nível ${o.nivel.toFixed(1)}</div><p style="opacity:.85">5 rodadas. Quando um confirmar, o outro tem 15 segundos.</p><button class="btn" id="opOk">Começar duelo ⚔️</button>`;
+  const o=duelo.op;$("opCard").innerHTML=`<div style="opacity:.8">Oponente encontrado</div><div class="av">${o.av}</div><h2 style="color:var(--ouro)">${esc(o.nome)}</h2><div>${esc(o.cid)}</div><p style="opacity:.85">5 rodadas, sem pressa. Quando um confirmar a jogada, o outro terá 15 segundos.</p><button class="btn" id="opOk">Começar duelo ⚔️</button>`;
   $("oponente").hidden=false;$("opOk").onclick=()=>{$("oponente").hidden=true;mostrar("jogo");novaRodada()}}
 function topoPlacar(){
   if(duelo)$("total").innerHTML=`<span class="placarDuelo">Você <b>${duelo.meu}</b> × <i>${duelo.dele}</i> ${duelo.op.av}</span>`;
   else $("total").textContent=`${total} pts`}
 function novaRodada(){
   atual=partida[rodada];palpite=null;respondido=false;anos={ev:1850,ob:1850};
-  $("rodada").textContent=`${rodada+1}/${RODADAS} · ${DIF[dif].nome}`;topoPlacar();
+  $("rodada").textContent=`Rodada ${rodada+1}/${RODADAS}`;topoPlacar();
   $("foto").src=atual.f;const c=$("cartao");c.classList.remove("entra");void c.offsetWidth;c.classList.add("entra");
   Mapa.iniciar();Mapa.reset();const ev=duplo(atual);$("abas").hidden=!ev;escolheCampo(ev?"ev":"ob");
   $("controles").hidden=false;$("resultado").hidden=true;
@@ -315,11 +323,11 @@ function relogio(seg,txt){const r=$("relogio"),f=Math.max(0,seg/15),C=2*Math.PI*
 function pararRelogio(){clearInterval(tick);tick=null;$("relogio").hidden=true}
 function iniciarDuelo(){
   const o=duelo.op,agora=Date.now();
-  duelo.r={botEm:agora+(4+Math.random()*16)*1000*(1.25-o.nivel*.05),bot:null,eu:false,limite:null,dono:null,avisou:false};
+  duelo.r={botEm:agora+(22+Math.random()*50)*1000*(1.2-o.nivel*.04),bot:null,eu:false,limite:null,dono:null,avisou:false};
   tick=setInterval(passo,200)}
 function passo(){
   const r=duelo.r,agora=Date.now(),o=duelo.op;
-  if(!r.bot&&agora>=r.botEm){r.bot=palpiteBot(o,atual);if(!r.eu){r.limite=agora+15000;r.dono="voce";vibra([60,40,60]);$("status").textContent=`${o.av} ${o.nome} confirmou! Sua vez`}}
+  if(!r.bot&&agora>=r.botEm){r.bot=palpiteBot(o,atual);if(!r.eu){r.limite=agora+15000;r.dono="voce";vibra([60,40,60]);$("status").textContent=`${o.av} ${o.nome} confirmou! Você tem 15 s`}}
   if(r.limite){const s=(r.limite-agora)/1000;relogio(s,r.dono==="voce"?"você":o.av);
     if(s<=5&&!r.avisou&&r.dono==="voce"){r.avisou=true;vibra(80)}
     if(s<=0&&!r.eu){confirmar(true);return}}
@@ -329,7 +337,7 @@ function confirmar(auto){
   if(!duelo){if(!palpite)return;respondido=true;revelar();return}
   const r=duelo.r;if(r.eu)return;r.eu=true;r.meuP=palpite;r.meusAnos={...anos};
   $("controles").hidden=true;fecharMapaSeAberto();
-  if(!r.bot){const agora=Date.now();r.limite=agora+15000;r.dono="bot";r.botEm=Math.min(r.botEm,agora+(1.5+Math.random()*11)*1000);$("status").textContent=`⏳ Aguardando ${duelo.op.nome}…`}
+  if(!r.bot){const agora=Date.now();r.limite=agora+15000;r.dono="bot";r.botEm=Math.min(r.botEm,agora+(1.5+Math.random()*11)*1000);$("status").textContent=`⏳ ${duelo.op.nome} tem 15 s para confirmar`}
   else $("status").textContent=auto?"⏰ Tempo esgotado!":"✓ Confirmado"}
 function fecharMapaSeAberto(){if(!$("mapaModal").hidden)fecharMapa()}
 
@@ -380,31 +388,31 @@ function patente(t){return t>=850?"🏛️ Mestre da História":t>=600?"📜 His
 function fim(){
   pararRelogio();$("controles").hidden=true;$("resultado").hidden=true;mostrar("fim");
   const rec=+(ler("bnt_recorde")||0);if(total>rec)guardar("bnt_recorde",total);
+  const ganhoXP=duelo?duelo.meu+(duelo.meu>duelo.dele?150:duelo.meu===duelo.dele?50:0):total;guardar("bnt_xp",xp()+ganhoXP);
+  if(!duelo){let n=nivelJogador();if(total>=650)n+=.3;else if(total<300)n-=.3;guardar("bnt_nivel",Math.min(10,Math.max(1,n)))}
+  const xpTxt=`<p style="text-align:center;font-weight:800;color:var(--ouro)">+${ganhoXP} XP · total ${xp()} XP</p>`;
   if(duelo){const o=duelo.op,v=duelo.meu>duelo.dele,e=duelo.meu===duelo.dele;
     let seq=sequencia(),niv=nivelJogador();
     if(e){seq=0}else if(v){seq=seq>0?seq+1:1;niv=Math.min(10,niv+.5)}else{seq=seq<0?seq-1:-1;niv=Math.max(1,niv-.5)}
     guardar("bnt_seq",seq);guardar("bnt_nivel",niv);
     const vit=+(ler("bnt_vit")||0)+(v?1:0),der=+(ler("bnt_der")||0)+(!v&&!e?1:0);guardar("bnt_vit",vit);guardar("bnt_der",der);
     $("fimTitulo").textContent=e?"EMPATE":v?"VITÓRIA!":"DERROTA";
-    const prox=seq<=-2?"O próximo oponente será mais acessível.":seq>=2?"Você está em sequência! O próximo oponente será mais difícil.":"O próximo oponente será do seu nível.";
     $("fimPainel").innerHTML=`<div class="vs"><div><div class="av">🧑</div>Você<b>${duelo.meu}</b></div><div style="font-size:1.6rem;font-weight:900">×</div><div class="bot"><div class="av">${o.av}</div>${esc(o.nome)}<b>${duelo.dele}</b></div></div>
       <div class="hist">${hist.map(h=>`<p><span>${esc(h[0])}</span><span><b>${h[1]}</b> × ${h[2]}</span></p>`).join("")}</div>
-      <p style="text-align:center">Seu nível: <b>${niv.toFixed(1)}</b> · ${vit}V ${der}D<br>${prox}</p>`;
+      <p style="text-align:center">Duelos: ${vit} ${vit===1?"vitória":"vitórias"} · ${der} ${der===1?"derrota":"derrotas"}</p>${xpTxt}`;
     $("denovo").textContent="Novo duelo ⚔️"}
   else{$("fimTitulo").textContent="FIM DE JOGO";
-    $("fimPainel").innerHTML=`<div class="grande" id="placar">0</div><div class="patente">${patente(total)}</div><div class="hist">${hist.map(h=>`<p><span>${esc(h[0])}</span><b>${h[1]}</b></p>`).join("")}<p><span>Recorde</span><b>${Math.max(rec,total)}</b></p></div>`;
+    $("fimPainel").innerHTML=`<div class="grande" id="placar">0</div><div class="patente">${patente(total)}</div><div class="hist">${hist.map(h=>`<p><span>${esc(h[0])}</span><b>${h[1]}</b></p>`).join("")}<p><span>Recorde</span><b>${Math.max(rec,total)}</b></p></div>${xpTxt}`;
     contar($("placar"),total);$("denovo").textContent="Jogar de novo"}
   $("liga").innerHTML=liga(duelo?duelo.meu:total)}
 function menu(){pararRelogio();$("controles").hidden=true;$("resultado").hidden=true;$("mapaModal").hidden=true;$("oponente").hidden=true;mostrar("menu");
-  const rec=ler("bnt_recorde");$("recorde").textContent=rec?`🏆 Recorde ${rec}`:"";$("nivelTxt").textContent=`⚔️ Nível ${nivelJogador().toFixed(1)}`;
-  document.querySelectorAll("#difs .chip").forEach(c=>c.classList.toggle("on",c.dataset.d===dif));globo.ligar()}
+  const rec=ler("bnt_recorde");$("recorde").textContent=rec?`🏆 Recorde ${rec}`:"";$("nivelTxt").textContent=`⭐ ${xp()} XP`;globo.ligar()}
 
 $("cartao").addEventListener("click",()=>{if(atual)Viewer.abrir(atual.f)});
 $("ano").oninput=e=>mudaAno(e.target.value);
 $("menos").onclick=()=>mudaAno(anos[campo]-1);$("mais").onclick=()=>mudaAno(anos[campo]+1);
 $("menos10").onclick=()=>mudaAno(anos[campo]-10);$("mais10").onclick=()=>mudaAno(anos[campo]+10);
 document.querySelectorAll(".aba").forEach(a=>a.onclick=()=>escolheCampo(a.dataset.c));
-document.querySelectorAll("#difs .chip").forEach(c=>c.onclick=()=>{dif=c.dataset.d;guardar("bnt_dif",dif);menu()});
 $("chutar").onclick=()=>confirmar(false);$("abrirMapa").onclick=abrirMapa;$("mFechar").onclick=fecharMapa;$("mOk").onclick=fecharMapa;
 $("jogar").onclick=()=>iniciar("solo");$("duelar").onclick=()=>iniciar("duelo");$("denovo").onclick=()=>iniciar();
 $("voltar").onclick=()=>{if(location.hash)history.back();else menu()};
