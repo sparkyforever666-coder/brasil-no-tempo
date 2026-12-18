@@ -64,6 +64,19 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 .hud.mini .hAv{width:34px;height:34px}.hud.mini .hBar{height:18px}.hud.mini .hNum{font-size:.78rem}.hud.mini .hVs{font-size:1rem}
 .ko{position:absolute;left:50%;top:50%;z-index:6;font-family:"IM Fell English SC",Georgia,serif;font-size:4rem;color:#ff4d3d;text-shadow:0 4px 0 #3b0a05,0 0 24px rgba(255,60,40,.9);pointer-events:none;opacity:0;white-space:nowrap}
 .multi{text-align:center;font-size:.8rem;color:#e8c170;font-weight:800;letter-spacing:1px}
+.hud .hMult{position:absolute;bottom:-8px;left:2px;z-index:4;background:#e8c170;color:#3b2410;font-weight:900;font-size:.72rem;padding:0 5px;border-radius:8px;border:2px solid #2a1a0e;opacity:.85}
+.hud .dir .hMult{left:auto;right:2px}.hud .hMult.alto{background:#ff9f43;opacity:1}
+.hud.mini .hMult{font-size:.62rem;bottom:-6px}
+.saldo{margin:8px 0 0;font-weight:800;color:#e8c170}.saldo small{font-weight:400;opacity:.8;color:#f3e7cf}
+.avOpcoes.loja{display:block}
+.lojaAcao{display:flex;align-items:center;gap:10px;justify-content:space-between;background:rgba(0,0,0,.35);border:1px solid rgba(232,193,112,.35);border-radius:12px;padding:8px 10px;text-align:left;font-size:.9rem;margin-bottom:6px}
+.lojaAcao .btn.mini{flex:none;width:auto;margin:0;padding:9px 12px;font-size:.9rem}
+.regiao{font-family:"IM Fell English SC",Georgia,serif;color:#e8c170;font-size:1.15rem;text-align:left;margin:12px 2px 6px;border-bottom:1px solid rgba(232,193,112,.3)}
+.lojaGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lojaGrid .item{border:2px solid rgba(232,193,112,.25);background:rgba(0,0,0,.3);color:#fff;border-radius:14px;padding:6px 4px;font:inherit;cursor:pointer}
+.lojaGrid .item.on{border-color:#e8c170;box-shadow:0 0 0 2px #e8c170}
+.lojaGrid .item .mini{display:block;width:78%;margin:0 auto 4px;aspect-ratio:1;border-radius:50%;overflow:hidden}.lojaGrid .item .mini svg{width:100%;height:100%;display:block}
+.lojaGrid .item b{display:block;font-size:.72rem;line-height:1.15}.lojaGrid .item small{font-size:.7rem;color:#e8c170;font-weight:800}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="splash" class="splash" aria-label="BrasHist">
@@ -90,7 +103,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
     <p>2. Toque em <b>Marcar local</b> e indique no mapa onde ela foi feita.</p>
     <p>3. Escolha o ano e confirme. Cada rodada vale até 200 pontos: 100 pelo lugar e 100 pelo ano.</p>
     <p>Às vezes aparece uma pintura de um fato anterior: aí você responde o <b>ano do evento</b> e o <b>ano da obra</b>.</p><p>Cada partida soma <b>XP</b>. O jogo ajusta o desafio ao seu desempenho.</p>
-    <p><b>Duelo 1x1:</b> cada rodada é livre. Quando um dos dois confirma a jogada, o outro passa a ter 15 segundos para confirmar a dele.</p>
+    <p><b>Duelo 1x1:</b> cada um começa com 6000 de vida e o duelo vai até o K.O. Quem faz menos pontos na rodada perde vida (a diferença de pontos × 10 × o multiplicador de quem venceu). Cada rodada vencida aumenta só o multiplicador do vencedor em 0,5. Quando um confirma a jogada, o outro tem 15 segundos.</p>
   </div>
 </section>
 
@@ -238,6 +251,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
   <h1 class="titulo3d" style="font-size:1.7rem">MEU AVATAR</h1>
   <div id="avGrande"></div><div class="aviso">Arraste para girar</div>
   <input id="avNome" class="campoNome" maxlength="16" placeholder="Seu nome no jogo" autocomplete="off">
+  <div class="saldo" id="avSaldo"></div>
   <div class="avAbasW" id="avAbas"></div>
   <div id="avOpcoes" class="avOpcoes"></div>
   <div class="linha"><button class="btn sec" id="avSorte">🎲 Aleatório</button><button class="btn" id="avSalvar">✓ Salvar</button></div>
@@ -446,7 +460,23 @@ const AV={
   boca:["Sorriso","Risada","Neutra","Surpresa"],
   barba:["Nenhuma","Bigode","Barba"],
   acess:["Nenhum","Óculos","Cangaceiro","Coroa","Quepe","Boné","Palha","Cartola"]};
-const AV_PADRAO={pele:1,cabelo:1,corCab:1,olhos:0,boca:0,barba:0,acess:0,roupa:0,fundo:0};
+const AV_PADRAO={pele:1,cabelo:1,corCab:1,olhos:0,boca:0,barba:0,acess:0,roupa:0,fundo:0,estado:""};
+const ESTADOS=[["AC","Acre","Norte",["#f7d117","#2e8b3d"],"d"],["AP","Amapá","Norte",["#0b5fb4","#1e8a3a","#f2c300","#ffffff"],"h"],["AM","Amazonas","Norte",["#ffffff","#0b3d91","#ffffff","#c8102e"],"h"],["PA","Pará","Norte",["#c8102e","#ffffff"],"d"],["RO","Rondônia","Norte",["#0b5fb4","#f2c300","#1e8a3a"],"h"],["RR","Roraima","Norte",["#0b5fb4","#ffffff","#1e8a3a","#c8102e"],"d"],["TO","Tocantins","Norte",["#0b5fb4","#ffffff","#f2c300"],"d"],
+ ["AL","Alagoas","Nordeste",["#c8102e","#ffffff","#0b3d91"],"v"],["BA","Bahia","Nordeste",["#ffffff","#c8102e","#ffffff","#0b3d91"],"h"],["CE","Ceará","Nordeste",["#1e8a3a","#f2c300","#ffffff"],"d"],["MA","Maranhão","Nordeste",["#c8102e","#ffffff","#111111","#0b3d91"],"h"],["PB","Paraíba","Nordeste",["#111111","#c8102e"],"v"],["PE","Pernambuco","Nordeste",["#0b3d91","#ffffff","#f2c300","#1e8a3a","#c8102e"],"h"],["PI","Piauí","Nordeste",["#1e8a3a","#f2c300","#0b3d91","#ffffff"],"h"],["RN","Rio Grande do Norte","Nordeste",["#1e8a3a","#ffffff"],"h"],["SE","Sergipe","Nordeste",["#1e8a3a","#f2c300","#0b3d91"],"h"],
+ ["DF","Distrito Federal","Centro-Oeste",["#ffffff","#1e8a3a","#f2c300"],"v"],["GO","Goiás","Centro-Oeste",["#1e8a3a","#f2c300"],"h"],["MT","Mato Grosso","Centro-Oeste",["#0b3d91","#ffffff","#1e8a3a","#f2c300"],"d"],["MS","Mato Grosso do Sul","Centro-Oeste",["#ffffff","#0b5fb4","#1e8a3a"],"d"],
+ ["ES","Espírito Santo","Sudeste",["#2a6fb5","#ffffff","#e7a1b0"],"h"],["MG","Minas Gerais","Sudeste",["#ffffff","#c8102e"],"v"],["RJ","Rio de Janeiro","Sudeste",["#0b3d91","#ffffff"],"v"],["SP","São Paulo","Sudeste",["#111111","#ffffff","#c8102e"],"h"],
+ ["PR","Paraná","Sul",["#1e8a3a","#ffffff"],"d"],["RS","Rio Grande do Sul","Sul",["#1e8a3a","#c8102e","#f2c300"],"d"],["SC","Santa Catarina","Sul",["#c8102e","#ffffff","#1e8a3a"],"h"]];
+const EST_MAP=Object.fromEntries(ESTADOS.map(e=>[e[0],e])),PRECO_CAMISA=250,REGIOES=["Norte","Nordeste","Centro-Oeste","Sudeste","Sul"];
+const CAM="M26,204C26,162 58,146 100,146C142,146 174,162 174,204Z";
+function camisaSVG(u,c){const e=c.estado&&EST_MAP[c.estado];if(!e)return `<path d="${CAM}" fill="url(#${u}r)"/>`;
+  const cores=e[3],t=e[4];let f="";
+  if(t==="h"){for(let y=140,i=0;y<210;y+=10,i++)f+=`<rect x="20" y="${y}" width="160" height="10" fill="${cores[i%cores.length]}"/>`}
+  else{const w=t==="v"?24:16;for(let x=-90,i=0;x<290;x+=w,i++)f+=`<rect x="${x}" y="60" width="${w}" height="240" fill="${cores[i%cores.length]}"/>`;if(t==="d")f=`<g transform="rotate(35 100 176)">${f}</g>`}
+  return `<clipPath id="${u}cc"><path d="${CAM}"/></clipPath><g clip-path="url(#${u}cc)">${f}<path d="${CAM}" fill="url(#${u}sh)"/></g>
+    <circle cx="131" cy="181" r="11.5" fill="#fffdf6" stroke="#2a1a0e" stroke-width="1.6"/><text x="131" y="184.6" text-anchor="middle" font-size="10" font-weight="900" font-family="system-ui,sans-serif" fill="#2a1a0e">${e[0]}</text>`}
+const moedas=()=>{let m=ler("bnt_moedas");if(m==null){m=xp()+500;guardar("bnt_moedas",m)}return +m};
+const meusItens=()=>{try{return JSON.parse(ler("bnt_itens")||"[]")}catch(e){return[]}};
+const CIDADE_UF={"Salvador":"BA","Recife":"PE","Santos":"SP","Curitiba":"PR","Belo Horizonte":"MG","Fortaleza":"CE","Campinas":"SP","Florianópolis":"SC","Brasília":"DF","Porto Alegre":"RS","Manaus":"AM","Natal":"RN","Belém":"PA","Ouro Preto":"MG","Pelotas":"RS","Teresina":"PI","Petrópolis":"RJ","Goiânia":"GO","Cuiabá":"MT","Maceió":"AL","Blumenau":"SC","Juiz de Fora":"MG"};
 let avUid=0;
 function tom(h,f){const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(f>1?v+(255-v)*(f-1):v*f))));return"#"+c.map(v=>v.toString(16).padStart(2,"0")).join("")}
 function avatarSVG(c){
@@ -485,9 +515,10 @@ function avatarSVG(c){
     `<rect x="72" y="8" width="56" height="48" rx="4" fill="#222"/><rect x="72" y="42" width="56" height="8" fill="#8f2d2d"/><ellipse cx="100" cy="57" rx="50" ry="8" fill="#141414"/>`][c.acess];
   return `<svg viewBox="0 0 200 200" class="avsvg" xmlns="http://www.w3.org/2000/svg"><defs>${g("f",tom(fundo,1.35),tom(fundo,.55))}${g("p",tom(pele,1.12),tom(pele,.78))}${g("c",tom(cab,1.35),tom(cab,.7))}
     <linearGradient id="${u}r" x1="0" x2="1"><stop offset="0" stop-color="${tom(roupa,1.25)}"/><stop offset="1" stop-color="${tom(roupa,.65)}"/></linearGradient>
+    <linearGradient id="${u}sh" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></linearGradient>
     <linearGradient id="${u}o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs>
     <circle cx="100" cy="100" r="100" fill="url(#${u}f)"/>
-    <g class="av-corpo"><path d="M26,204C26,162 58,146 100,146C142,146 174,162 174,204Z" fill="url(#${u}r)"/>
+    <g class="av-corpo">${camisaSVG(u,c)}
       <rect x="87" y="118" width="26" height="36" rx="10" fill="${tom(pele,.8)}"/><path d="M84,148L100,168L116,148Z" fill="${tom(pele,.9)}"/></g>
     <g class="av-tras">${tras}</g>
     <g class="av-cab"><ellipse cx="56" cy="98" rx="7" ry="11" fill="${tom(pele,.88)}" class="av-orE"/><ellipse cx="144" cy="98" rx="7" ry="11" fill="${tom(pele,.88)}" class="av-orD"/>
@@ -520,23 +551,37 @@ function meuAvatar(){try{return{...AV_PADRAO,...JSON.parse(ler("bnt_avatar")||"{
 const meuNome=()=>ler("bnt_nome")||"Você";
 function hashTxt(s){let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))%2147483647;return h}
 function avatarBot(nome){const r=rng(hashTxt(nome)),i=n=>Math.floor(r()*n),fem=/a$/i.test(nome.split(" ")[0]);
-  return{pele:i(6),cabelo:fem?[3,4,5,6,1][i(5)]:[0,1,2,4,1][i(5)],corCab:i(6),olhos:i(4),boca:[0,0,1,2,3][i(5)],barba:fem?0:[0,0,1,2][i(4)],acess:r()<.45?1+i(7):0,roupa:i(8),fundo:i(6)}}
+  return{pele:i(6),cabelo:fem?[3,4,5,6,1][i(5)]:[0,1,2,4,1][i(5)],corCab:i(6),olhos:i(4),boca:[0,0,1,2,3][i(5)],barba:fem?0:[0,0,1,2][i(4)],acess:r()<.45?1+i(7):0,roupa:i(8),fundo:i(6),estado:r()<.45&&CIDADE_UF[(NOMES.find(x=>x[0]===nome)||[])[2]]||""}}
 function avatarAleatorio(){const r=Math.random,i=n=>Math.floor(r()*n);return{pele:i(6),cabelo:i(7),corCab:i(9),olhos:i(4),boca:i(4),barba:i(3),acess:r()<.5?i(8):0,roupa:i(8),fundo:i(6)}}
 
 /* ---------- Editor de avatar ---------- */
-let avEdit=null,avAba="pele";
-const AV_ABAS=[["pele","🎨 Pele","cor"],["cabelo","💇 Cabelo","estilo"],["corCab","🖌️ Cor do cabelo","cor"],["olhos","👀 Olhos","estilo"],["boca","👄 Boca","estilo"],["barba","🧔 Barba","estilo"],["acess","🎩 Acessório","estilo"],["roupa","👕 Roupa","cor"],["fundo","🟢 Fundo","cor"]];
+let avEdit=null,avAba="estado";
+const AV_ABAS=[["estado","🛍️ Loja dos Estados","loja"],["pele","🎨 Pele","cor"],["cabelo","💇 Cabelo","estilo"],["corCab","🖌️ Cor do cabelo","cor"],["olhos","👀 Olhos","estilo"],["boca","👄 Boca","estilo"],["barba","🧔 Barba","estilo"],["acess","🎩 Acessório","estilo"],["roupa","👕 Roupa","cor"],["fundo","🟢 Fundo","cor"]];
 function abrirAvatar(){avEdit=meuAvatar();$("avNome").value=ler("bnt_nome")||"";if(location.hash!=="#avatar")location.hash="avatar";globo.desligar();mostrar("avatarTela");desenhaEditor()}
 function desenhaEditor(){
   avatarEm($("avGrande"),avEdit,{vivo:true,arrastar:true});
   $("avAbas").innerHTML=AV_ABAS.map(a=>`<button class="aba ${a[0]===avAba?"on":""}" data-a="${a[0]}">${a[1]}</button>`).join("");
   $("avAbas").querySelectorAll(".aba").forEach(b=>b.onclick=()=>{avAba=b.dataset.a;desenhaEditor()});
+  $("avSaldo").innerHTML=`🪙 <b>${moedas()}</b> moedas <small>· ganhe moedas jogando</small>`;
+  if(avAba==="estado"){desenhaLoja();return}
   const aba=AV_ABAS.find(a=>a[0]===avAba),lista=aba[2]==="cor"?AV[aba[0]==="corCab"?"corCab":aba[0]]:AV[aba[0]];
   $("avOpcoes").className="avOpcoes "+aba[2];
   $("avOpcoes").innerHTML=lista.map((v,i)=>aba[2]==="cor"?`<button class="sw ${avEdit[aba[0]]===i?"on":""}" data-i="${i}" style="background:${v}" aria-label="Cor ${i+1}"></button>`
     :`<button class="op ${avEdit[aba[0]]===i?"on":""}" data-i="${i}"><span class="mini">${avatarSVG({...avEdit,[aba[0]]:i})}</span>${v}</button>`).join("");
-  $("avOpcoes").querySelectorAll("button").forEach(b=>b.onclick=()=>{avEdit[aba[0]]=+b.dataset.i;vibra(10);desenhaEditor()})}
-function salvarAvatar(){guardar("bnt_avatar",JSON.stringify(avEdit));const n=$("avNome").value.trim().slice(0,16);if(n)guardar("bnt_nome",n);else try{localStorage.removeItem("bnt_nome")}catch(e){};history.back();setTimeout(menu,50)}
+  $("avOpcoes").querySelectorAll("button").forEach(b=>b.onclick=()=>{avEdit[aba[0]]=+b.dataset.i;if(aba[0]==="roupa")avEdit.estado="";vibra(10);desenhaEditor()})}
+function desenhaLoja(){const tem=meusItens(),sel=avEdit.estado,e=sel&&EST_MAP[sel],o=$("avOpcoes");o.className="avOpcoes loja";
+  const acao=!e?`<div class="lojaAcao"><span>Toque numa camisa para experimentar. As estampas usam as cores das bandeiras estaduais.</span></div>`
+    :tem.includes(sel)?`<div class="lojaAcao"><span>✓ Camisa de <b>${e[1]}</b> é sua</span><button class="btn sec mini" id="lojaTira">Tirar</button></div>`
+    :`<div class="lojaAcao"><span>Camisa de <b>${e[1]}</b> · cores da bandeira</span><button class="btn mini" id="lojaCompra">Comprar 🪙${PRECO_CAMISA}</button></div>`;
+  o.innerHTML=acao+REGIOES.map(r=>`<div class="regiao">${r}</div><div class="lojaGrid">${ESTADOS.filter(x=>x[2]===r).map(x=>`<button class="item ${x[0]===sel?"on":""}" data-s="${x[0]}"><span class="mini">${avatarSVG({...avEdit,estado:x[0]})}</span><b>${x[1]}</b><small>${tem.includes(x[0])?"✓ sua":"🪙 "+PRECO_CAMISA}</small></button>`).join("")}</div>`).join("");
+  o.querySelectorAll(".item").forEach(b=>b.onclick=()=>{avEdit.estado=b.dataset.s;vibra(10);avatarEm($("avGrande"),avEdit,{vivo:true,arrastar:true});desenhaLoja()});
+  const tira=$("lojaTira");if(tira)tira.onclick=()=>{avEdit.estado="";avatarEm($("avGrande"),avEdit,{vivo:true,arrastar:true});desenhaLoja()};
+  const comp=$("lojaCompra");if(comp)comp.onclick=()=>{const m=moedas();
+    if(m<PRECO_CAMISA){comp.textContent=`Faltam 🪙${PRECO_CAMISA-m}`;anima(comp,[{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:300,fill:"none"});vibra(60);return}
+    guardar("bnt_moedas",m-PRECO_CAMISA);guardar("bnt_itens",JSON.stringify([...meusItens(),sel]));vibra([30,40,80]);
+    anima($("avGrande"),[{transform:"scale(1)"},{transform:"scale(1.12) rotate(4deg)"},{transform:"scale(1)"}],{duration:500,fill:"none"});
+    $("avSaldo").innerHTML=`🪙 <b>${moedas()}</b> moedas <small>· comprou a camisa de ${e[1]}!</small>`;desenhaLoja()}}
+function salvarAvatar(){if(avEdit.estado&&!meusItens().includes(avEdit.estado))avEdit.estado=meuAvatar().estado||"";guardar("bnt_avatar",JSON.stringify(avEdit));const n=$("avNome").value.trim().slice(0,16);if(n)guardar("bnt_nome",n);else try{localStorage.removeItem("bnt_nome")}catch(e){};history.back();setTimeout(menu,50)}
 
 /* ---------- Procurando oponente ---------- */
 function procurarOponente(){
@@ -549,7 +594,7 @@ function procurarOponente(){
       <div class="lado"><div class="radar az"><span></span><span></span></div><div class="avBox slot" id="avOp"></div><b id="opNome">???</b><small id="opCid">&nbsp;</small></div>
     </div>
     <div class="tempo" id="opTempo">0:00</div>
-    <p id="opRegra" class="opRegra" hidden>5 rodadas, sem pressa. Quando um confirmar a jogada, o outro terá 15 segundos.</p>
+    <p id="opRegra" class="opRegra" hidden>Vale até o K.O.: quem zerar a vida do outro vence. Quando um confirmar a jogada, o outro terá 15 segundos.</p>
     <button class="btn" id="opOk" hidden>Começar duelo ⚔️</button><button class="btn sec" id="opCancelar">Cancelar</button></div>`;
   avatarEm($("avEu"),meuAvatar(),{vivo:true});
   const slot=$("avOp"),ini=Date.now(),dur=2600+Math.random()*2600;let cancelado=false,intervalo=90;
@@ -615,13 +660,16 @@ function contagemPartida(depois){
   passo()}
 
 /* ---------- Barra de vida do duelo ---------- */
-const VIDA=6000,MULT=[1,1,1.5,2,2.5];
-const multRodada=()=>MULT[Math.min(rodada,MULT.length-1)];
-function hudHTML(px){return `<div class="hLado"><div class="hAv avBox" id="${px}A"></div><div class="hBar"><div class="hFant" id="${px}fE"></div><div class="hVida" id="${px}vE"></div><div class="hNum" id="${px}nE"></div></div><div class="hDano" id="${px}dE"></div></div>
+const VIDA=6000,PASSO_MULT=.5;
+const fmtMult=m=>"×"+(Math.round(m*10)/10).toString().replace(".",",");
+function hudHTML(px){return `<div class="hLado"><div class="hAv avBox" id="${px}A"></div><div class="hBar"><div class="hFant" id="${px}fE"></div><div class="hVida" id="${px}vE"></div><div class="hNum" id="${px}nE"></div></div><div class="hDano" id="${px}dE"></div><div class="hMult" id="${px}mE"></div></div>
   <div class="hVs">VS.</div>
-  <div class="hLado dir"><div class="hAv avBox" id="${px}B"></div><div class="hBar"><div class="hFant" id="${px}fB"></div><div class="hVida" id="${px}vB"></div><div class="hNum" id="${px}nB"></div></div><div class="hDano" id="${px}dB"></div></div>`}
+  <div class="hLado dir"><div class="hAv avBox" id="${px}B"></div><div class="hBar"><div class="hFant" id="${px}fB"></div><div class="hVida" id="${px}vB"></div><div class="hNum" id="${px}nB"></div></div><div class="hDano" id="${px}dB"></div><div class="hMult" id="${px}mB"></div></div>`}
 function hudPinta(px,lado,v){const k=Math.max(0,v)/VIDA,el=$(px+"v"+lado);el.style.transform=`scaleX(${k})`;el.classList.toggle("am",k<=.5&&k>.25);el.classList.toggle("vm",k<=.25);$(px+"n"+lado).textContent=Math.max(0,Math.round(v))}
-function hudMonta(cont,px,vE,vB){cont.innerHTML=hudHTML(px);avatarEm($(px+"A"),meuAvatar());avatarEm($(px+"B"),avatarBot(duelo.op.nome));
+function hudMult(px,lado,m,pula){const el=$(px+"m"+lado);if(!el)return;el.textContent=fmtMult(m);el.classList.toggle("alto",m>1);
+  if(pula){anima(el,[{transform:"scale(1)"},{transform:"scale(1.9)",background:"#ffe08a",offset:.35},{transform:"scale(1)"}],{duration:700,fill:"none"})}}
+function hudMonta(cont,px,vE,vB,mE,mB){cont.innerHTML=hudHTML(px);avatarEm($(px+"A"),meuAvatar());avatarEm($(px+"B"),avatarBot(duelo.op.nome));
+  hudMult(px,"E",mE==null?duelo.mE:mE);hudMult(px,"B",mB==null?duelo.mB:mB);
   hudPinta(px,"E",vE);hudPinta(px,"B",vB);$(px+"fE").style.transform=`scaleX(${Math.max(0,vE)/VIDA})`;$(px+"fB").style.transform=`scaleX(${Math.max(0,vB)/VIDA})`}
 function hudDano(px,lado,antes,depois,dano,ko){
   const vida=$(px+"v"+lado),fant=$(px+"f"+lado),av=$(px+(lado==="E"?"A":"B")),num=$(px+"d"+lado),box=vida.closest(".hud");
@@ -649,20 +697,21 @@ function iniciar(modo){
   modoJogo=modo||modoJogo;dif=difInterna();const p=pool();if(p.length<RODADAS){alert("Faltam imagens no jogo.");return}
   if(location.hash!=="#jogo")location.hash="jogo";globo.desligar();
   // no Difícil, garante pelo menos uma obra com ano do evento
-  partida=embaralhar(p).slice(0,RODADAS);
-  if(dif==="dificil"&&!partida.some(d=>EVENTOS[d.t])){const e=embaralhar(p.filter(d=>EVENTOS[d.t]));if(e.length)partida[Math.floor(Math.random()*RODADAS)]=e[0]}
+  partida=modoJogo==="duelo"?embaralhar(p):embaralhar(p).slice(0,RODADAS);
+  if(modoJogo!=="duelo"&&dif==="dificil"&&!partida.some(d=>EVENTOS[d.t])){const e=embaralhar(p.filter(d=>EVENTOS[d.t]));if(e.length)partida[Math.floor(Math.random()*RODADAS)]=e[0]}
   rodada=0;total=0;hist=[];
-  if(modoJogo==="duelo"){duelo={op:escolherOponente(),meu:0,dele:0,vE:VIDA,vB:VIDA};procurarOponente()}else{duelo=null;mostrar("jogo");contagemPartida(novaRodada)}}
+  if(modoJogo==="duelo"){duelo={op:escolherOponente(),meu:0,dele:0,vE:VIDA,vB:VIDA,mE:1,mB:1};procurarOponente()}else{duelo=null;mostrar("jogo");contagemPartida(novaRodada)}}
 function mostrarOponente(){
   const o=duelo.op;$("opCard").innerHTML=`<div style="opacity:.8">Oponente encontrado</div><div class="av">${o.av}</div><h2 style="color:var(--ouro)">${esc(o.nome)}</h2><div>${esc(o.cid)}</div><p style="opacity:.85">5 rodadas, sem pressa. Quando um confirmar a jogada, o outro terá 15 segundos.</p><button class="btn" id="opOk">Começar duelo ⚔️</button>`;
   $("oponente").hidden=false;$("opOk").onclick=()=>{$("oponente").hidden=true;mostrar("jogo");novaRodada()}}
 function topoPlacar(){
   const h=$("hudJogo");
-  if(duelo){$("total").textContent=`Dano ×${multRodada()}`;h.hidden=false;hudMonta(h,"hj",duelo.vE,duelo.vB)}
+  if(duelo){$("total").textContent="Até o K.O.";h.hidden=false;hudMonta(h,"hj",duelo.vE,duelo.vB)}
   else{h.hidden=true;$("total").textContent=`${total} pts`}}
 function novaRodada(){
+  if(rodada>=partida.length)partida=partida.concat(embaralhar(pool()));
   atual=partida[rodada];palpite=null;respondido=false;anos={ev:1850,ob:1850};
-  $("rodada").textContent=`Rodada ${rodada+1}/${RODADAS}`;topoPlacar();
+  $("rodada").textContent=duelo?`Rodada ${rodada+1}`:`Rodada ${rodada+1}/${RODADAS}`;topoPlacar();
   $("foto").src=atual.f;const c=$("cartao");c.classList.remove("entra");void c.offsetWidth;c.classList.add("entra");
   Mapa.iniciar();Mapa.reset();const ev=duplo(atual);$("abas").hidden=!ev;escolheCampo(ev?"ev":"ob");
   $("controles").hidden=false;$("resultado").hidden=true;document.querySelector(".dica").hidden=false;$("resultado").classList.remove("sobreMapa");$("mapaModal").classList.remove("res");fecharMapaSeAberto();
@@ -778,11 +827,11 @@ function revelar(){
   if(duelo){const b=duelo.r.bot,bot=avaliar(atual,b.p,b.anos);duelo.meu+=eu.t;duelo.dele+=bot.t;
     js.push({p:b.p,anos:b.anos,cor:"#3a86ff"});marcas.push({p:b.p,cor:"#3a86ff",km:bot.km,txt:`${duelo.op.nome.split(" ")[0]} · ${anoTxt(b.anos)}`});
     hist.push([atual.t,eu.t,bot.t]);const ganhei=eu.t>bot.t,empate=eu.t===bot.t;
-    const mult=multRodada(),dano=Math.round(Math.abs(eu.t-bot.t)*10*mult),alvoLado=ganhei?"B":"E",antes=ganhei?duelo.vB:duelo.vE;
-    if(!empate){if(ganhei)duelo.vB-=dano;else duelo.vE-=dano}
+    const mE0=duelo.mE,mB0=duelo.mB,mult=ganhei?mE0:mB0,dano=empate?0:Math.round(Math.abs(eu.t-bot.t)*10*mult),alvoLado=ganhei?"B":"E",antes=ganhei?duelo.vB:duelo.vE;
+    if(!empate){if(ganhei){duelo.vB-=dano;duelo.mE=mE0+PASSO_MULT}else{duelo.vE-=dano;duelo.mB=mB0+PASSO_MULT}}
     const ko=duelo.vE<=0||duelo.vB<=0;duelo.ko=ko;
-    hudR={antesE:ganhei||empate?duelo.vE:antes,antesB:ganhei?antes:duelo.vB,lado:alvoLado,antes,depois:ganhei?duelo.vB:duelo.vE,dano,ko,empate};
-    corpo=`<div class="hud" id="hudR"></div>${mult>1?`<div class="multi">DANO ×${mult}</div>`:""}<div class="pts"><div class="${ganhei?"vence":""}">🧑 ${esc(meuNome())}<b id="pE">0</b>📍${eu.km==null?"sem local":Math.round(eu.km)+" km"} · 📅 ${anoTxt(meusAnos)}</div><div class="bot ${!ganhei&&!empate?"vence":""}">${duelo.op.av} ${esc(duelo.op.nome.split(" ")[0])}<b id="pB">0</b>📍${Math.round(bot.km)} km · 📅 ${anoTxt(b.anos)}</div></div>
+    hudR={antesE:ganhei||empate?duelo.vE:antes,antesB:ganhei?antes:duelo.vB,lado:alvoLado,antes,depois:ganhei?duelo.vB:duelo.vE,dano,ko,empate,mE0,mB0,quem:ganhei?"E":"B",mNovo:ganhei?duelo.mE:duelo.mB};
+    corpo=`<div class="hud" id="hudR"></div>${empate?"":`<div class="multi">Golpe ${fmtMult(mult)} · ${ganhei?"seu multiplicador sobe":"o dele sobe"} para ${fmtMult(mult+PASSO_MULT)}</div>`}<div class="pts"><div class="${ganhei?"vence":""}">🧑 ${esc(meuNome())}<b id="pE">0</b>📍${eu.km==null?"sem local":Math.round(eu.km)+" km"} · 📅 ${anoTxt(meusAnos)}</div><div class="bot ${!ganhei&&!empate?"vence":""}">${duelo.op.av} ${esc(duelo.op.nome.split(" ")[0])}<b id="pB">0</b>📍${Math.round(bot.km)} km · 📅 ${anoTxt(b.anos)}</div></div>
       <div style="text-align:center;font-weight:800">${empate?"Empate na rodada":ganhei?"🏆 Você venceu a rodada!":"Rodada do oponente"}</div>`;
     setTimeout(()=>{contar($("pE"),eu.t);contar($("pB"),bot.t)},10);vibra(ganhei?[30,40,30]:40)}
   else{hist.push([atual.t,eu.t]);
@@ -795,13 +844,13 @@ function revelar(){
    <div class="anoBox">${ah.html}</div>
    <div>📍 ${esc(atual.p)} · 📅 ${certo}</div>${ev?`<div class="fonte">Evento retratado: ${esc(ev[1])} (${ev[0]}). A obra é de ${atual.y}.</div>`:""}
    <p class="fonte">${esc(atual.lic)} · <a href="${esc(atual.u)}" target="_blank" rel="noopener">fonte</a></p>
-   <div class="linha"><button class="btn sec mini" id="verImg" aria-label="Ver imagem">🖼️</button><button class="btn sec mini" id="verMapa" aria-label="Ver mapa">🗺️</button><button class="btn" id="prox">${rodada<RODADAS-1?"Próxima rodada ▶":"Ver resultado 🏆"}</button></div>`;
+   <div class="linha"><button class="btn sec mini" id="verImg" aria-label="Ver imagem">🖼️</button><button class="btn sec mini" id="verMapa" aria-label="Ver mapa">🗺️</button><button class="btn" id="prox">${duelo||rodada<RODADAS-1?"Próxima rodada ▶":"Ver resultado 🏆"}</button></div>`;
   ah.anima();
-  $("prox").onclick=()=>{if(duelo&&duelo.ko){fim();return}if(++rodada<RODADAS)novaRodada();else fim()};
-  if(hudR){const H=hudR;hudMonta($("hudR"),"hr",H.antesE,H.antesB);if(H.ko)$("prox").textContent="Ver resultado 🏆";
-    setTimeout(()=>{if(!$("hudR"))return;if(H.empate){const d=$("hrdE");d.textContent="Empate!";d.style.color="#f3e2b8";anima(d,[{opacity:0},{opacity:1,offset:.3},{opacity:0}],{duration:1500,fill:"forwards"})}else hudDano("hr",H.lado,H.antes,H.depois,H.dano,H.ko)},2300)}
+  $("prox").onclick=()=>{if(duelo&&duelo.ko){fim();return}if(++rodada<RODADAS||duelo)novaRodada();else fim()};
+  if(hudR){const H=hudR;hudMonta($("hudR"),"hr",H.antesE,H.antesB,H.mE0,H.mB0);if(H.ko)$("prox").textContent="Ver resultado 🏆";
+    setTimeout(()=>{if(!$("hudR"))return;if(H.empate){const d=$("hrdE");d.textContent="Empate!";d.style.color="#f3e2b8";anima(d,[{opacity:0},{opacity:1,offset:.3},{opacity:0}],{duration:1500,fill:"forwards"})}else{hudDano("hr",H.lado,H.antes,H.depois,H.dano,H.ko);setTimeout(()=>hudMult("hr",H.quem,H.mNovo,true),900)}},2300)}
   $("verImg").onclick=()=>Viewer.abrir(atual.f);$("verMapa").onclick=abrirMapa;
-  const m=$("mapaModal");m.classList.add("res");$("mTitulo").textContent=`Rodada ${rodada+1}/${RODADAS} · resultado`;$("mOk").textContent="Fechar";$("mOk").disabled=false;
+  const m=$("mapaModal");m.classList.add("res");$("mTitulo").textContent=`Rodada ${rodada+1}${duelo?"":"/"+RODADAS} · resultado`;$("mOk").textContent="Fechar";$("mOk").disabled=false;
   const txtR=`${atual.p.split(",")[0]} · ${ev?ev[0]+" / "+atual.y:atual.yl}`;
   const vai=()=>{abrirMapa();setTimeout(()=>Mapa.animar([atual.lon,atual.lat],marcas,txtR,r.offsetHeight+40),140)};
   if(location.hash==="#mapa"&&m.hidden)setTimeout(vai,250);else vai()}
@@ -826,9 +875,9 @@ function patente(t){return t>=850?"🏛️ Mestre da História":t>=600?"📜 His
 function fim(){
   pararRelogio();$("controles").hidden=true;$("resultado").hidden=true;$("mapaModal").classList.remove("res");fecharMapaSeAberto();mostrar("fim");
   const rec=+(ler("bnt_recorde")||0);if(total>rec)guardar("bnt_recorde",total);
-  const ganhoXP=duelo?duelo.meu+(duelo.vE>duelo.vB?150:duelo.vE===duelo.vB?50:0):total;guardar("bnt_xp",xp()+ganhoXP);
+  const ganhoXP=duelo?duelo.meu+(duelo.vE>duelo.vB?150:duelo.vE===duelo.vB?50:0):total;guardar("bnt_xp",xp()+ganhoXP);guardar("bnt_moedas",moedas()+ganhoXP);
   if(!duelo){let n=nivelJogador();if(total>=650)n+=.3;else if(total<300)n-=.3;guardar("bnt_nivel",Math.min(10,Math.max(1,n)))}
-  const xpTxt=`<p style="text-align:center;font-weight:800;color:var(--ouro)">+${ganhoXP} XP · total ${xp()} XP</p>`;
+  const xpTxt=`<p style="text-align:center;font-weight:800;color:var(--ouro)">+${ganhoXP} XP · +${ganhoXP} 🪙 · total ${xp()} XP</p>`;
   if(duelo){const o=duelo.op,v=duelo.vE>duelo.vB,e=duelo.vE===duelo.vB;
     let seq=sequencia(),niv=nivelJogador();
     if(e){seq=0}else if(v){seq=seq>0?seq+1:1;niv=Math.min(10,niv+.5)}else{seq=seq<0?seq-1:-1;niv=Math.max(1,niv-.5)}
