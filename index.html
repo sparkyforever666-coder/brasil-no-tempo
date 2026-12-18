@@ -160,7 +160,23 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 .vs{align-self:center;margin-top:-30px;font-size:2rem;font-weight:900;color:#fff;text-shadow:0 3px 0 #c23b3b,0 0 14px rgba(255,80,80,.7)}
 .vs.bate{animation:bate .5s}
 @keyframes bate{0%{transform:scale(2.2)}60%{transform:scale(.9)}100%{transform:none}}
-.tempo{margin-top:14px;opacity:.7;font-variant-numeric:tabular-nums}.opRegra{opacity:.85}
+.tempo{margin-top:14px;opacity:.7;font-variant-numeric:tabular-nums}
+.tempo.cont{font-size:3.4rem;font-weight:900;color:var(--ouro);opacity:1;line-height:1.1;text-shadow:0 4px 0 #8a6800}.tempo.bum{animation:bum .9s ease-out}
+@keyframes bum{0%{transform:scale(1.9);opacity:0}25%{opacity:1}100%{transform:scale(1)}}
+#mapaModal.res .mrodape,#mapaModal.res #mFechar{display:none}
+#resultado.sobreMapa{z-index:650;max-height:56vh;padding-top:6px}
+#resultado .sub2{font-size:.85rem;opacity:.85}
+.resumo{display:flex;gap:8px;margin:6px 0 2px}.resumo>div{flex:1;text-align:center;background:rgba(0,0,0,.3);border-radius:12px;padding:6px;font-size:.85rem}.resumo b{font-size:1.35rem;color:var(--ouro)}
+.anoBox{background:rgba(0,0,0,.3);border-radius:12px;padding:2px 10px 4px;margin:6px 0}
+.anoH{position:relative;height:58px}
+.anoH .trilho{position:absolute;left:0;right:0;top:29px;height:4px;border-radius:2px;background:linear-gradient(90deg,#8a6800,var(--ouro))}
+.anoH .gap{position:absolute;top:27px;height:8px;border-radius:4px;opacity:.6}
+.anoH .pt{position:absolute;top:31px;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.5);z-index:1}
+.anoH .rot{position:absolute;font-size:.78rem;font-weight:900;transform:translateX(-50%);white-space:nowrap}
+.anoH .real{position:absolute;top:31px;transform:translate(-50%,-50%) scale(0);background:#2fbf71;color:#fff;font-weight:900;font-size:.8rem;padding:1px 7px;border-radius:8px;border:2px solid #fff;z-index:2}
+.anoH .real.on{animation:brilho 1.4s 2}
+.anoH .col{position:absolute;left:0;top:0;font-size:.62rem;opacity:.75}
+#resultado .linha .btn.mini{flex:none;width:auto;padding:12px 14px}.opRegra{opacity:.85}
 </style>
 <section id="fim" hidden>
   <h1 class="titulo3d" style="font-size:2rem" id="fimTitulo">FIM DE JOGO</h1>
@@ -270,7 +286,7 @@ function embaralhar(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor
 
 /* ---------- Mapa ---------- */
 const Mapa=(()=>{
-  let modo=null,mapa,fonte,svg,pinos,aoTocar=()=>{},tiles,erros=0,fonteIdx=0,alvo=null;
+  let modo=null,mapa,fonte,svg,pinos,aoTocar=()=>{},tiles,erros=0,fonteIdx=0,alvo=null,padB=60;
   const FONTES=[{url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",attributions:"Tiles © Esri"},{url:"https://tile.openstreetmap.org/{z}/{x}/{y}.png",attributions:"© OpenStreetMap"}];
   const P=(lon,lat)=>ol.proj.fromLonLat([lon,lat]);
   function fonteTiles(i){const f=new ol.source.XYZ({url:FONTES[i].url,attributions:FONTES[i].attributions,maxZoom:18});
@@ -300,7 +316,30 @@ const Mapa=(()=>{
     iniciar(){if(modo)return;try{if(window.ol)iniciarOL();else iniciarOffline()}catch(e){iniciarOffline()}},
     aoTocar(f){aoTocar=f},
     reset(){alvo=null;if(modo==="ol"){fonte.clear();mapa.getView().setCenter(P(-52,-15));mapa.getView().setZoom(3.6)}else if(pinos)pinos.innerHTML=""},
-    mostrou(){if(modo==="ol"){mapa.updateSize();if(alvo&&fonte.getFeatures().length)mapa.getView().fit(fonte.getExtent(),{padding:[60,60,60,60],maxZoom:11,duration:500})}},
+    mostrou(){if(modo==="ol"){mapa.updateSize();if(alvo&&fonte.getFeatures().length)mapa.getView().fit(fonte.getExtent(),{padding:[70,50,padB||60,50],maxZoom:10,duration:500})}},
+    animar(r,lista,txtR,pb){alvo=r;padB=pb;const com=lista.filter(x=>x.p);
+      if(modo!=="ol"){const X=p=>(p[0]+75)*10,Y=p=>(6-p[1])*10;
+        pinos.innerHTML=com.map((x,i)=>`<line id="mL${i}" x1="${X(x.p)}" y1="${Y(x.p)}" x2="${X(x.p)}" y2="${Y(x.p)}" stroke="${x.cor}" stroke-width="2.5" stroke-dasharray="5 4"/>${pinoSVG(x.p,x.cor)}<text x="${X(x.p)}" y="${Y(x.p)-10}" font-size="9" font-weight="bold" text-anchor="middle" fill="${x.cor}" stroke="#fff" stroke-width="2.5" paint-order="stroke">${esc(x.txt)}</text>`).join("")
+          +`<g id="mR" opacity="0">${pinoSVG(r,"#2b9348")}<text x="${X(r)}" y="${Y(r)+18}" font-size="9" font-weight="bold" text-anchor="middle" fill="#1b7a3a" stroke="#fff" stroke-width="2.5" paint-order="stroke">${esc(txtR)}</text></g>`;
+        com.forEach((x,i)=>{const l=$("mL"+i);tween(1200,500+i*200,k=>{l.setAttribute("x2",X(x.p)+(X(r)-X(x.p))*k);l.setAttribute("y2",Y(x.p)+(Y(r)-Y(x.p))*k)})});
+        setTimeout(()=>{const g=$("mR");if(g)g.setAttribute("opacity",1)},com.length?1800:200);return}
+      fonte.clear();mapa.updateSize();const v=mapa.getView(),R=P(r[0],r[1]);
+      const est=(cor,raio,txt,dy)=>new ol.style.Style({image:new ol.style.Circle({radius:Math.max(.5,raio),fill:new ol.style.Fill({color:cor}),stroke:new ol.style.Stroke({color:"#fff",width:3})}),
+        text:txt?new ol.style.Text({text:txt,offsetY:dy||-26,font:"bold 14px sans-serif",fill:new ol.style.Fill({color:"#fff"}),backgroundFill:new ol.style.Fill({color:cor}),backgroundStroke:new ol.style.Stroke({color:"#fff",width:2}),padding:[4,7,3,7]}):undefined});
+      const ext=ol.extent.boundingExtent([R,...com.map(x=>P(x.p[0],x.p[1]))]);
+      if(com.length){v.setCenter(P(com[0].p[0],com[0].p[1]));v.setZoom(6)}else{v.setCenter(R);v.setZoom(4)}
+      com.forEach((x,i)=>{const G=P(x.p[0],x.p[1]),d=i*220;
+        const ln=new ol.Feature(new ol.geom.LineString([G,G]));ln.setStyle(new ol.style.Style({stroke:new ol.style.Stroke({color:x.cor,width:4,lineDash:[10,8]})}));fonte.addFeature(ln);
+        const pin=new ol.Feature(new ol.geom.Point(G));fonte.addFeature(pin);
+        const km=new ol.Feature(new ol.geom.Point(G));fonte.addFeature(km);
+        tween(420,d,k=>pin.setStyle(est(x.cor,10*k+3*Math.sin(k*Math.PI),k>.7?x.txt:null)));
+        tween(1400,600+d,k=>{const m=[G[0]+(R[0]-G[0])*k,G[1]+(R[1]-G[1])*k];ln.getGeometry().setCoordinates([G,m]);km.getGeometry().setCoordinates([(G[0]+m[0])/2,(G[1]+m[1])/2]);
+          km.setStyle(x.km!=null&&k>0?new ol.style.Style({text:new ol.style.Text({text:Math.round(x.km*k)+" km",font:"bold 13px sans-serif",fill:new ol.style.Fill({color:x.cor}),stroke:new ol.style.Stroke({color:"#fff",width:4})})}):null)})});
+      setTimeout(()=>v.fit(ext,{padding:[90,60,pb,60],maxZoom:10,duration:1400}),com.length?600:0);
+      const dr=com.length?2000+220*(com.length-1):500,alvoF=new ol.Feature(new ol.geom.Point(R)),onda=new ol.Feature(new ol.geom.Point(R));fonte.addFeature(onda);fonte.addFeature(alvoF);
+      tween(500,dr,k=>alvoF.setStyle(est("#2b9348",12*k+4*Math.sin(k*Math.PI),k>.6?txtR:null,30)));
+      [0,1].forEach(j=>tween(1000,dr+300+j*700,k=>onda.setStyle(k<1?new ol.style.Style({image:new ol.style.Circle({radius:12+34*k,stroke:new ol.style.Stroke({color:`rgba(43,147,72,${1-k})`,width:3})})}):null)));
+      setTimeout(()=>vibra(25),dr)},
     palpite(p){if(modo==="ol"){fonte.clear();marcaOL(p,"#d62828")}else pinos.innerHTML=pinoSVG(p,"#d62828")},
     resposta(r,lista){alvo=r;
       if(modo==="ol"){fonte.clear();lista.forEach(x=>{if(x.p){linhaOL(x.p,r,x.cor);marcaOL(x.p,x.cor)}});marcaOL(r,"#2b9348")}
@@ -465,7 +504,11 @@ function procurarOponente(){
     clearInterval(rel);slot.classList.remove("slot");slot.classList.add("achou");avatarEm(slot,avatarBot(o.nome),{vivo:true});
     $("opNome").textContent=o.nome;$("opCid").textContent=o.cid;$("opTit").textContent="Oponente encontrado!";$("vsTxt").classList.add("bate");
     document.querySelectorAll("#opCard .radar").forEach(r=>r.hidden=true);vibra([40,60,80]);
-    setTimeout(()=>{$("opRegra").hidden=false;$("opOk").hidden=false;$("opCancelar").hidden=true},650)};
+    setTimeout(()=>{$("opRegra").hidden=false;$("opTit").textContent="A partida começa em";let n=3;const t=$("opTempo");t.classList.add("cont");
+      const passoC=()=>{if(cancelado||ov.hidden)return;
+        if(n>0){t.textContent=n;t.classList.remove("bum");void t.offsetWidth;t.classList.add("bum");vibra(25);n--;setTimeout(passoC,1000)}
+        else{t.textContent="JÁ! ⚔️";t.classList.remove("bum");void t.offsetWidth;t.classList.add("bum");vibra(80);setTimeout(()=>{if(!cancelado&&!ov.hidden){ov.hidden=true;mostrar("jogo");novaRodada()}},600)}};
+      passoC()},900)};
   setTimeout(gira,300);
   $("opCancelar").onclick=()=>{cancelado=true;clearInterval(rel);ov.hidden=true;duelo=null;history.back();setTimeout(menu,60)};
   $("opOk").onclick=()=>{ov.hidden=true;mostrar("jogo");novaRodada()}}
@@ -495,7 +538,7 @@ function novaRodada(){
   $("rodada").textContent=`Rodada ${rodada+1}/${RODADAS}`;topoPlacar();
   $("foto").src=atual.f;const c=$("cartao");c.classList.remove("entra");void c.offsetWidth;c.classList.add("entra");
   Mapa.iniciar();Mapa.reset();const ev=duplo(atual);$("abas").hidden=!ev;escolheCampo(ev?"ev":"ob");
-  $("controles").hidden=false;$("resultado").hidden=true;document.querySelector(".dica").hidden=false;
+  $("controles").hidden=false;$("resultado").hidden=true;document.querySelector(".dica").hidden=false;$("resultado").classList.remove("sobreMapa");$("mapaModal").classList.remove("res");fecharMapaSeAberto();
   $("chutar").disabled=true;$("status").textContent=ev?"🎨 Pintura de um fato anterior: responda os dois anos":"📍 Local ainda não marcado";
   $("abrirMapa").textContent="🗺️ Marcar local";$("mTitulo").textContent="Toque onde a imagem foi feita";$("mOk").textContent="✓ Usar este local";$("mOk").disabled=true;
   pararRelogio();if(duelo)iniciarDuelo();scrollTo(0,0)}
@@ -574,6 +617,21 @@ function linhaComparacao(cols,js){
       tween(350,d,k=>{p.style.opacity=k;r.style.opacity=k;p.style.transform=`scale(${.4+.6*k})`});
       tween(800,d+420,k=>{const y=a.cy+(a.ry-a.cy)*k;g.style.top=Math.min(a.cy,y)+"px";g.style.height=Math.abs(y-a.cy)+"px"})});
     const dr=1150+160*(js.length-1);cols.forEach((c,ci)=>{const el=$("cmpR"+ci);tween(450,dr,k=>{el.style.transform=`translate(-50%,-50%) scale(${k+.3*Math.sin(k*Math.PI)})`});setTimeout(()=>el.classList.add("on"),dr+450)})}}}
+function anoHorizontal(cols,js){
+  const anosT=cols.flatMap(c=>[c.real,...js.map(j=>j.anos[c.chave])]);
+  let lo=Math.min(...anosT),hi=Math.max(...anosT);const pad=Math.max(6,(hi-lo)*.25);lo-=pad;hi+=pad;
+  const X=a=>((a-lo)/(hi-lo)*100).toFixed(2);let h="";const anim=[];
+  cols.forEach((c,ci)=>{h+=`<div class="anoH">${cols.length>1?`<span class="col">${c.nome}</span>`:""}<div class="trilho"></div>`;
+    js.forEach((j,ji)=>{const a=j.anos[c.chave],id=`aH${ci}_${ji}`;
+      h+=`<div class="gap" id="${id}g" style="left:${X(a)}%;width:0;background:${j.cor}"></div><div class="pt" id="${id}p" style="left:${X(a)}%;background:${j.cor};opacity:0"></div>
+        <div class="rot" id="${id}r" style="left:${X(a)}%;top:${ji?42:6}px;color:${j.cor==="#d62828"?"#ff8a8a":"#9cc0ff"};opacity:0">${a}</div>`;
+      anim.push({id,x:+X(a),rx:+X(c.real),ji})});
+    h+=`<div class="real" id="aHR${ci}" style="left:${X(c.real)}%">${c.real}</div></div>`});
+  return{html:h,anima(){
+    anim.forEach(a=>{const d=a.ji*200,p=$(a.id+"p"),r=$(a.id+"r"),g=$(a.id+"g");
+      tween(350,d,k=>{p.style.opacity=k;r.style.opacity=k});
+      tween(1300,d+600,k=>{const x=a.x+(a.rx-a.x)*k;g.style.left=Math.min(a.x,x)+"%";g.style.width=Math.abs(x-a.x)+"%"})});
+    const dr=2000+200*(js.length-1);cols.forEach((c,ci)=>{const el=$("aHR"+ci);tween(450,dr,k=>{el.style.transform=`translate(-50%,-50%) scale(${k+.3*Math.sin(k*Math.PI)})`});setTimeout(()=>el.classList.add("on"),dr+450)})}}}
 function textoErroAno(ev,anos,item){
   if(ev){const a=Math.abs(anos.ev-ev[0]),b=Math.abs(anos.ob-item.y);return `evento ${a} · obra ${b} anos`}
   const d=Math.abs(anos.ob-item.y);return d===0?"🎯 ano exato!":`${d} ${d===1?"ano":"anos"} de diferença`}
@@ -586,30 +644,34 @@ function revelar(){
   const eu=avaliar(atual,meuP,meusAnos);total+=eu.t;
   const anoTxt=a=>ev?`${a.ev} / ${a.ob}`:`${a.ob}`;
   const certo=ev?`Evento ${ev[0]} · Obra ${atual.y}`:esc(atual.yl);
-  let linhas=[{p:meuP,cor:"#d62828"}],corpo;
   const cols=ev?[{real:ev[0],nome:"Evento",chave:"ev"},{real:atual.y,nome:"Obra",chave:"ob"}]:[{real:atual.y,nome:"",chave:"ob"}];
-  const js=[{p:meuP,anos:meusAnos,cor:"#d62828",lado:"esq",km:eu.km,kmEl:"cmpKm0"}];
-  if(duelo){const b=duelo.r.bot;js.push({p:b.p,anos:b.anos,cor:"#3a86ff",lado:"dir"})}
-  const cm=mapaComparacao([atual.lon,atual.lat],js),ct=linhaComparacao(cols,js);
-  if(duelo){const b=duelo.r.bot,bot=avaliar(atual,b.p,b.anos);duelo.meu+=eu.t;duelo.dele+=bot.t;linhas.push({p:b.p,cor:"#3a86ff"});
+  const js=[{p:meuP,anos:meusAnos,cor:"#d62828"}];
+  const marcas=[{p:meuP,cor:"#d62828",km:eu.km,txt:`${meuNome()} · ${anoTxt(meusAnos)}`}];
+  let corpo;
+  if(duelo){const b=duelo.r.bot,bot=avaliar(atual,b.p,b.anos);duelo.meu+=eu.t;duelo.dele+=bot.t;
+    js.push({p:b.p,anos:b.anos,cor:"#3a86ff"});marcas.push({p:b.p,cor:"#3a86ff",km:bot.km,txt:`${duelo.op.nome.split(" ")[0]} · ${anoTxt(b.anos)}`});
     hist.push([atual.t,eu.t,bot.t]);const ganhei=eu.t>bot.t,empate=eu.t===bot.t;
-    corpo=`<div class="cmp"><div>📍 Lugar${cm.html}<div class="sub"><span style="color:#ff8a8a">● você</span> <span style="color:#9cc0ff">● ${esc(duelo.op.nome.split(" ")[0])}</span> <span style="color:#7ee2a8">● certo</span></div></div><div>📅 Ano${ct.html}<div class="sub">${esc(atual.yl)}</div></div></div>
-      <div class="pts"><div class="${ganhei?"vence":""}">🧑 Você<b id="pE">0</b>📍${eu.km==null?"sem local":Math.round(eu.km)+" km"} · 📅 ${anoTxt(meusAnos)}</div><div class="bot ${!ganhei&&!empate?"vence":""}">${duelo.op.av} ${esc(duelo.op.nome.split(" ")[0])}<b id="pB">0</b>📍${Math.round(bot.km)} km · 📅 ${anoTxt(b.anos)}</div></div>
+    corpo=`<div class="pts"><div class="${ganhei?"vence":""}">🧑 ${esc(meuNome())}<b id="pE">0</b>📍${eu.km==null?"sem local":Math.round(eu.km)+" km"} · 📅 ${anoTxt(meusAnos)}</div><div class="bot ${!ganhei&&!empate?"vence":""}">${duelo.op.av} ${esc(duelo.op.nome.split(" ")[0])}<b id="pB">0</b>📍${Math.round(bot.km)} km · 📅 ${anoTxt(b.anos)}</div></div>
       <div style="text-align:center;font-weight:800">${empate?"Empate na rodada":ganhei?"🏆 Você venceu a rodada!":"Rodada do oponente"}</div>`;
     setTimeout(()=>{contar($("pE"),eu.t);contar($("pB"),bot.t)},10);vibra(ganhei?[30,40,30]:40)}
   else{hist.push([atual.t,eu.t]);
-    corpo=`<div class="cmp"><div>📍 Lugar${cm.html}<b id="pL">0</b><div class="sub">${eu.km==null?"sem local":`<span id="cmpKm0">0</span> km de erro`}</div></div><div>📅 Ano${ct.html}<b id="pA">0</b><div class="sub">${textoErroAno(ev,meusAnos,atual)}</div></div></div>`;
+    corpo=`<div class="resumo"><div>📍 <b id="pL">0</b> pts<br>${eu.km==null?"sem local":Math.round(eu.km)+" km de erro"}</div><div>📅 <b id="pA">0</b> pts<br>${textoErroAno(ev,meusAnos,atual)}</div></div>`;
     setTimeout(()=>{contar($("pL"),eu.pl);contar($("pA"),eu.pa)},10);vibra(eu.t>150?[30,40,30]:40)}
-  Mapa.resposta([atual.lon,atual.lat],linhas);
-  topoPlacar();$("controles").hidden=true;fecharMapaSeAberto();
-  const r=$("resultado");r.hidden=false;r.style.animation="none";void r.offsetWidth;r.style.animation="";
-  r.innerHTML=`<h3>${esc(atual.t)}</h3><div>${esc(atual.tp)} · ${esc(atual.a)}</div>${corpo}
+  const ah=anoHorizontal(cols,js);
+  topoPlacar();$("controles").hidden=true;document.querySelector(".dica").hidden=true;
+  const r=$("resultado");r.classList.add("sobreMapa");r.hidden=false;r.style.animation="none";void r.offsetWidth;r.style.animation="";
+  r.innerHTML=`<h3>${esc(atual.t)}</h3><div class="sub2">${esc(atual.tp)} · ${esc(atual.a)}</div>${corpo}
+   <div class="anoBox">${ah.html}</div>
    <div>📍 ${esc(atual.p)} · 📅 ${certo}</div>${ev?`<div class="fonte">Evento retratado: ${esc(ev[1])} (${ev[0]}). A obra é de ${atual.y}.</div>`:""}
    <p class="fonte">${esc(atual.lic)} · <a href="${esc(atual.u)}" target="_blank" rel="noopener">fonte</a></p>
-   <button class="btn sec" id="verMapa">🗺️ Ver no mapa</button><button class="btn" id="prox">${rodada<RODADAS-1?"Próxima rodada ▶":"Ver resultado 🏆"}</button>`;
-  cm.anima();ct.anima();document.querySelector(".dica").hidden=true;
+   <div class="linha"><button class="btn sec mini" id="verImg" aria-label="Ver imagem">🖼️</button><button class="btn sec mini" id="verMapa" aria-label="Ver mapa">🗺️</button><button class="btn" id="prox">${rodada<RODADAS-1?"Próxima rodada ▶":"Ver resultado 🏆"}</button></div>`;
+  ah.anima();
   $("prox").onclick=()=>{if(++rodada<RODADAS)novaRodada();else fim()};
-  $("verMapa").onclick=abrirMapa;$("mTitulo").textContent=duelo?"Vermelho: você · Azul: oponente · Verde: resposta":"Vermelho: você · Verde: resposta";$("mOk").textContent="Fechar";$("mOk").disabled=false}
+  $("verImg").onclick=()=>Viewer.abrir(atual.f);$("verMapa").onclick=abrirMapa;
+  const m=$("mapaModal");m.classList.add("res");$("mTitulo").textContent=`Rodada ${rodada+1}/${RODADAS} · resultado`;$("mOk").textContent="Fechar";$("mOk").disabled=false;
+  const txtR=`${atual.p.split(",")[0]} · ${ev?ev[0]+" / "+atual.y:atual.yl}`;
+  const vai=()=>{abrirMapa();setTimeout(()=>Mapa.animar([atual.lon,atual.lat],marcas,txtR,r.offsetHeight+40),140)};
+  if(location.hash==="#mapa"&&m.hidden)setTimeout(vai,250);else vai()}
 
 /* ---------- Liga semanal com jogadores fictícios ---------- */
 function semana(){return Math.floor((Date.now()-Date.UTC(2026,0,5))/6048e5)}
@@ -629,7 +691,7 @@ function embaralharSemente(a,r){a=[...a];for(let i=a.length-1;i>0;i--){const j=M
 /* ---------- Fim de partida ---------- */
 function patente(t){return t>=850?"🏛️ Mestre da História":t>=600?"📜 Historiador":t>=300?"🧭 Viajante do Tempo":"🎒 Turista do Tempo"}
 function fim(){
-  pararRelogio();$("controles").hidden=true;$("resultado").hidden=true;mostrar("fim");
+  pararRelogio();$("controles").hidden=true;$("resultado").hidden=true;$("mapaModal").classList.remove("res");fecharMapaSeAberto();mostrar("fim");
   const rec=+(ler("bnt_recorde")||0);if(total>rec)guardar("bnt_recorde",total);
   const ganhoXP=duelo?duelo.meu+(duelo.meu>duelo.dele?150:duelo.meu===duelo.dele?50:0):total;guardar("bnt_xp",xp()+ganhoXP);
   if(!duelo){let n=nivelJogador();if(total>=650)n+=.3;else if(total<300)n-=.3;guardar("bnt_nivel",Math.min(10,Math.max(1,n)))}
