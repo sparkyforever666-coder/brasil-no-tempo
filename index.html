@@ -217,7 +217,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 #palco{display:block;margin:0 -12px;width:calc(100% + 24px);height:auto;aspect-ratio:9/10;touch-action:pan-y}
 .mnPalco #globo{margin:0 auto 30px}
 .mnGear{position:absolute;right:0;top:10px;z-index:2;width:50px;height:50px;border-radius:50%;border:0;background:radial-gradient(circle at 40% 35%,#7b6cf5,#4c3dc4);color:#fff;font-size:1.45rem;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer}
-.mnCard{background:linear-gradient(#2d2566,#231c55);border:2px solid #3b3184;border-radius:22px;padding:12px 16px 14px;margin-top:-30px;position:relative;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.mnCard{background:linear-gradient(#2d2566,#231c55);border:2px solid #3b3184;border-radius:22px;padding:12px 16px 14px;margin-top:-30px;position:relative;z-index:2;box-shadow:0 10px 24px rgba(0,0,0,.4)}
 .mnL1{display:flex;align-items:center;gap:8px}.mnFlag{font-size:1.35rem}
 #perfilNome{font-weight:900;font-size:1.45rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:italic}
 .mnTag{background:#6d5cf0;color:#fff;font-weight:900;font-size:.7rem;padding:6px 10px;border-radius:8px;transform:skewX(-10deg);white-space:nowrap;box-shadow:0 3px 0 #3e2fb0}
@@ -1052,7 +1052,7 @@ function cartaoMapa(i){const r=(n=>()=>{n=(n*9301+49297)%233280;return n/233280}
 function fundoMenu(){const el=$("mnFundo");if(el.childElementCount)return;
   const fotos=embaralhar(DADOS.filter(d=>/^imagens\//.test(d.f)).map(d=>d.f));let fi=0;
   [[6,-1,46],[40,1,58],[74,-1,52]].forEach(([top,dir,dur],li)=>{const f=document.createElement("div");f.className="mnFila";f.style.top=top+"%";
-    let h="";for(let i=0;i<7;i++)h+=(i+li)%3===1?cartaoMapa(li*7+i):`<div class="mnCartao" style="transform:rotate(${((i*37+li*11)%9-4)*.8}deg)"><img loading="lazy" alt="" src="${fotos[fi++%fotos.length]}"></div>`;
+    let h="";for(let i=0;i<7;i++)h+=(i+li)%3===1?cartaoMapa(li*7+i):`<div class="mnCartao" style="transform:rotate(${((i*37+li*11)%9-4)*.8}deg)"><img alt="" src="${fotos[fi++%fotos.length]}"></div>`;
     f.innerHTML=h+h;el.appendChild(f);
     const a=f.animate(dir<0?[{transform:"translateX(0)"},{transform:"translateX(-50%)"}]:[{transform:"translateX(-50%)"},{transform:"translateX(0)"}],{duration:dur*1000,iterations:Infinity,easing:"linear"});a.currentTime=li*9000})}
 function menu(){pararRelogio();fundoMenu();$("controles").hidden=true;$("resultado").hidden=true;$("mapaModal").hidden=true;$("oponente").hidden=true;mostrar("menu");
