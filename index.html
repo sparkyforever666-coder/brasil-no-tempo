@@ -1050,7 +1050,7 @@ function cartaoMapa(i){const r=(n=>()=>{n=(n*9301+49297)%233280;return n/233280}
   let grade="";for(let g=15;g<W;g+=20)grade+=`<line x1="${g}" y1="0" x2="${g}" y2="${H}"/>`;for(let g=15;g<H;g+=20)grade+=`<line x1="0" y1="${g}" x2="${W}" y2="${g}"/>`;
   return `<div class="mnCartao mapa"><svg viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${["#ead7a8","#e3cc98","#efdfb8"][i%3]}"/><g stroke="#8a6a3a" stroke-width=".4" opacity=".35">${grade}</g><path d="${d}" fill="#b9b27a" stroke="#5a3b1f" stroke-width="1.1"/>${pins}<g transform="translate(${W-15} ${H-15})" fill="#7a2f2f" opacity=".8"><path d="M0 -9L2 0L0 9L-2 0Z"/><path d="M-9 0L0 -2L9 0L0 2Z" opacity=".6"/></g><rect x="1" y="1" width="${W-2}" height="${H-2}" fill="none" stroke="#8a6a3a" stroke-width="1.5"/></svg></div>`}
 function fundoMenu(){const el=$("mnFundo");if(el.childElementCount)return;
-  const fotos=embaralhar(DADOS.filter(d=>/^imagens\//.test(d.f)).map(d=>d.f));let fi=0;
+  const fotos=embaralhar(DADOS.map(d=>d.f.replace(/width=\d+/,"width=240")));let fi=0;
   [[6,-1,46],[40,1,58],[74,-1,52]].forEach(([top,dir,dur],li)=>{const f=document.createElement("div");f.className="mnFila";f.style.top=top+"%";
     let h="";for(let i=0;i<7;i++)h+=(i+li)%3===1?cartaoMapa(li*7+i):`<div class="mnCartao" style="transform:rotate(${((i*37+li*11)%9-4)*.8}deg)"><img alt="" src="${fotos[fi++%fotos.length]}"></div>`;
     f.innerHTML=h+h;el.appendChild(f);
