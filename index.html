@@ -205,7 +205,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 .mnCta{flex:1;font-weight:900;font-style:italic;font-size:.95rem;text-align:center;line-height:1.2;position:relative;z-index:1}
 .mnCta span{display:block;font-size:1.7rem;font-style:normal}
 .mnPalco{position:relative;margin-top:4px;text-align:center}
-#palco{display:block;margin:0 auto;width:min(92vw,360px);height:min(102vw,400px);touch-action:pan-y}
+#palco{display:block;margin:0 -12px;width:calc(100% + 24px);height:auto;aspect-ratio:9/10;touch-action:pan-y}
 .mnPalco #globo{margin:0 auto 30px}
 .mnGear{position:absolute;right:0;top:10px;z-index:2;width:50px;height:50px;border-radius:50%;border:0;background:radial-gradient(circle at 40% 35%,#7b6cf5,#4c3dc4);color:#fff;font-size:1.45rem;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer}
 .mnCard{background:linear-gradient(#2d2566,#231c55);border:2px solid #3b3184;border-radius:22px;padding:12px 16px 14px;margin-top:-30px;position:relative;box-shadow:0 10px 24px rgba(0,0,0,.4)}
@@ -346,7 +346,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 <script src="dados.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/ol@10.3.1/dist/ol.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-<script src="avatar3d.js?v=6"></script>
+<script src="avatar3d.js?v=7"></script>
 <script>
 "use strict";
 if(typeof A3D==="undefined")window.A3D={ok:false};if(typeof avNorm!=="function")window.avNorm=c=>({...c});
