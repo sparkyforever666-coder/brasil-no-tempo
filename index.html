@@ -154,7 +154,6 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 .mtopo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;font-weight:800;color:var(--ouro)}
 .mrodape{padding:8px 12px calc(10px + env(safe-area-inset-bottom))}.mrodape .btn{margin-top:6px}
 .aviso{font-size:.8rem;opacity:.8;text-align:center;margin-top:4px}
-.difEst{color:#f5c542;letter-spacing:1px;margin-left:4px;font-size:.85em}
 </style>
 <section id="jogo" hidden>
   <div class="topo"><span class="pill" id="rodada">1/5</span><span id="relogio" hidden></span><span class="pill" id="total">0 pts</span></div>
@@ -838,10 +837,17 @@ function pool(){return DADOS.filter(d=>dif==="dificil"||!EVENTOS[d.t])}
 const CAP_FAMOSAS=/Rio de Janeiro|São Paulo|Salvador|Recife|Brasília|Manaus|Belém/;
 function nivelImg(d){if(d.n)return d.n;if(EVENTOS[d.t])return 3;if(/Pintura|Gravura|Desenho|Litografia|Aquarela/i.test(d.tp||""))return 3;if(d.y>=1990)return 1;if(d.y>=1940)return 2;return CAP_FAMOSAS.test(d.p||"")?2:3}
 const MIX={facil:[1,1,2,2,3],normal:[1,2,2,3,3],dificil:[1,2,3,3,3]};
-function montarPartida(p,qtd){const g={1:[],2:[],3:[]};embaralhar(p).forEach(d=>g[nivelImg(d)].push(d));const viz={1:[1,2,3],2:[2,1,3],3:[3,2,1]};const out=[];
-  while(out.length<qtd&&(g[1].length+g[2].length+g[3].length)){for(const n of embaralhar(MIX[dif]||MIX.normal)){if(out.length>=qtd)break;const k=viz[n].find(x=>g[x].length);if(!k)break;out.push(g[k].pop())}}
+/* imagens já vistas pelo jogador: só voltam depois que todas as outras tiverem aparecido */
+const idImg=d=>d.u||d.f;
+function vistas(){try{return new Set(JSON.parse(ler("bnt_vistas")||"[]"))}catch(e){return new Set()}}
+function marcaVista(d){if(!d)return;const v=vistas();v.add(idImg(d));guardar("bnt_vistas",JSON.stringify([...v]))}
+function montarPartida(p,qtd){const v=vistas();const g={1:[],2:[],3:[]},gv={1:[],2:[],3:[]};embaralhar(p).forEach(d=>(v.has(idImg(d))?gv:g)[nivelImg(d)].push(d));const viz={1:[1,2,3],2:[2,1,3],3:[3,2,1]};const out=[];let mudou=false;
+  const total=()=>g[1].length+g[2].length+g[3].length+gv[1].length+gv[2].length+gv[3].length;
+  while(out.length<qtd&&total()){for(const n of embaralhar(MIX[dif]||MIX.normal)){if(out.length>=qtd)break;
+    let k=viz[n].find(x=>g[x].length);if(!k){for(const x of viz[n])if(gv[x].length){g[x]=embaralhar(gv[x]);g[x].forEach(d=>v.delete(idImg(d)));gv[x]=[];mudou=true;k=x;break}}
+    if(!k)break;out.push(g[k].pop())}}
+  if(mudou)guardar("bnt_vistas",JSON.stringify([...v]));
   return out}
-const estrelas=d=>{const n=nivelImg(d);return `<span class="difEst" title="${["","Fácil","Média","Difícil"][n]}">${"★".repeat(n)}${"☆".repeat(3-n)}</span>`};
 function iniciar(modo){
   modoJogo=modo||modoJogo;SOM.musica(modoJogo==="duelo"?"duelo":"jogo");dif=difInterna();const p=pool();if(p.length<RODADAS){alert("Faltam imagens no jogo.");return}
   if(location.hash!=="#jogo")location.hash="jogo";globo.desligar();
@@ -861,7 +867,7 @@ let proxTok=0;
 function novaRodada(){
   if(rodada>=partida.length)partida=partida.concat(montarPartida(pool(),pool().length));
   atual=partida[rodada];palpite=null;respondido=false;anos={ev:1850,ob:1850};
-  $("rodada").innerHTML=(duelo?`Rodada ${rodada+1}`:`Rodada ${rodada+1}/${RODADAS}`)+" "+estrelas(atual);topoPlacar();
+  $("rodada").textContent=duelo?`Rodada ${rodada+1}`:`Rodada ${rodada+1}/${RODADAS}`;marcaVista(atual);topoPlacar();
   $("foto").src=atual.f;const c=$("cartao");c.classList.remove("entra");void c.offsetWidth;c.classList.add("entra");
   Mapa.iniciar();Mapa.reset();const ev=duplo(atual);$("abas").hidden=!ev;escolheCampo(ev?"ev":"ob");
   $("controles").hidden=false;$("resultado").hidden=true;document.querySelector(".dica").hidden=false;$("resultado").classList.remove("sobreMapa");$("mapaModal").classList.remove("res");fecharMapaSeAberto();
