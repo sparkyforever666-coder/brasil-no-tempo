@@ -89,12 +89,13 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 <main>
 
 <section id="menu"><div class="mnWrap">
-  <div class="mnPalco"><div class="mnFundo" id="mnFundo" aria-hidden="true"></div><div class="mnMarca">Bras<span>Hist</span></div><button class="mnGear" id="comoJogar" aria-label="Como jogar">&#9881;&#65039;</button><canvas id="palco" aria-label="Seu avatar sobre o globo; arraste para girar"></canvas><canvas id="globo" hidden aria-label="Globo com marcos da história do Brasil"></canvas><div class="marco" id="marco" hidden></div></div>
+  <div class="mnPalco"><div class="mnFundo" id="mnFundo" aria-hidden="true"></div><div class="mnMarca">Bras<span>Hist</span></div><button class="mnGear" id="comoJogar" aria-label="Como jogar">&#9881;&#65039;</button><button class="mnGear mnSom" id="mnSom" aria-label="Som">🔊</button><canvas id="palco" aria-label="Seu avatar sobre o globo; arraste para girar"></canvas><canvas id="globo" hidden aria-label="Globo com marcos da história do Brasil"></canvas><div class="marco" id="marco" hidden></div></div>
   <div class="mnCard"><div class="mnL1"><span class="mnFlag">🇧🇷</span><b id="perfilNome">Você</b><span class="mnTag" id="mnTitulo">TURISTA DO TEMPO</span></div>
     <div class="mnL2"><span class="mnMoedas" id="mnMoedas">0</span><div class="mnXp"><div class="mnXpT">XP <span id="nivelTxt"></span></div><div class="mnBar"><i id="mnBarra"></i></div></div></div></div>
   <div class="mnSeq"><div class="mnFogo">🔥</div><div class="mnDias"><b id="mnSeqN">0</b><small id="mnSeqL">DIAS</small></div><div class="mnSemana" id="mnSemana"></div></div>
   <div class="mnJogar"><button class="mnBtnJogar" id="jogar">JOGAR</button><button class="mnBtnDuelo" id="duelar">⚔️ DUELO 1x1</button><div class="mnRec" id="recorde"></div></div>
   <div id="ajuda" class="painel" hidden>
+    <div class="somCfg"><button id="tgMusica"></button><button id="tgEfeitos"></button></div>
     <p>1. Observe a imagem. Toque nela para ampliar; use dois dedos para dar zoom.</p>
     <p>2. Toque em <b>Marcar local</b> e indique no mapa onde ela foi feita.</p>
     <p>3. Escolha o ano e confirme. Cada rodada vale até 200 pontos: 100 pelo lugar e 100 pelo ano.</p>
@@ -216,33 +217,35 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 .mnMarca span{color:#ff8a65}
 #palco{display:block;margin:0 -12px;width:calc(100% + 24px);height:auto;aspect-ratio:9/10;touch-action:pan-y}
 .mnPalco #globo{margin:0 auto 30px}
+.mnSom{top:68px!important;width:42px!important;height:42px!important;font-size:1.1rem!important;right:4px!important}
+.somCfg{display:flex;gap:8px;margin-bottom:10px}.somCfg button{flex:1;border:0;border-radius:12px;padding:10px 6px;font-weight:800;background:#5a4bd8;color:#fff;font-family:inherit;font-size:.85rem}.somCfg button.off{background:#3a3270;color:#b9b0ee}
 .mnGear{position:absolute;right:0;top:10px;z-index:2;width:50px;height:50px;border-radius:50%;border:0;background:radial-gradient(circle at 40% 35%,#7b6cf5,#4c3dc4);color:#fff;font-size:1.45rem;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer}
-.mnCard{background:linear-gradient(#2d2566,#231c55);border:2px solid #3b3184;border-radius:22px;padding:12px 16px 14px;margin-top:-30px;position:relative;z-index:2;box-shadow:0 10px 24px rgba(0,0,0,.4)}
-.mnL1{display:flex;align-items:center;gap:8px}.mnFlag{font-size:1.35rem}
-#perfilNome{font-weight:900;font-size:1.45rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:italic}
-.mnTag{background:#6d5cf0;color:#fff;font-weight:900;font-size:.7rem;padding:6px 10px;border-radius:8px;transform:skewX(-10deg);white-space:nowrap;box-shadow:0 3px 0 #3e2fb0}
-.mnL2{display:flex;align-items:center;gap:12px;margin-top:10px}
-.mnMoedas{background:rgba(0,0,0,.3);border:2px solid #4a3f9a;border-radius:20px;padding:4px 12px 4px 8px;font-weight:900;color:#d4ccff;font-size:1.2rem;white-space:nowrap}
+.mnCard{background:linear-gradient(#2d2566,#231c55);border:2px solid #3b3184;border-radius:18px;padding:9px 13px 10px;margin-top:-30px;position:relative;z-index:2;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.mnL1{display:flex;align-items:center;gap:6px}.mnFlag{font-size:1rem}
+#perfilNome{font-weight:900;font-size:1.1rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:italic}
+.mnTag{background:#6d5cf0;color:#fff;font-weight:900;font-size:.6rem;padding:4px 8px;border-radius:8px;transform:skewX(-10deg);white-space:nowrap;box-shadow:0 3px 0 #3e2fb0}
+.mnL2{display:flex;align-items:center;gap:10px;margin-top:6px}
+.mnMoedas{background:rgba(0,0,0,.3);border:2px solid #4a3f9a;border-radius:16px;padding:2px 9px 2px 6px;font-weight:900;color:#d4ccff;font-size:.88rem;white-space:nowrap}
 .mnMoedas::before{content:"🪙 "}
 .mnXp{flex:1;border-left:2px dashed #4a3f9a;padding-left:12px;min-width:0}
-.mnXpT{font-weight:900;font-style:italic;color:#ffd23f;font-size:1.15rem;white-space:nowrap}.mnXpT span{color:#fff;font-size:.95rem;margin-left:4px}
-.mnBar{height:12px;border-radius:8px;background:#120d2e;margin-top:6px;overflow:hidden;transform:skewX(-14deg)}
+.mnXpT{font-weight:900;font-style:italic;color:#ffd23f;font-size:.85rem;white-space:nowrap}.mnXpT span{color:#fff;font-size:.75rem;margin-left:3px}
+.mnBar{height:8px;border-radius:6px;background:#120d2e;margin-top:4px;overflow:hidden;transform:skewX(-14deg)}
 .mnBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb300,#ffe14d);border-radius:8px;min-width:6px;transition:width 1s}
-.mnSeq{display:flex;align-items:center;gap:8px;background:#2d2566;border:2px solid #3b3184;border-radius:20px;padding:8px 10px;margin-top:12px;position:relative;z-index:1}
-.mnFogo{font-size:2.5rem;filter:drop-shadow(0 2px 8px rgba(255,120,0,.65))}
-.mnDias{text-align:center;color:#ffd23f;font-weight:900;font-style:italic;line-height:.95;padding-right:8px;border-right:2px dashed #4a3f9a;min-width:44px}.mnDias b{font-size:1.9rem;display:block}.mnDias small{font-size:.8rem}
+.mnSeq{display:flex;align-items:center;gap:6px;background:#2d2566;border:2px solid #3b3184;border-radius:16px;padding:6px 8px;margin-top:8px;position:relative;z-index:1}
+.mnFogo{font-size:1.6rem;filter:drop-shadow(0 2px 8px rgba(255,120,0,.65))}
+.mnDias{text-align:center;color:#ffd23f;font-weight:900;font-style:italic;line-height:.95;padding-right:8px;border-right:2px dashed #4a3f9a;min-width:34px}.mnDias b{font-size:1.25rem;display:block}.mnDias small{font-size:.58rem}
 .mnSemana{flex:1;display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.mnSemana .dia{text-align:center}.mnSemana .dia small{display:block;font-size:.56rem;font-weight:900;color:#8a80c8}.mnSemana .dia.hoje small{color:#c6f36a}
-.mnSemana .dia span{display:flex;align-items:center;justify-content:center;height:34px;border-radius:9px;background:#1c1645;border:2px solid #362d78;font-weight:900;color:#4d4590;font-size:.95rem;margin-top:3px}
-.mnSemana .dia span.fogo{background:linear-gradient(#ffb347,#ff7b1c);border-color:#ffd27a;font-size:1.05rem}
+.mnSemana .dia{text-align:center}.mnSemana .dia small{display:block;font-size:.48rem;font-weight:900;color:#8a80c8}.mnSemana .dia.hoje small{color:#c6f36a}
+.mnSemana .dia span{display:flex;align-items:center;justify-content:center;height:24px;border-radius:7px;background:#1c1645;border:2px solid #362d78;font-weight:900;color:#4d4590;font-size:.72rem;margin-top:2px}
+.mnSemana .dia span.fogo{background:linear-gradient(#ffb347,#ff7b1c);border-color:#ffd27a;font-size:.8rem}
 .mnSemana .dia span.hj{border-color:#c6f36a;color:#c6f36a}
 .mnSemana .dia span.fut{color:#8a80c8;border-color:#4a3f9a}
-.mnJogar{background:#231c52;border-radius:0 0 22px 22px;margin:-6px 10px 0;padding:24px 14px 16px;text-align:center}
-.mnBtnJogar{display:block;width:min(80%,320px);margin:0 auto;border:0;border-radius:40px;padding:15px;font-size:2.1rem;font-weight:900;font-style:italic;color:#f4ffe8;letter-spacing:1px;background:linear-gradient(#8fe35c,#4fb43a);box-shadow:0 6px 0 #2f7d22,0 12px 22px rgba(0,0,0,.4);text-shadow:0 2px 0 #2f7d22;cursor:pointer;font-family:inherit}
+.mnJogar{background:#231c52;border-radius:0 0 18px 18px;margin:-6px 10px 0;padding:16px 12px 12px;text-align:center}
+.mnBtnJogar{display:block;width:min(64%,240px);margin:0 auto;border:0;border-radius:32px;padding:9px;font-size:1.45rem;font-weight:900;font-style:italic;color:#f4ffe8;letter-spacing:1px;background:linear-gradient(#8fe35c,#4fb43a);box-shadow:0 6px 0 #2f7d22,0 12px 22px rgba(0,0,0,.4);text-shadow:0 2px 0 #2f7d22;cursor:pointer;font-family:inherit}
 .mnBtnJogar:active{transform:translateY(4px);box-shadow:0 2px 0 #2f7d22}
-.mnBtnDuelo{display:block;width:min(66%,270px);margin:16px auto 0;border:0;border-radius:30px;padding:11px;font-size:1.05rem;font-weight:900;font-style:italic;color:#fff;background:linear-gradient(#7d6fff,#5847df);box-shadow:0 5px 0 #3a2ca8;cursor:pointer;font-family:inherit}
+.mnBtnDuelo{display:block;width:min(54%,210px);margin:12px auto 0;border:0;border-radius:24px;padding:7px;font-size:.85rem;font-weight:900;font-style:italic;color:#fff;background:linear-gradient(#7d6fff,#5847df);box-shadow:0 5px 0 #3a2ca8;cursor:pointer;font-family:inherit}
 .mnBtnDuelo:active{transform:translateY(3px);box-shadow:0 2px 0 #3a2ca8}
-.mnRec{margin-top:10px;font-size:.8rem;color:#b9b0ee;font-weight:700;min-height:1em}
+.mnRec{margin-top:8px;font-size:.7rem;color:#b9b0ee;font-weight:700;min-height:1em}
 .mnNav{position:fixed;left:0;right:0;bottom:0;z-index:31;display:flex;background:#1c1645;border-top:3px solid #4a3fa8;padding-bottom:env(safe-area-inset-bottom)}
 .mnNav button{flex:1;border:0;border-right:2px solid #120d2e;background:#2a2260;color:#fff;font-weight:900;font-style:italic;font-size:.78rem;padding:8px 0 10px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-family:inherit}
 .mnNav button:last-child{border-right:0}
@@ -355,10 +358,11 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 <script src="dados.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/ol@10.3.1/dist/ol.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="som.js?v=1"></script>
 <script src="avatar3d.js?v=7"></script>
 <script>
 "use strict";
-if(typeof A3D==="undefined")window.A3D={ok:false};if(typeof avNorm!=="function")window.avNorm=c=>({...c});
+if(typeof A3D==="undefined")window.A3D={ok:false};if(typeof SOM==="undefined")window.SOM=new Proxy({estado:()=>({musica:false,efeitos:false})},{get:(o,k)=>o[k]||(()=>{})});if(typeof avNorm!=="function")window.avNorm=c=>({...c});
 const $=id=>document.getElementById(id);
 const DADOS=window.DADOS||[];
 const CONTORNO=[[-51.6,4.4],[-50.9,2.2],[-49.9,1.2],[-50.4,0],[-48.5,-0.3],[-48.4,-1.2],[-46.6,-1],[-44.6,-2],[-44.3,-2.8],[-41.8,-2.8],[-39.9,-2.9],[-38.4,-3.7],[-37,-4.9],[-35.3,-5.2],[-34.8,-7.2],[-34.9,-8.4],[-35.7,-9.7],[-37,-11],[-38.5,-13],[-39,-14.8],[-38.9,-16.4],[-39.7,-18],[-39.8,-19.6],[-40.3,-20.4],[-41,-21.8],[-42,-23],[-43.2,-23],[-44.7,-23.1],[-46.3,-24],[-48,-25.1],[-48.6,-26.2],[-48.5,-27.6],[-48.8,-28.5],[-49.7,-29.3],[-50.8,-31],[-52.1,-32.2],[-53.4,-33.7],[-53.5,-32.6],[-55.2,-31.3],[-56,-30.8],[-57.6,-30.2],[-56.4,-29],[-55,-27.8],[-53.8,-27.1],[-53.8,-25.7],[-54.6,-25.6],[-54.3,-24],[-55.4,-23.9],[-55.8,-22.3],[-57.9,-22.1],[-57.9,-20],[-58.2,-19.8],[-57.5,-18.2],[-58.4,-17.2],[-58.3,-16.3],[-60.2,-16.3],[-60.5,-13.8],[-61.9,-13.1],[-63.1,-12.6],[-65.3,-11.5],[-65.3,-9.8],[-66.6,-9.9],[-68.3,-11],[-69.6,-10.9],[-70.6,-11],[-70.6,-9.5],[-72.3,-10],[-73.2,-9.4],[-73,-9],[-74,-7.5],[-73,-5.6],[-71.9,-4.5],[-69.9,-4.2],[-69.4,-1.2],[-69.8,0.6],[-69.8,1.7],[-67.9,1.8],[-66.9,1.2],[-65.5,0.7],[-63.4,2.2],[-64.8,4.1],[-62.8,4],[-60.7,5.2],[-59.9,4.5],[-59.5,3.9],[-60,2.7],[-58.8,1.2],[-57,1.9],[-55.9,1.9],[-54.6,2.3],[-52.9,2.2]];
@@ -714,7 +718,7 @@ function edPinta(){const c=avEdit,ids=["edC1","edC2","edC3","edC4"],sc=ids.map(i
   const tira=$("lojaTira");if(tira)tira.onclick=()=>{avEdit.estado="";vibra(10);desenhaEditor()};
   const comp=$("lojaCompra");if(comp)comp.onclick=()=>{const m=moedas(),sel=avEdit.estado;
     if(m<PRECO_CAMISA){comp.textContent=`Faltam 🪙${PRECO_CAMISA-m}`;anima(comp,[{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:300,fill:"none"});vibra(60);return}
-    guardar("bnt_moedas",m-PRECO_CAMISA);guardar("bnt_itens",JSON.stringify([...meusItens(),sel]));vibra([30,40,80]);
+    SOM.moeda();guardar("bnt_moedas",m-PRECO_CAMISA);guardar("bnt_itens",JSON.stringify([...meusItens(),sel]));vibra([30,40,80]);
     anima($("avGrande"),[{transform:"scale(1)"},{transform:"scale(1.08)"},{transform:"scale(1)"}],{duration:500,fill:"none"});edPinta()}}
 function salvarAvatar(){avEdit.acess=avEdit.chapeu?Math.min(7,avEdit.chapeu+1):(avEdit.oculos?1:0);if(avEdit.estado&&!meusItens().includes(avEdit.estado))avEdit.estado=meuAvatar().estado||"";guardar("bnt_avatar",JSON.stringify(avEdit));const n=$("avNome").value.trim().slice(0,16);if(n)guardar("bnt_nome",n);else try{localStorage.removeItem("bnt_nome")}catch(e){};history.back();setTimeout(menu,50)}
 
@@ -738,12 +742,12 @@ function procurarOponente(){
     if(passou<dur){const n=NOMES[Math.floor(Math.random()*NOMES.length)];slot.innerHTML=avatarImg(avatarBot(n[0]));slot.classList.remove("pula");void slot.offsetWidth;slot.classList.add("pula");
       if(passou>dur-1300)intervalo*=1.22;setTimeout(gira,intervalo);return}
     clearInterval(rel);slot.classList.remove("slot");slot.classList.add("achou");avatarEm(slot,avatarBot(o.nome),{vivo:true});setTimeout(()=>{const cv=slot.querySelector("canvas");if(cv&&A3D.ok)A3D.acenar(cv)},250);
-    $("opNome").textContent=o.nome;$("opCid").textContent=o.cid;$("opTit").textContent="Oponente encontrado!";$("vsTxt").classList.add("bate");
+    $("opNome").textContent=o.nome;$("opCid").textContent=o.cid;$("opTit").textContent="Oponente encontrado!";$("vsTxt").classList.add("bate");SOM.encontrado();
     document.querySelectorAll("#opCard .radar").forEach(r=>r.hidden=true);vibra([40,60,80]);
     setTimeout(()=>{$("opRegra").hidden=false;$("opTit").textContent="A partida começa em";let n=3;const t=$("opTempo");t.classList.add("cont");
       const passoC=()=>{if(cancelado||ov.hidden)return;
-        if(n>0){t.textContent=n;t.classList.remove("bum");void t.offsetWidth;t.classList.add("bum");vibra(25);n--;setTimeout(passoC,1000)}
-        else{t.textContent="JÁ! ⚔️";t.classList.remove("bum");void t.offsetWidth;t.classList.add("bum");vibra(80);setTimeout(()=>{if(!cancelado&&!ov.hidden){ov.hidden=true;mostrar("jogo");novaRodada()}},600)}};
+        if(n>0){SOM.contagem(n);t.textContent=n;t.classList.remove("bum");void t.offsetWidth;t.classList.add("bum");vibra(25);n--;setTimeout(passoC,1000)}
+        else{SOM.contagem(0);t.textContent="JÁ! ⚔️";t.classList.remove("bum");void t.offsetWidth;t.classList.add("bum");vibra(80);setTimeout(()=>{if(!cancelado&&!ov.hidden){ov.hidden=true;mostrar("jogo");novaRodada()}},600)}};
       passoC()},900)};
   setTimeout(gira,300);
   $("opCancelar").onclick=()=>{cancelado=true;clearInterval(rel);ov.hidden=true;duelo=null;history.back();setTimeout(menu,60)};
@@ -789,8 +793,8 @@ function contagemPartida(depois){
   const ov=$("contagem"),num=$("ctNum");ov.hidden=false;
   $("ctRod").textContent=`Rodada 1 de ${RODADAS}`;let n=3;
   const passo=()=>{if(ov.hidden)return;
-    if(n>0){num.textContent=n;anima(num,[{opacity:0,transform:"scale(2)"},{opacity:1,transform:"scale(1)",offset:.35},{opacity:.85,transform:"scale(.9)"}],{duration:950});vibra(25);n--;setTimeout(passo,1000)}
-    else{num.textContent="Já!";anima(num,[{opacity:0,transform:"scale(2.2)"},{opacity:1,transform:"scale(1)"}],{duration:450});vibra(80);
+    if(n>0){SOM.contagem(n);num.textContent=n;anima(num,[{opacity:0,transform:"scale(2)"},{opacity:1,transform:"scale(1)",offset:.35},{opacity:.85,transform:"scale(.9)"}],{duration:950});vibra(25);n--;setTimeout(passo,1000)}
+    else{SOM.contagem(0);num.textContent="Já!";anima(num,[{opacity:0,transform:"scale(2.2)"},{opacity:1,transform:"scale(1)"}],{duration:450});vibra(80);
       setTimeout(()=>{const a=anima(ov,[{opacity:1},{opacity:0}],{duration:350});const sai=()=>{ov.hidden=true;ov.getAnimations&&ov.getAnimations().forEach(x=>x.cancel());depois()};if(a)a.onfinish=sai;else sai()},550)}};
   passo()}
 
@@ -802,11 +806,12 @@ function hudHTML(px){return `<div class="hLado"><div class="hAv avBox" id="${px}
   <div class="hLado dir"><div class="hAv avBox" id="${px}B"></div><div class="hBar"><div class="hFant" id="${px}fB"></div><div class="hVida" id="${px}vB"></div><div class="hNum" id="${px}nB"></div></div><div class="hDano" id="${px}dB"></div><div class="hMult" id="${px}mB"></div></div>`}
 function hudPinta(px,lado,v){const k=Math.max(0,v)/VIDA,el=$(px+"v"+lado);el.style.transform=`scaleX(${k})`;el.classList.toggle("am",k<=.5&&k>.25);el.classList.toggle("vm",k<=.25);$(px+"n"+lado).textContent=Math.max(0,Math.round(v))}
 function hudMult(px,lado,m,pula){const el=$(px+"m"+lado);if(!el)return;el.textContent=fmtMult(m);el.classList.toggle("alto",m>1);
-  if(pula){anima(el,[{transform:"scale(1)"},{transform:"scale(1.9)",background:"#ffe08a",offset:.35},{transform:"scale(1)"}],{duration:700,fill:"none"})}}
+  if(pula){SOM.mult();anima(el,[{transform:"scale(1)"},{transform:"scale(1.9)",background:"#ffe08a",offset:.35},{transform:"scale(1)"}],{duration:700,fill:"none"})}}
 function hudMonta(cont,px,vE,vB,mE,mB){cont.innerHTML=hudHTML(px);avatarEm($(px+"A"),meuAvatar());avatarEm($(px+"B"),avatarBot(duelo.op.nome));
   hudMult(px,"E",mE==null?duelo.mE:mE);hudMult(px,"B",mB==null?duelo.mB:mB);
   hudPinta(px,"E",vE);hudPinta(px,"B",vB);$(px+"fE").style.transform=`scaleX(${Math.max(0,vE)/VIDA})`;$(px+"fB").style.transform=`scaleX(${Math.max(0,vB)/VIDA})`}
 function hudDano(px,lado,antes,depois,dano,ko){
+  if(px!=="hf"){if(ko)SOM.ko();else SOM.dano()}
   const vida=$(px+"v"+lado),fant=$(px+"f"+lado),av=$(px+(lado==="E"?"A":"B")),num=$(px+"d"+lado),box=vida.closest(".hud");
   const k0=Math.max(0,antes)/VIDA,k1=Math.max(0,depois)/VIDA;
   hudPinta(px,lado,depois);
@@ -829,7 +834,7 @@ function mudaAno(v){v=Math.max(1500,Math.min(2026,+v));anos[campo]=v;$("ano").va
 function escolheCampo(c){campo=c;document.querySelectorAll(".aba").forEach(a=>a.classList.toggle("on",a.dataset.c===c));mudaAno(anos[c])}
 function pool(){return DADOS.filter(d=>dif==="dificil"||!EVENTOS[d.t])}
 function iniciar(modo){
-  modoJogo=modo||modoJogo;dif=difInterna();const p=pool();if(p.length<RODADAS){alert("Faltam imagens no jogo.");return}
+  modoJogo=modo||modoJogo;SOM.musica(modoJogo==="duelo"?"duelo":"jogo");dif=difInterna();const p=pool();if(p.length<RODADAS){alert("Faltam imagens no jogo.");return}
   if(location.hash!=="#jogo")location.hash="jogo";globo.desligar();
   // no Difícil, garante pelo menos uma obra com ano do evento
   partida=modoJogo==="duelo"?embaralhar(p):embaralhar(p).slice(0,RODADAS);
@@ -854,11 +859,11 @@ function novaRodada(){
   $("chutar").disabled=true;$("status").textContent=ev?"🎨 Pintura de um fato anterior: responda os dois anos":"📍 Local ainda não marcado";
   $("abrirMapa").textContent="🗺️ Marcar local";$("mTitulo").textContent="Toque onde a imagem foi feita";$("mOk").textContent="✓ Usar este local";$("mOk").disabled=true;
   pararRelogio();if(duelo)iniciarDuelo();scrollTo(0,0)}
-Mapa.aoTocar((lon,lat)=>{if(respondido)return;palpite=[lon,lat];Mapa.palpite(palpite);$("mOk").disabled=false;$("chutar").disabled=false;$("status").textContent="📍 Local marcado ✓";$("abrirMapa").textContent="🗺️ Mudar local";vibra(15)});
+Mapa.aoTocar((lon,lat)=>{if(respondido)return;palpite=[lon,lat];SOM.pino();Mapa.palpite(palpite);$("mOk").disabled=false;$("chutar").disabled=false;$("status").textContent="📍 Local marcado ✓";$("abrirMapa").textContent="🗺️ Mudar local";vibra(15)});
 
 /* ---------- Duelo: relógio de 15 s ---------- */
 function relogio(seg,txt){const r=$("relogio"),f=Math.max(0,seg/15),C=2*Math.PI*12;
-  r.hidden=false;r.classList.toggle("urgente",seg<=5);
+  r.hidden=false;r.classList.toggle("urgente",seg<=5);if(seg<=5&&seg>0)SOM.tique(Math.ceil(seg));
   r.innerHTML=`<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="4"/><circle cx="15" cy="15" r="12" fill="none" stroke="${seg<=5?"#ff5d5d":"#ffd23f"}" stroke-width="4" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-f)}" stroke-linecap="round"/></svg>${Math.ceil(seg)}s <small style="opacity:.8">${txt}</small>`}
 function pararRelogio(){clearInterval(tick);tick=null;$("relogio").hidden=true}
 function iniciarDuelo(){
@@ -873,7 +878,7 @@ function passo(){
     if(s<=0&&!r.eu){confirmar(true);return}}
   if(r.eu&&r.bot){pararRelogio();revelar()}}
 function confirmar(auto){
-  if(respondido)return;
+  if(respondido)return;if(palpite)SOM.confirmar();
   if(!duelo){if(!palpite)return;respondido=true;revelar();return}
   const r=duelo.r;if(r.eu)return;r.eu=true;r.meuP=palpite;r.meusAnos={...anos};
   $("controles").hidden=true;fecharMapaSeAberto();
@@ -953,7 +958,7 @@ function contar(el,ate){let v=0;const passo=Math.max(1,Math.ceil(ate/25));const 
 function revelar(){
   respondido=true;const ev=duplo(atual);
   const meuP=duelo?duelo.r.meuP:palpite,meusAnos=duelo?duelo.r.meusAnos:{...anos};
-  const eu=avaliar(atual,meuP,meusAnos);total+=eu.t;
+  const eu=avaliar(atual,meuP,meusAnos);total+=eu.t;SOM.revelar(eu.t);
   const anoTxt=a=>ev?`${a.ev} / ${a.ob}`:`${a.ob}`;
   const certo=ev?`Evento ${ev[0]} · Obra ${atual.y}`:esc(atual.yl);
   const cols=ev?[{real:ev[0],nome:"Evento",chave:"ev"},{real:atual.y,nome:"Obra",chave:"ob"}]:[{real:atual.y,nome:"",chave:"ob"}];
@@ -1024,12 +1029,12 @@ function fim(){
     if(e){seq=0}else if(v){seq=seq>0?seq+1:1;niv=Math.min(10,niv+.5)}else{seq=seq<0?seq-1:-1;niv=Math.max(1,niv-.5)}
     guardar("bnt_seq",seq);guardar("bnt_nivel",niv);
     const vit=+(ler("bnt_vit")||0)+(v?1:0),der=+(ler("bnt_der")||0)+(!v&&!e?1:0);guardar("bnt_vit",vit);guardar("bnt_der",der);
-    $("fimTitulo").textContent=e?"EMPATE":v?(duelo.ko?"VITÓRIA POR K.O.!":"VITÓRIA!"):(duelo.ko?"NOCAUTE":"DERROTA");
+    SOM.musica(null);SOM.fim(e?"empate":v?"vitoria":"derrota");$("fimTitulo").textContent=e?"EMPATE":v?(duelo.ko?"VITÓRIA POR K.O.!":"VITÓRIA!"):(duelo.ko?"NOCAUTE":"DERROTA");
     $("fimPainel").innerHTML=`<div class="hud" id="hudFim"></div><p style="text-align:center;margin:4px 0">Vida restante · ${esc(meuNome())} ${Math.max(0,duelo.vE)} × ${Math.max(0,duelo.vB)} ${esc(o.nome)}</p>
       <div class="hist">${hist.map(h=>`<p><span>${esc(h[0])}</span><span><b>${h[1]}</b> × ${h[2]}</span></p>`).join("")}</div>
       <p style="text-align:center">Duelos: ${vit} ${vit===1?"vitória":"vitórias"} · ${der} ${der===1?"derrota":"derrotas"}</p>${xpTxt}`;
     $("denovo").textContent="Novo duelo ⚔️";hudMonta($("hudFim"),"hf",duelo.vE,duelo.vB)}
-  else{$("fimTitulo").textContent="FIM DE JOGO";
+  else{SOM.musica(null);SOM.fim("solo");$("fimTitulo").textContent="FIM DE JOGO";
     $("fimPainel").innerHTML=`<div class="grande" id="placar">0</div><div class="patente">${patente(total)}</div><div class="hist">${hist.map(h=>`<p><span>${esc(h[0])}</span><b>${h[1]}</b></p>`).join("")}<p><span>Recorde</span><b>${Math.max(rec,total)}</b></p></div>${xpTxt}`;
     contar($("placar"),total);$("denovo").textContent="Jogar de novo"}
   $("liga").innerHTML=liga(duelo?duelo.meu:total)}
@@ -1043,6 +1048,7 @@ function pintaSemana(){const d=new Set(diasJog()),h=new Date(),dow=(h.getDay()+6
   $("mnSemana").innerHTML=N.map((n,i)=>{const di=new Date(seg);di.setDate(seg.getDate()+i);const jog=d.has(diaStr(di)),hoje=i===dow,fut=i>dow;
     return `<div class="dia ${hoje?"hoje":""}"><small>${hoje?"HOJE":n}</small><span class="${jog?"fogo":fut?"fut":hoje?"hj":"x"}">${jog?"🔥":fut||hoje?di.getDate():"✕"}</span></div>`}).join("");
   const n=seqDias();$("mnSeqN").textContent=n;$("mnSeqL").textContent=n===1?"DIA":"DIAS"}
+function pintaSom(){const e=SOM.estado();$("tgMusica").textContent=`🎵 Música: ${e.musica?"ligada":"desligada"}`;$("tgEfeitos").textContent=`🔊 Efeitos: ${e.efeitos?"ligados":"desligados"}`;$("tgMusica").classList.toggle("off",!e.musica);$("tgEfeitos").classList.toggle("off",!e.efeitos);$("mnSom").textContent=e.musica||e.efeitos?"🔊":"🔇"}
 function cartaoMapa(i){const r=(n=>()=>{n=(n*9301+49297)%233280;return n/233280})(i*77+5),W=120,H=90;
   const xs=CONTORNO.map(p=>p[0]),ys=CONTORNO.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),k=Math.min((W-20)/(x1-x0),(H-16)/(y1-y0));
   const pj=(lo,la)=>[(10+(lo-x0)*k).toFixed(1),(8+(y1-la)*k).toFixed(1)],d="M"+CONTORNO.map(p=>pj(p[0],p[1]).join(" ")).join("L")+"Z";
@@ -1055,7 +1061,7 @@ function fundoMenu(){const el=$("mnFundo");if(el.childElementCount)return;
     let h="";for(let i=0;i<7;i++)h+=(i+li)%3===1?cartaoMapa(li*7+i):`<div class="mnCartao" style="transform:rotate(${((i*37+li*11)%9-4)*.8}deg)"><img alt="" src="${fotos[fi++%fotos.length]}"></div>`;
     f.innerHTML=h+h;el.appendChild(f);
     const a=f.animate(dir<0?[{transform:"translateX(0)"},{transform:"translateX(-50%)"}]:[{transform:"translateX(-50%)"},{transform:"translateX(0)"}],{duration:dur*1000,iterations:Infinity,easing:"linear"});a.currentTime=li*9000})}
-function menu(){pararRelogio();fundoMenu();$("controles").hidden=true;$("resultado").hidden=true;$("mapaModal").hidden=true;$("oponente").hidden=true;mostrar("menu");
+function menu(){pararRelogio();fundoMenu();SOM.musica("menu");pintaSom();$("controles").hidden=true;$("resultado").hidden=true;$("mapaModal").hidden=true;$("oponente").hidden=true;mostrar("menu");
   const rec=ler("bnt_recorde");$("recorde").textContent=rec?`🏆 Seu recorde: ${rec} pontos`:"";
   const x=xp(),t=tituloXP(x);$("nivelTxt").textContent=t.prox?`${x} / ${t.prox}`:`${x}`;$("mnTitulo").textContent=t.nome;
   requestAnimationFrame(()=>$("mnBarra").style.width=(t.prox?Math.max(2,Math.min(100,(x-t.ini)/(t.prox-t.ini)*100)):100)+"%");
@@ -1074,7 +1080,7 @@ $("jogar").onclick=()=>iniciar("solo");$("duelar").onclick=()=>iniciar("duelo");
 $("voltar").onclick=()=>{if(location.hash)history.back();else menu()};
 addEventListener("hashchange",()=>{const h=location.hash;if(h!=="#zoom")$("viewer").hidden=true;if(h!=="#mapa")$("mapaModal").hidden=true;if(!h&&($("menu").hidden||!$("oponente").hidden))menu()});
 $("perfil").onclick=abrirAvatar;$("avSorte").onclick=()=>{const r=n=>Math.floor(Math.random()*n);avEdit=avNorm({...avatarAleatorio(),cabelo:r(8),barba:r(4),camisa:r(6),calca:r(4),corCalca:r(8),sapato:r(4),corSapato:r(7),chapeu:Math.random()<.4?1+r(8):0,oculos:Math.random()<.3?1+r(4):0});vibra(15);desenhaEditor()};$("avVoltar").onclick=()=>history.back();$("avSalvar").onclick=salvarAvatar;
-$("comoJogar").onclick=()=>{$("ajuda").hidden=!$("ajuda").hidden};$("ajudaOk").onclick=()=>{$("ajuda").hidden=true};$("nvAjuda").onclick=()=>$("comoJogar").click();$("nvDuelo").onclick=()=>$("duelar").click();$("nvLoja").onclick=()=>{edCat="loja";edSub=edSubs("loja")[0][0];abrirAvatar()};
+$("comoJogar").onclick=()=>{$("ajuda").hidden=!$("ajuda").hidden};$("ajudaOk").onclick=()=>{$("ajuda").hidden=true};$("tgMusica").onclick=()=>{SOM.ligarMusica(!SOM.estado().musica);pintaSom()};$("tgEfeitos").onclick=()=>{SOM.ligarEfeitos(!SOM.estado().efeitos);pintaSom()};$("mnSom").onclick=()=>{const e=SOM.estado(),v=!(e.musica||e.efeitos);SOM.ligarMusica(v);SOM.ligarEfeitos(v);pintaSom()};$("nvAjuda").onclick=()=>$("comoJogar").click();$("nvDuelo").onclick=()=>$("duelar").click();$("nvLoja").onclick=()=>{edCat="loja";edSub=edSubs("loja")[0][0];abrirAvatar()};
 DADOS.forEach(d=>{const i=new Image();i.src=d.f});
 if(location.hash)history.replaceState(null,"",location.pathname);menu();abertura();
 </script></body></html>
