@@ -195,6 +195,8 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 .perfil{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:8px 12px;border-radius:16px;border:1px solid rgba(232,193,112,.35);background:rgba(0,0,0,.3);color:#fff;text-align:left;font:inherit;cursor:pointer}
 .perfil .avBox{width:58px;height:58px;flex:none}.perfil b{display:block;color:var(--ouro);font-size:1.05rem}.perfil small{opacity:.8}.perfil .seta{margin-left:auto;font-size:1.3rem;opacity:.7}
 #avatarTela{text-align:center}
+.autoProx{flex:1;position:relative;overflow:hidden;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid rgba(232,193,112,.4);padding:11px 8px;font-weight:800;color:#f3e2b8;font-size:.92rem;text-align:center}
+.autoProx i{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--ouro);transform-origin:left}
 #avatarTela:not([hidden]){position:fixed;inset:0;z-index:40;overflow-y:auto;background:radial-gradient(ellipse at 50% 20%,#2e2370 0%,#1b1540 52%,#120e29 100%);padding:max(10px,env(safe-area-inset-top)) 8px 18px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
 .edTopo{display:flex;align-items:center;gap:10px;max-width:520px;margin:0 auto}
 .edBtn{width:54px;height:44px;border:0;border-radius:12px;background:#0e0b22;color:#fff;font-size:1.35rem;font-weight:900;transform:skewX(-10deg);box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer}
@@ -786,6 +788,7 @@ function topoPlacar(){
   const h=$("hudJogo");
   if(duelo){$("total").textContent="Até o K.O.";h.hidden=false;hudMonta(h,"hj",duelo.vE,duelo.vB)}
   else{h.hidden=true;$("total").textContent=`${total} pts`}}
+let proxTok=0;
 function novaRodada(){
   if(rodada>=partida.length)partida=partida.concat(embaralhar(pool()));
   atual=partida[rodada];palpite=null;respondido=false;anos={ev:1850,ob:1850};
@@ -922,10 +925,15 @@ function revelar(){
    <div class="anoBox">${ah.html}</div>
    <div>📍 ${esc(atual.p)} · 📅 ${certo}</div>${ev?`<div class="fonte">Evento retratado: ${esc(ev[1])} (${ev[0]}). A obra é de ${atual.y}.</div>`:""}
    <p class="fonte">${esc(atual.lic)} · <a href="${esc(atual.u)}" target="_blank" rel="noopener">fonte</a></p>
-   <div class="linha"><button class="btn sec mini" id="verImg" aria-label="Ver imagem">🖼️</button><button class="btn sec mini" id="verMapa" aria-label="Ver mapa">🗺️</button><button class="btn" id="prox">${duelo||rodada<RODADAS-1?"Próxima rodada ▶":"Ver resultado 🏆"}</button></div>`;
+   <div class="linha"><button class="btn sec mini" id="verImg" aria-label="Ver imagem">🖼️</button><button class="btn sec mini" id="verMapa" aria-label="Ver mapa">🗺️</button>${duelo?`<div class="autoProx" id="prox"><span id="proxTxt">Próxima rodada em instantes…</span><i id="proxBar"></i></div>`:`<button class="btn" id="prox">${rodada<RODADAS-1?"Próxima rodada ▶":"Ver resultado 🏆"}</button>`}</div>`;
   ah.anima();
-  $("prox").onclick=()=>{if(duelo&&duelo.ko){fim();return}if(++rodada<RODADAS||duelo)novaRodada();else fim()};
-  if(hudR){const H=hudR;hudMonta($("hudR"),"hr",H.antesE,H.antesB,H.mE0,H.mB0);if(H.ko)$("prox").textContent="Ver resultado 🏆";
+  const avancar=()=>{if(duelo&&duelo.ko){fim();return}if(++rodada<RODADAS||duelo)novaRodada();else fim()};
+  if(duelo){const tok=++proxTok,T=7500,t0=Date.now(),ko=duelo.ko;anima($("proxBar"),[{transform:"scaleX(1)"},{transform:"scaleX(0)"}],{duration:T,easing:"linear",fill:"forwards"});
+    const passo=()=>{if(tok!==proxTok||!$("proxTxt"))return;const f=Math.ceil((T-(Date.now()-t0))/1000);
+      if(f<=0){proxTok++;if(!$("viewer").hidden)$("fechar").click();avancar();return}
+      $("proxTxt").textContent=ko?`Resultado do duelo em ${f}s`:`Próxima rodada em ${f}s`;setTimeout(passo,250)};passo()}
+  else $("prox").onclick=avancar;
+  if(hudR){const H=hudR;hudMonta($("hudR"),"hr",H.antesE,H.antesB,H.mE0,H.mB0);
     setTimeout(()=>{if(!$("hudR"))return;if(H.empate){const d=$("hrdE");d.textContent="Empate!";d.style.color="#f3e2b8";anima(d,[{opacity:0},{opacity:1,offset:.3},{opacity:0}],{duration:1500,fill:"forwards"})}else{hudDano("hr",H.lado,H.antes,H.depois,H.dano,H.ko);setTimeout(()=>hudMult("hr",H.quem,H.mNovo,true),900)}},2300)}
   $("verImg").onclick=()=>Viewer.abrir(atual.f);$("verMapa").onclick=abrirMapa;
   const m=$("mapaModal");m.classList.add("res");$("mTitulo").textContent=`Rodada ${rodada+1}${duelo?"":"/"+RODADAS} · resultado`;$("mOk").textContent="Fechar";$("mOk").disabled=false;
