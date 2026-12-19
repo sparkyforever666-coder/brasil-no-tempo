@@ -235,7 +235,7 @@ const A3D=(()=>{
       g.putImageData(D,0,0);br();g.lineWidth=2.5;g.strokeStyle="#2f7a2a";g.stroke();t.needsUpdate=true}catch(e){}};
     im.src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Land_ocean_ice_2048.jpg/1280px-Land_ocean_ice_2048.jpg";return t}
   const brilhoAzul=canvasTex(128,128,(g)=>{const r=g.createRadialGradient(64,64,30,64,64,64);r.addColorStop(0,"rgba(140,190,255,.55)");r.addColorStop(.6,"rgba(110,140,255,.18)");r.addColorStop(1,"rgba(110,140,255,0)");g.fillStyle=r;g.fillRect(0,0,128,128)});
-  function montaPalco(Sc,g){const RG=3.6,raiz=new T.Group();raiz.position.set(0,-RG,0);Sc.add(raiz);
+  function montaPalco(Sc,g){const RG=3.1,raiz=new T.Group();raiz.position.set(0,-RG,0);Sc.add(raiz);
     const sp=new T.Sprite(new T.SpriteMaterial({map:brilhoAzul,depthWrite:false,transparent:true}));sp.scale.set(RG*3.1,RG*3.1,1);sp.position.set(0,0,-RG*.6);raiz.add(sp);
     const giro=new T.Group();raiz.add(giro);
     const terra=new T.Mesh(new T.SphereGeometry(RG,72,48),new T.MeshStandardMaterial({map:texTerra(),roughness:.85}));
