@@ -89,8 +89,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 <main>
 
 <section id="menu"><div class="mnWrap">
-  <div class="mnBanner" id="mnBanner"><div><div class="mnLogo">Bras<span>Hist</span></div><div class="mnBig">500 ANOS<br><b>EM FOTOS</b></div></div><div class="mnCta">Descubra onde e quando cada imagem foi feita<span>&#8594;</span></div></div>
-  <div class="mnPalco"><button class="mnGear" id="comoJogar" aria-label="Como jogar">&#9881;&#65039;</button><canvas id="palco" aria-label="Seu avatar sobre o globo; arraste para girar"></canvas><canvas id="globo" hidden aria-label="Globo com marcos da história do Brasil"></canvas><div class="marco" id="marco" hidden></div></div>
+  <div class="mnPalco"><div class="mnFundo" id="mnFundo" aria-hidden="true"></div><div class="mnMarca">Bras<span>Hist</span></div><button class="mnGear" id="comoJogar" aria-label="Como jogar">&#9881;&#65039;</button><canvas id="palco" aria-label="Seu avatar sobre o globo; arraste para girar"></canvas><canvas id="globo" hidden aria-label="Globo com marcos da história do Brasil"></canvas><div class="marco" id="marco" hidden></div></div>
   <div class="mnCard"><div class="mnL1"><span class="mnFlag">🇧🇷</span><b id="perfilNome">Você</b><span class="mnTag" id="mnTitulo">TURISTA DO TEMPO</span></div>
     <div class="mnL2"><span class="mnMoedas" id="mnMoedas">0</span><div class="mnXp"><div class="mnXpT">XP <span id="nivelTxt"></span></div><div class="mnBar"><i id="mnBarra"></i></div></div></div></div>
   <div class="mnSeq"><div class="mnFogo">🔥</div><div class="mnDias"><b id="mnSeqN">0</b><small id="mnSeqL">DIAS</small></div><div class="mnSemana" id="mnSemana"></div></div>
@@ -204,7 +203,17 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 .mnBig b{color:#fff;-webkit-text-stroke:2px #1c1640;paint-order:stroke fill}
 .mnCta{flex:1;font-weight:900;font-style:italic;font-size:.95rem;text-align:center;line-height:1.2;position:relative;z-index:1}
 .mnCta span{display:block;font-size:1.7rem;font-style:normal}
-.mnPalco{position:relative;margin-top:4px;text-align:center}
+.mnPalco{position:relative;margin:-12px -12px 0;padding:10px 12px 0;text-align:center;overflow:hidden}
+#palco,.mnPalco #globo{position:relative;z-index:1}
+.mnFundo{position:absolute;inset:0;z-index:0;pointer-events:none;-webkit-mask-image:linear-gradient(#000 70%,transparent 98%);mask-image:linear-gradient(#000 70%,transparent 98%)}
+.mnFundo::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 55% 50% at 50% 45%,rgba(25,18,62,.15),rgba(25,18,62,.72) 75%,rgba(20,15,48,.9))}
+.mnFila{position:absolute;left:0;display:flex;will-change:transform}
+.mnCartao{flex:none;margin-right:14px;width:118px;height:86px;border-radius:10px;overflow:hidden;background:#efe2c4;padding:5px 5px 14px;box-shadow:0 8px 18px rgba(0,0,0,.45)}
+.mnCartao img{width:100%;height:100%;object-fit:cover;display:block;border-radius:4px;filter:sepia(.35) saturate(.9) contrast(1.05)}
+.mnCartao.mapa{padding:0;background:#e9d7ad}
+.mnCartao.mapa svg{width:100%;height:100%;display:block}
+.mnMarca{position:absolute;left:12px;top:14px;z-index:2;font-family:"IM Fell English SC",Georgia,serif;font-size:1.6rem;font-weight:900;color:#f3e2b8;text-shadow:0 2px 0 #6e4f22,0 4px 12px rgba(0,0,0,.7)}
+.mnMarca span{color:#ff8a65}
 #palco{display:block;margin:0 -12px;width:calc(100% + 24px);height:auto;aspect-ratio:9/10;touch-action:pan-y}
 .mnPalco #globo{margin:0 auto 30px}
 .mnGear{position:absolute;right:0;top:10px;z-index:2;width:50px;height:50px;border-radius:50%;border:0;background:radial-gradient(circle at 40% 35%,#7b6cf5,#4c3dc4);color:#fff;font-size:1.45rem;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer}
@@ -1034,7 +1043,19 @@ function pintaSemana(){const d=new Set(diasJog()),h=new Date(),dow=(h.getDay()+6
   $("mnSemana").innerHTML=N.map((n,i)=>{const di=new Date(seg);di.setDate(seg.getDate()+i);const jog=d.has(diaStr(di)),hoje=i===dow,fut=i>dow;
     return `<div class="dia ${hoje?"hoje":""}"><small>${hoje?"HOJE":n}</small><span class="${jog?"fogo":fut?"fut":hoje?"hj":"x"}">${jog?"🔥":fut||hoje?di.getDate():"✕"}</span></div>`}).join("");
   const n=seqDias();$("mnSeqN").textContent=n;$("mnSeqL").textContent=n===1?"DIA":"DIAS"}
-function menu(){pararRelogio();$("controles").hidden=true;$("resultado").hidden=true;$("mapaModal").hidden=true;$("oponente").hidden=true;mostrar("menu");
+function cartaoMapa(i){const r=(n=>()=>{n=(n*9301+49297)%233280;return n/233280})(i*77+5),W=120,H=90;
+  const xs=CONTORNO.map(p=>p[0]),ys=CONTORNO.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),k=Math.min((W-20)/(x1-x0),(H-16)/(y1-y0));
+  const pj=(lo,la)=>[(10+(lo-x0)*k).toFixed(1),(8+(y1-la)*k).toFixed(1)],d="M"+CONTORNO.map(p=>pj(p[0],p[1]).join(" ")).join("L")+"Z";
+  const pins=(typeof MARCOS!=="undefined"?MARCOS:[]).filter(()=>r()<.45).map(m=>{const q=pj(m[3],m[4]);return `<circle cx="${q[0]}" cy="${q[1]}" r="2.6" fill="#b3261e" stroke="#fff" stroke-width=".8"/>`}).join("");
+  let grade="";for(let g=15;g<W;g+=20)grade+=`<line x1="${g}" y1="0" x2="${g}" y2="${H}"/>`;for(let g=15;g<H;g+=20)grade+=`<line x1="0" y1="${g}" x2="${W}" y2="${g}"/>`;
+  return `<div class="mnCartao mapa"><svg viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${["#ead7a8","#e3cc98","#efdfb8"][i%3]}"/><g stroke="#8a6a3a" stroke-width=".4" opacity=".35">${grade}</g><path d="${d}" fill="#b9b27a" stroke="#5a3b1f" stroke-width="1.1"/>${pins}<g transform="translate(${W-15} ${H-15})" fill="#7a2f2f" opacity=".8"><path d="M0 -9L2 0L0 9L-2 0Z"/><path d="M-9 0L0 -2L9 0L0 2Z" opacity=".6"/></g><rect x="1" y="1" width="${W-2}" height="${H-2}" fill="none" stroke="#8a6a3a" stroke-width="1.5"/></svg></div>`}
+function fundoMenu(){const el=$("mnFundo");if(el.childElementCount)return;
+  const fotos=embaralhar(DADOS.filter(d=>/^imagens\//.test(d.f)).map(d=>d.f));let fi=0;
+  [[6,-1,46],[40,1,58],[74,-1,52]].forEach(([top,dir,dur],li)=>{const f=document.createElement("div");f.className="mnFila";f.style.top=top+"%";
+    let h="";for(let i=0;i<7;i++)h+=(i+li)%3===1?cartaoMapa(li*7+i):`<div class="mnCartao" style="transform:rotate(${((i*37+li*11)%9-4)*.8}deg)"><img loading="lazy" alt="" src="${fotos[fi++%fotos.length]}"></div>`;
+    f.innerHTML=h+h;el.appendChild(f);
+    const a=f.animate(dir<0?[{transform:"translateX(0)"},{transform:"translateX(-50%)"}]:[{transform:"translateX(-50%)"},{transform:"translateX(0)"}],{duration:dur*1000,iterations:Infinity,easing:"linear"});a.currentTime=li*9000})}
+function menu(){pararRelogio();fundoMenu();$("controles").hidden=true;$("resultado").hidden=true;$("mapaModal").hidden=true;$("oponente").hidden=true;mostrar("menu");
   const rec=ler("bnt_recorde");$("recorde").textContent=rec?`🏆 Seu recorde: ${rec} pontos`:"";
   const x=xp(),t=tituloXP(x);$("nivelTxt").textContent=t.prox?`${x} / ${t.prox}`:`${x}`;$("mnTitulo").textContent=t.nome;
   requestAnimationFrame(()=>$("mnBarra").style.width=(t.prox?Math.max(2,Math.min(100,(x-t.ini)/(t.prox-t.ini)*100)):100)+"%");
@@ -1053,7 +1074,7 @@ $("jogar").onclick=()=>iniciar("solo");$("duelar").onclick=()=>iniciar("duelo");
 $("voltar").onclick=()=>{if(location.hash)history.back();else menu()};
 addEventListener("hashchange",()=>{const h=location.hash;if(h!=="#zoom")$("viewer").hidden=true;if(h!=="#mapa")$("mapaModal").hidden=true;if(!h&&($("menu").hidden||!$("oponente").hidden))menu()});
 $("perfil").onclick=abrirAvatar;$("avSorte").onclick=()=>{const r=n=>Math.floor(Math.random()*n);avEdit=avNorm({...avatarAleatorio(),cabelo:r(8),barba:r(4),camisa:r(6),calca:r(4),corCalca:r(8),sapato:r(4),corSapato:r(7),chapeu:Math.random()<.4?1+r(8):0,oculos:Math.random()<.3?1+r(4):0});vibra(15);desenhaEditor()};$("avVoltar").onclick=()=>history.back();$("avSalvar").onclick=salvarAvatar;
-$("comoJogar").onclick=()=>{$("ajuda").hidden=!$("ajuda").hidden};$("ajudaOk").onclick=()=>{$("ajuda").hidden=true};$("nvAjuda").onclick=()=>$("comoJogar").click();$("mnBanner").onclick=()=>$("comoJogar").click();$("nvDuelo").onclick=()=>$("duelar").click();$("nvLoja").onclick=()=>{edCat="loja";edSub=edSubs("loja")[0][0];abrirAvatar()};
+$("comoJogar").onclick=()=>{$("ajuda").hidden=!$("ajuda").hidden};$("ajudaOk").onclick=()=>{$("ajuda").hidden=true};$("nvAjuda").onclick=()=>$("comoJogar").click();$("nvDuelo").onclick=()=>$("duelar").click();$("nvLoja").onclick=()=>{edCat="loja";edSub=edSubs("loja")[0][0];abrirAvatar()};
 DADOS.forEach(d=>{const i=new Image();i.src=d.f});
 if(location.hash)history.replaceState(null,"",location.pathname);menu();abertura();
 </script></body></html>
