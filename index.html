@@ -1007,7 +1007,7 @@ function emblemaLiga(nv,cls=""){const L=LIGAS[Math.max(0,Math.min(LIGAS.length-1
   ${est?`<g>${Array.from({length:est},(_,i)=>{const x=50+(i-(est-1)/2)*11;return `<path transform="translate(${x} 79) scale(.42)" d="M0-10l2.9 6 6.6.8-4.9 4.5 1.3 6.5L0 4.6-5.9 7.8l1.3-6.5-4.9-4.5 6.6-.8Z" fill="url(#${u}o)" stroke="${K}" stroke-width="2.4"/>`}).join("")}</g>`:""}</svg>`}
 function dlSt(){let o={};try{o=JSON.parse(ler("bnt_dliga")||"{}")||{}}catch(e){}const st={nv:o.nv||0,ini:o.ini||0,pts:o.pts||0,v:o.v||0,e:o.e||0,j:o.j||0,hist:o.hist||[],res:o.res||null};if(!st.ini){st.ini=Date.now();dlSalva(st)}return st}
 const dlSalva=st=>guardar("bnt_dliga",JSON.stringify(st));
-function dlBots(st,agora){const r=rng(hashTxt(st.ini+":"+st.nv)),f=Math.max(0,Math.min(1,((agora||Date.now())-st.ini)/DL_DUR));
+function dlBots(st,agora){const r=rng(hashTxt(st.ini+":"+st.nv)),f=Math.max(0,Math.min(1,.06+.94*((agora||Date.now())-st.ini)/DL_DUR));
   const letras="ABCDFGLMNPRST";return embaralharSemente(NOMES,r).slice(0,14).map(n=>{const G=Math.round(3+Math.pow(r(),1.3)*(6+st.nv*2.3)),wr=.28+r()*.6,ex=.55+r()*.9,jog=Math.floor(G*Math.pow(f,ex)+1e-9),vit=Math.round(jog*wr);
     return{nome:n[0]+" "+letras[Math.floor(r()*letras.length)]+".",base:n[0],uf:CIDADE_UF[n[2]]||"",j:jog,v:vit,pts:vit*DL_PTS.v+(jog-vit)*DL_PTS.d}})}
 function dlRanking(st,agora){const eu={eu:1,nome:meuNome(),uf:(meuAvatar().estado||""),j:st.j,v:st.v,pts:st.pts};
