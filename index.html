@@ -85,7 +85,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
   <div class="spMarca" id="spMarca"><div class="logoTxt">Bras<span>Hist</span></div><div class="logoTag">— onde e quando —</div></div>
   <div class="spToque">toque para pular</div></div>
 <script>setTimeout(function(){var s=document.getElementById("splash");if(s)s.remove()},9000)</script>
-<div id="itemOv" hidden><div class="ioRaios" id="ioRaios"></div><div class="ioCx" id="ioCx"><small class="ioTag">NOVO ITEM HISTÓRICO</small><div class="ioIc" id="ioIc"></div><b id="ioNome"></b><span id="ioAno"></span><p id="ioTxt"></p><button id="ioGuardar">🏛️ Guardar na coleção</button></div></div>
+<div id="itemOv" hidden><div class="ioRaios" id="ioRaios"></div><div class="ioCx" id="ioCx"><small class="ioTag" id="ioTag">NOVO ITEM HISTÓRICO</small><div class="ioIc" id="ioIc"></div><b id="ioNome"></b><span id="ioAno"></span><p id="ioTxt"></p><button id="ioGuardar">🏛️ Guardar na coleção</button></div></div>
 <div id="contagem" class="contagem" hidden><div class="ctRod" id="ctRod"></div><div class="ctNum" id="ctNum"></div></div>
 <main>
 
@@ -198,17 +198,49 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 .perfil{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:8px 12px;border-radius:16px;border:1px solid rgba(232,193,112,.35);background:rgba(0,0,0,.3);color:#fff;text-align:left;font:inherit;cursor:pointer}
 .perfil .avBox{width:58px;height:58px;flex:none}.perfil b{display:block;color:var(--ouro);font-size:1.05rem}.perfil small{opacity:.8}.perfil .seta{margin-left:auto;font-size:1.3rem;opacity:.7}
 #avatarTela{text-align:center}
-#itemOv{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(8,6,24,.86);overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
+#muDet{z-index:66}
+#itemOv{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(8,6,24,.94);overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
 #itemOv[hidden]{display:none!important}
 .ioRaios{position:absolute;left:50%;top:44%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;background:repeating-conic-gradient(rgba(255,210,63,.16) 0 9deg,transparent 9deg 24deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 8%,transparent 55%);mask:radial-gradient(circle,#000 8%,transparent 55%)}
 .ioCx{position:relative;width:min(88vw,340px);text-align:center;padding:16px}
 .ioTag{display:inline-block;background:#ffd23f;color:#3a2200;font-weight:900;letter-spacing:1.5px;border-radius:20px;padding:4px 12px;font-size:.72rem}
-.ioIc{font-size:6.5rem;line-height:1.1;margin:14px 0 6px;filter:drop-shadow(0 10px 22px rgba(255,200,60,.55))}
+.ioIc{width:180px;height:180px;margin:10px auto 4px;font-size:6rem;filter:drop-shadow(0 12px 24px rgba(255,200,60,.5))}.ioIc .ia{width:100%;height:100%}
 .ioCx b{display:block;font-size:1.35rem;font-weight:900;font-style:italic;color:#ffd23f}.ioCx span{display:block;font-weight:800;color:#b8b0f0;margin-top:2px}
 .ioCx p{font-size:.92rem;line-height:1.4;margin:10px 0 18px;opacity:.95}
 #ioGuardar{border:0;border-radius:30px;padding:13px 26px;font-size:1.1rem;font-weight:900;font-style:italic;color:#3a2200;background:linear-gradient(#ffe066,#f2a81e);box-shadow:0 6px 0 #b06a0c,0 12px 24px rgba(0,0,0,.45);cursor:pointer;font-family:inherit}
 #ioGuardar:active{transform:translateY(4px);box-shadow:0 2px 0 #b06a0c}
-.voaItem{position:fixed;z-index:95;font-size:4rem;pointer-events:none;transform:translate(-50%,-50%)}
+.voaItem{position:fixed;z-index:95;width:120px;height:120px;font-size:4rem;pointer-events:none;transform:translate(-50%,-50%)}.voaItem .ia{width:100%;height:100%}
+.museu{position:fixed;inset:0;z-index:55;overflow-y:auto;background:radial-gradient(ellipse at 50% -10%,#3b2d84 0%,#1b1540 50%,#0f0b24 100%);padding:max(10px,env(safe-area-inset-top)) 10px 28px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
+.museu[hidden]{display:none!important}.muIn{max-width:520px;margin:0 auto}.muVazio{flex:none;width:54px}
+.muRaros{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 12px}
+.muRaros span{display:inline-flex;align-items:center;gap:5px;background:#0e0b22;border:1px solid #3b3184;border-radius:20px;padding:4px 10px;font-size:.62rem;font-weight:900;letter-spacing:.8px;color:#cfc8ff}
+.muRaros i{width:9px;height:9px;border-radius:50%;background:var(--rc);box-shadow:0 0 8px var(--rc)}.muRaros b{color:#fff}
+.muGrade{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.muCard{position:relative;display:flex;flex-direction:column;align-items:center;border:2px solid var(--rc);border-radius:16px;padding:20px 6px 10px;background:linear-gradient(180deg,#2c2466 0%,#1a1442 100%);box-shadow:0 4px 0 var(--rd),0 8px 18px rgba(0,0,0,.35);color:#fff;cursor:pointer;font-family:inherit;overflow:hidden;min-height:168px}
+.muCard:active{transform:translateY(3px);box-shadow:0 1px 0 var(--rd)}
+.muCard.on::before{content:"";position:absolute;left:-30%;right:-30%;top:-10%;height:70%;background:radial-gradient(circle,var(--rc) 0%,transparent 62%);opacity:.28;pointer-events:none}
+.muVit{position:relative;width:84px;height:84px;display:flex;align-items:center;justify-content:center}
+.muVit::after{content:"";position:absolute;left:8px;right:8px;bottom:-2px;height:12px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.18),transparent 70%)}
+.muVit .ia{width:80px;height:80px;position:relative;z-index:1;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.muCard b{position:relative;margin-top:6px;font-size:.66rem;font-weight:900;line-height:1.15;min-height:2.3em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center}
+.muCard small{position:relative;margin-top:3px;font-size:.56rem;font-weight:800;color:#b8b0f0}
+.muNum{position:absolute;left:8px;top:5px;font-size:.58rem;font-weight:900;color:rgba(255,255,255,.45)}
+.muRar{position:absolute;right:5px;top:5px;font-style:normal;font-size:.45rem;font-weight:900;letter-spacing:.8px;background:var(--rc);color:var(--rd);padding:2px 5px;border-radius:6px}
+.muCard.off{border-color:#2f2768;background:linear-gradient(180deg,#1d1748,#141033);box-shadow:0 4px 0 #0c0920}.muCard.off b{color:#6e66b0;letter-spacing:2px}.muCard.off small{color:#5d5699}
+.ia.sil{filter:brightness(0)!important;opacity:.5}
+.muCad{position:absolute;z-index:2;right:0;bottom:2px;width:26px;height:26px;border-radius:50%;background:#0e0b22;border:2px solid #4a3f9a;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.muDet{position:relative;width:min(100%,360px);max-height:90vh;overflow-y:auto;text-align:center;color:#fff;background:linear-gradient(180deg,var(--rd) 0%,#1d1747 55%,#16113a 100%);border:2px solid var(--rc);border-radius:24px;padding:4px 18px 16px;box-shadow:0 0 40px rgba(0,0,0,.6),0 0 30px -6px var(--rc);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.muDetArte{position:relative;height:200px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0 -18px}
+.muRaio{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;background:repeating-conic-gradient(var(--rc) 0 8deg,transparent 8deg 22deg);opacity:.22;-webkit-mask:radial-gradient(circle,#000 10%,transparent 60%);mask:radial-gradient(circle,#000 10%,transparent 60%)}
+.muDetArte .ia{position:relative;width:170px;height:170px;filter:drop-shadow(0 12px 18px rgba(0,0,0,.5))}
+.muRar.g{position:static;display:inline-block;font-size:.62rem;padding:3px 10px;border-radius:10px}
+.muDet h3{margin:8px 0 2px;font-size:1.3rem;font-weight:900;font-style:italic;line-height:1.15}
+.muMeta{color:var(--rc);font-weight:900;font-size:.85rem}
+.muDet p{font-size:.92rem;line-height:1.45;margin:10px 0 6px;color:#e8e4ff}
+.muN{font-size:.66rem;font-weight:800;color:#8a80c8;letter-spacing:1px;margin-bottom:8px}
+.muNav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:6px}
+.muSeta{width:44px;height:44px;border-radius:50%;border:2px solid var(--rc);background:#0e0b22;color:#fff;font-size:1.6rem;font-weight:900;line-height:1;cursor:pointer}
+.iaEmo{font-size:2.2rem}
 .mdFundo{position:fixed;inset:0;z-index:60;background:rgba(8,6,24,.72);display:flex;align-items:center;justify-content:center;padding:18px}
 .mdFundo[hidden]{display:none!important}
 .mdCaixa{width:min(100%,380px);max-height:88vh;overflow-y:auto;background:linear-gradient(#2d2566,#1d1747);border:2px solid #4a3f9a;border-radius:22px;padding:18px 16px 14px;color:#fff;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -232,13 +264,14 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 .trNo small{display:block;margin-top:5px;font-size:.66rem;font-weight:800;line-height:1.05;text-shadow:0 1px 3px #000}
 .trNo.bloq .trBola{background:#2a2456;border-color:#4a3f9a;color:#6e66b0;box-shadow:0 5px 0 #120e29}.trNo.bloq small{color:#7a72b8}
 .trNo.atual .trBola{border-color:#c6f36a;box-shadow:0 0 0 6px rgba(198,243,106,.25),0 5px 0 rgba(0,0,0,.45)}
-.trIt{position:absolute;right:-8px;top:-8px;font-style:normal;font-size:1.1rem;background:#1d1747;border:2px solid #ffd23f;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+.trIt{position:absolute;right:-10px;top:-10px;font-style:normal;font-size:1rem;background:#1d1747;border:2px solid #ffd23f;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.5)}.trIt .ia{width:26px;height:26px}
 .trAqui{position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:1.4rem;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
 .trReg{position:absolute;left:0;right:0;text-align:center;font-size:.7rem;font-weight:900;letter-spacing:2px;color:#8a80c8;transform:translateY(-50%)}
 .trReg span{background:#1b1540;padding:2px 10px;border-radius:10px;border:1px solid #3b3184}
 .trCx .trCab{margin:-18px -16px 12px;padding:16px;border-radius:20px 20px 0 0;background:linear-gradient(135deg,var(--c1) 0 50%,var(--c2) 50% 100%)}
 .trCab b{display:inline-block;background:rgba(10,8,30,.75);border-radius:12px;padding:4px 14px;font-size:1.3rem;font-weight:900;font-style:italic}
 .trCx p{margin:8px 0;font-size:.92rem;line-height:1.35}.trCx .trPr{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.trPr big .ia{width:40px;height:40px}
 .trPr div{flex:1;background:#0e0b22;border-radius:12px;padding:8px 6px;font-size:.78rem;font-weight:800}.trPr div big{display:block;font-size:1.5rem}
 .trGrade{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .trGrade button{aspect-ratio:1;border:2px solid #4a3f9a;border-radius:12px;background:#0e0b22;font-size:1.45rem;cursor:pointer;color:#fff;position:relative;padding:0}
@@ -398,7 +431,9 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
   <button class="trMuseu" id="trMuseu">🏛️ Coleção histórica <b id="trMuseuN">0/27</b></button>
   <div class="trMapa" id="trMapa"></div>
   <div id="trCard" class="mdFundo" hidden><div class="mdCaixa trCx" id="trCardIn"></div></div>
-  <div id="trCol" class="mdFundo" hidden><div class="mdCaixa trColCx"><h3>🏛️ Coleção histórica</h3><div class="trGrade" id="trGrade"></div><div class="trDesc" id="trDesc">Toque num item para ler a história.</div><button class="mdX" id="trColOk">Fechar</button></div></div>
+  <div id="trCol" class="museu" hidden><div class="muIn"><div class="edTopo"><button class="edBtn" id="trColOk" aria-label="Voltar">&#8592;</button><div class="trTit"><b>Coleção histórica</b><small id="muProg"></small></div><span class="muVazio"></span></div>
+    <div class="trBarra"><i id="muBarra"></i></div><div class="muRaros" id="muRaros"></div><div class="muGrade" id="trGrade"></div></div></div>
+  <div id="muDet" class="mdFundo" hidden><div class="muDet" id="muDetIn"></div></div>
 </section>
 <section id="fim" hidden>
   <h1 class="titulo3d" style="font-size:2rem" id="fimTitulo">FIM DE JOGO</h1>
@@ -420,7 +455,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 <script src="dados.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/ol@10.3.1/dist/ol.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-<script src="som.js?v=1"></script>
+<script src="som.js?v=1"></script><script src="itens.js?v=1"></script>
 <script src="avatar3d.js?v=7"></script>
 <script>
 "use strict";
@@ -914,6 +949,9 @@ function montarPartida(p,qtd){const v=vistas();const g={1:[],2:[],3:[]},gv={1:[]
 /* ---------- Trilha dos Estados ---------- */
 const TRILHA=["BA","SE","AL","PE","PB","RN","CE","PI","MA","PA","AP","RR","AM","AC","RO","MT","MS","GO","TO","DF","MG","ES","RJ","SP","PR","SC","RS"];
 const META_TRILHA=320,PREMIO_TRILHA=100,RODADAS_TRILHA=3;
+if(!window.itemArte){window.itemArte=uf=>`<span class="iaEmo">${(ITENS_HIST[uf]||["❔"])[0]}</span>`}
+if(!window.RARIDADES)window.RARIDADES=[["COMUM","#a9b7c9","#3a4658"],["RARO","#47a6ff","#123d6e"],["ÉPICO","#bc6cff","#3e1868"],["LENDÁRIO","#ffbf2e","#6b4200"]];
+const rarOf=uf=>RARIDADES[(window.ITEM_RAR||{})[uf]||0];
 const ITENS_HIST={
 BA:["📜","Carta de Pero Vaz de Caminha","1500","Escrita em Porto Seguro, foi o primeiro texto a descrever a terra que viria a ser o Brasil, enviada ao rei D. Manuel I."],
 SE:["🏛️","Miniatura da Praça São Francisco","séc. XVII","A praça de São Cristóvão, quarta cidade mais antiga do país, é Patrimônio Mundial da UNESCO desde 2010."],
@@ -966,7 +1004,7 @@ function trFim(){const st=trSt(),uf=trUF,venceu=total>=META_TRILHA;st.melhor[uf]
   const i=TRILHA.indexOf(uf),prox=TRILHA[i+1]||null;trProxJogo=venceu&&novo&&prox?prox:null;
   return{uf,venceu,novo,prox,melhor:st.melhor[uf]}}
 let itemTok=0,trAnimNovo=null;
-function itemGanho(tr){const it=ITENS_HIST[tr.uf],ov=$("itemOv");$("ioIc").textContent=it[0];$("ioNome").textContent=it[1];$("ioAno").textContent=`${it[2]} · ${EST_MAP[tr.uf][1]}`;$("ioTxt").textContent=it[3];
+function itemGanho(tr){const it=ITENS_HIST[tr.uf],ov=$("itemOv");$("ioIc").innerHTML=itemArte(tr.uf);{const rr=rarOf(tr.uf);$("ioTag").textContent="NOVO ITEM HISTÓRICO · "+rr[0];$("ioTag").style.background=rr[1];$("ioTag").style.color=rr[2]}$("ioNome").textContent=it[1];$("ioAno").textContent=`${it[2]} · ${EST_MAP[tr.uf][1]}`;$("ioTxt").textContent=it[3];
   ov.hidden=false;const bt=$("ioGuardar");bt.disabled=false;SOM.encontrado&&SOM.encontrado();vibra([40,60,40,60,120]);
   anima(ov,[{opacity:0},{opacity:1}],{duration:350});
   const r=anima($("ioRaios"),[{transform:"rotate(0deg) scale(.6)"},{transform:"rotate(360deg) scale(1)"}],{duration:14000,iterations:Infinity,easing:"linear"});
@@ -975,14 +1013,14 @@ function itemGanho(tr){const it=ITENS_HIST[tr.uf],ov=$("itemOv");$("ioIc").textC
   anima(bt,[{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"scale(1.08)",offset:.7},{opacity:1,transform:"scale(1)"}],{duration:500,delay:1500,fill:"backwards"});
   setTimeout(()=>{if(!ov.hidden)anima(bt,[{transform:"scale(1)"},{transform:"scale(1.07)"},{transform:"scale(1)"}],{duration:1100,iterations:Infinity,easing:"ease-in-out"})},2100);
   bt.onclick=()=>{if(bt.disabled)return;bt.disabled=true;SOM.moeda&&SOM.moeda();const ic=$("ioIc"),b=ic.getBoundingClientRect();
-    const voa=document.createElement("div");voa.className="voaItem";voa.textContent=it[0];voa.style.left=(b.left+b.width/2)+"px";voa.style.top=(b.top+b.height/2)+"px";document.body.appendChild(voa);ic.style.visibility="hidden";
+    const voa=document.createElement("div");voa.className="voaItem";voa.innerHTML=itemArte(tr.uf);voa.style.left=(b.left+b.width/2)+"px";voa.style.top=(b.top+b.height/2)+"px";document.body.appendChild(voa);ic.style.visibility="hidden";
     anima($("ioCx"),[{opacity:1},{opacity:0,transform:"scale(.9)"}],{duration:350});
     const dx=innerWidth/2-(b.left+b.width/2),dy=150-(b.top+b.height/2);
     const a=anima(voa,[{transform:"translate(-50%,-50%) scale(1.5)"},{transform:`translate(calc(-50% + ${dx*.5}px),calc(-50% + ${dy*.4-60}px)) scale(1.1) rotate(-15deg)`,offset:.5},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.35) rotate(10deg)`,opacity:.9}],{duration:800,easing:"cubic-bezier(.5,0,.6,1)"});
     setTimeout(()=>{voa.remove();anima(ov,[{opacity:1},{opacity:0}],{duration:300});setTimeout(()=>{ov.hidden=true;ic.style.visibility="";$("ioCx").getAnimations&&$("ioCx").getAnimations().forEach(x=>x.cancel());r&&r.cancel();
       trAnimNovo={uf:tr.uf,prox:tr.prox};if(location.hash==="#jogo")history.back();else if(location.hash!=="#trilha")location.hash="trilha";else abrirTrilha()},300)},780)}}
 function trAnimaChegada(){const a=trAnimNovo;trAnimNovo=null;if(!a)return;const mu=$("trMuseu"),it=ITENS_HIST[a.uf];
-  $("trilha").scrollTop=0;const b=mu.getBoundingClientRect(),voa=document.createElement("div");voa.className="voaItem";voa.textContent=it[0];voa.style.left=innerWidth/2+"px";voa.style.top="150px";document.body.appendChild(voa);
+  $("trilha").scrollTop=0;const b=mu.getBoundingClientRect(),voa=document.createElement("div");voa.className="voaItem";voa.innerHTML=itemArte(a.uf);voa.style.left=innerWidth/2+"px";voa.style.top="150px";document.body.appendChild(voa);
   anima(voa,[{transform:"translate(-50%,-50%) scale(.35)",opacity:.9},{transform:`translate(-50%,calc(-50% + ${b.top+b.height/2-150}px)) scale(.55)`,opacity:1}],{duration:450,easing:"ease-in"});
   setTimeout(()=>{voa.remove();anima(mu,[{transform:"scale(1)"},{transform:"scale(1.1)",background:"#4a3f9a",offset:.4},{transform:"scale(1)"}],{duration:600,fill:"none"});SOM.pino&&SOM.pino();vibra(40)},440);
   if(a.prox)setTimeout(()=>{const no=document.querySelector(`.trNo[data-uf="${a.prox}"]`);if(!no)return;const t=$("trilha");t.scrollTo({top:Math.max(0,no.offsetTop+$("trMapa").offsetTop-t.clientHeight/2),behavior:"smooth"});
@@ -996,7 +1034,7 @@ function trPinta(){const st=trSt(),n=st.feitos.length,N=TRILHA.length;
   const pts=[],nos=[],regs=[];let regAnt="";let y=T;
   TRILHA.forEach((uf,i)=>{const e=EST_MAP[uf];if(e[2]!==regAnt){if(i>0)y+=26;regs.push(`<div class="trReg" style="top:${y-(i?58:86)}px"><span>${e[2].toUpperCase()}</span></div>`);regAnt=e[2]}
     const x=X[i%4],feito=st.feitos.includes(uf),lib=trLiberado(uf,st),c=e[3];pts.push([x,y]);
-    nos.push(`<button class="trNo ${feito?"feito":lib?"atual":"bloq"}" data-uf="${uf}" style="left:${x}%;top:${y}px;--c1:${c[0]};--c2:${c[1]||c[0]}"><span class="trBola">${uf===atual?'<i class="trAqui">📍</i>':""}<b>${lib?uf:"🔒"}</b>${feito?`<i class="trIt">${ITENS_HIST[uf][0]}</i>`:""}</span><small>${esc(e[1])}</small></button>`);y+=H});
+    nos.push(`<button class="trNo ${feito?"feito":lib?"atual":"bloq"}" data-uf="${uf}" style="left:${x}%;top:${y}px;--c1:${c[0]};--c2:${c[1]||c[0]}"><span class="trBola">${uf===atual?'<i class="trAqui">📍</i>':""}<b>${lib?uf:"🔒"}</b>${feito?`<i class="trIt">${itemArte(uf)}</i>`:""}</span><small>${esc(e[1])}</small></button>`);y+=H});
   const alt=y-H+70,mp=$("trMapa");mp.style.height=alt+"px";
   const d=pts.map((p,i)=>(i?"L":"M")+p[0]+" "+p[1]).join(" ");
   const corte=pts[Math.max(0,n)]||pts[pts.length-1],dFeito=pts.slice(0,n+1).map((p,i)=>(i?"L":"M")+p[0]+" "+p[1]).join(" ");
@@ -1007,14 +1045,35 @@ function trPinta(){const st=trSt(),n=st.feitos.length,N=TRILHA.length;
 function trCard(uf){const st=trSt(),e=EST_MAP[uf],i=TRILHA.indexOf(uf),lib=trLiberado(uf,st),feito=st.feitos.includes(uf),it=ITENS_HIST[uf],c=e[3],qtd=Math.min(RODADAS_TRILHA,trPool(uf).length);
   $("trCardIn").innerHTML=`<div class="trCab" style="--c1:${c[0]};--c2:${c[1]||c[0]}"><b>${esc(e[1])}</b></div><small style="color:#b8b0f0;font-weight:800">Etapa ${i+1} de ${TRILHA.length} · Região ${esc(e[2])}</small>
     ${lib?`<p>🎯 <b>Missão:</b> faça pelo menos <b>${META_TRILHA} pontos</b> em ${qtd} imagens ${esc(deUF(uf))}.</p>
-    <div class="trPr"><div><big>🪙</big>+${PREMIO_TRILHA} por vitória</div><div><big>${feito?it[0]:"🎁"}</big>${feito?esc(it[1]):"Item histórico surpresa"}</div></div>
+    <div class="trPr"><div><big>🪙</big>+${PREMIO_TRILHA} por vitória</div><div><big>${feito?itemArte(uf,"mini"):"🎁"}</big>${feito?esc(it[1]):"Item histórico surpresa"}</div></div>
     ${st.melhor[uf]?`<p style="opacity:.85">Seu melhor resultado: <b>${st.melhor[uf]}</b> pontos</p>`:""}
     <button class="mdBtn" id="trIr" style="grid-template-columns:1fr;text-align:center"><b>${feito?"Jogar de novo":"Começar missão"} ▶</b></button>`
     :`<p>🔒 Conclua a missão de <b>${esc(EST_MAP[TRILHA[i-1]][1])}</b> para liberar este estado.</p>`}
     <button class="mdX" id="trCardX">Fechar</button>`;
   $("trCard").hidden=false;$("trCardX").onclick=()=>$("trCard").hidden=true;
   if(lib)$("trIr").onclick=()=>{$("trCard").hidden=true;trUF=uf;trProxJogo=null;iniciar("trilha")}}
-function trColecao(){const st=trSt();
+function trColecao(){const st=trSt(),n=st.feitos.length,N=TRILHA.length;
+  $("muProg").textContent=`${n} de ${N} itens encontrados`;requestAnimationFrame(()=>$("muBarra").style.width=Math.max(2,n/N*100)+"%");
+  $("muRaros").innerHTML=RARIDADES.map((r,i)=>{const tot=TRILHA.filter(u=>((window.ITEM_RAR||{})[u]||0)===i),tem=tot.filter(u=>st.feitos.includes(u)).length;return `<span style="--rc:${r[1]}"><i></i>${r[0]} <b>${tem}/${tot.length}</b></span>`}).join("");
+  $("trGrade").innerHTML=TRILHA.map((uf,i)=>{const on=st.feitos.includes(uf),it=ITENS_HIST[uf],r=rarOf(uf),num=`<span class="muNum">${String(i+1).padStart(2,"0")}</span>`;
+    return on?`<button class="muCard on" data-uf="${uf}" style="--rc:${r[1]};--rd:${r[2]}">${num}<i class="muRar">${r[0]}</i><div class="muVit">${itemArte(uf)}</div><b>${esc(it[1])}</b><small>${esc(it[2])} · ${uf}</small></button>`
+      :`<button class="muCard off" data-uf="${uf}">${num}<div class="muVit">${itemArte(uf,"sil")}<span class="muCad">🔒</span></div><b>? ? ?</b><small>${esc(EST_MAP[uf][1])}</small></button>`}).join("");
+  $("trGrade").querySelectorAll(".muCard").forEach(b=>b.onclick=()=>muDetalhe(b.dataset.uf));
+  $("trCol").hidden=false;$("trCol").scrollTop=0;
+  anima($("trGrade"),[{opacity:0,transform:"translateY(16px)"},{opacity:1,transform:"none"}],{duration:420})}
+function muDetalhe(uf){const st=trSt(),on=st.feitos.includes(uf),it=ITENS_HIST[uf],r=rarOf(uf),lista=TRILHA.filter(u=>st.feitos.includes(u)),i=lista.indexOf(uf),cx=$("muDetIn");
+  cx.style.setProperty("--rc",on?r[1]:"#4a3f9a");cx.style.setProperty("--rd",on?r[2]:"#1d1747");
+  cx.innerHTML=`<div class="muDetArte"><div class="muRaio" id="muRaio"></div>${itemArte(uf,on?"":"sil")}</div>
+    ${on?`<i class="muRar g">${r[0]}</i><h3>${esc(it[1])}</h3><div class="muMeta">${esc(it[2])} · ${esc(EST_MAP[uf][1])}</div><p>${esc(it[3])}</p><div class="muN">Item ${TRILHA.indexOf(uf)+1} de ${TRILHA.length}</div>`
+      :`<h3>Item bloqueado</h3><div class="muMeta">${esc(EST_MAP[uf][1])}</div><p>Conclua a missão ${esc(deUF(uf))} na Trilha dos Estados para descobrir este item.</p>`}
+    <div class="muNav">${on&&lista.length>1?`<button class="muSeta" id="muAnt" aria-label="Anterior">‹</button>`:""}<button class="mdX" id="muFechar">Fechar</button>${on&&lista.length>1?`<button class="muSeta" id="muProx" aria-label="Próximo">›</button>`:""}</div>`;
+  const ov=$("muDet"),eraOculto=ov.hidden;ov.hidden=false;
+  if(eraOculto)anima(cx,[{transform:"scale(.85)",opacity:0},{transform:"scale(1)",opacity:1}],{duration:300});
+  anima(cx.querySelector(".muDetArte .ia"),[{transform:"scale(.6) rotate(-8deg)",opacity:0},{transform:"scale(1.06)",opacity:1,offset:.7},{transform:"scale(1)",opacity:1}],{duration:550});
+  if(on)anima($("muRaio"),[{transform:"rotate(0)"},{transform:"rotate(360deg)"}],{duration:16000,iterations:Infinity,easing:"linear"});
+  $("muFechar").onclick=()=>{ov.hidden=true;cx.innerHTML=""};
+  if($("muAnt")){$("muAnt").onclick=()=>muDetalhe(lista[(i-1+lista.length)%lista.length]);$("muProx").onclick=()=>muDetalhe(lista[(i+1)%lista.length])}}
+function trColecaoAntiga(){const st=trSt();
   $("trGrade").innerHTML=TRILHA.map(uf=>{const on=st.feitos.includes(uf);return `<button class="${on?"on":"off"}" data-uf="${uf}">${on?ITENS_HIST[uf][0]:"❔"}<small>${uf}</small></button>`}).join("");
   $("trDesc").innerHTML="Toque num item para ler a história.";
   $("trGrade").querySelectorAll("button").forEach(b=>b.onclick=()=>{const uf=b.dataset.uf,it=ITENS_HIST[uf],e=EST_MAP[uf];
@@ -1277,7 +1336,7 @@ $("mdFechar").onclick=()=>$("modos").hidden=true;$("modos").onclick=e=>{if(e.tar
 $("mdRapida").onclick=()=>{$("modos").hidden=true;iniciar("solo")};
 $("mdTrilha").onclick=()=>{$("modos").hidden=true;if(location.hash!=="#trilha")location.hash="trilha";else abrirTrilha()};
 $("trVoltar").onclick=()=>{if(location.hash)history.back();else menu()};
-$("trMuseu").onclick=()=>trColecao();$("trColOk").onclick=()=>$("trCol").hidden=true;
+$("trMuseu").onclick=()=>trColecao();$("muDet").onclick=e=>{if(e.target.id==="muDet"){$("muDet").hidden=true;$("muDetIn").innerHTML=""}};$("trColOk").onclick=()=>$("trCol").hidden=true;
 $("trCard").onclick=e=>{if(e.target.id==="trCard")$("trCard").hidden=true};$("trCol").onclick=e=>{if(e.target.id==="trCol")$("trCol").hidden=true};
 $("duelar").onclick=()=>iniciar("duelo");$("denovo").onclick=()=>{if(modoJogo==="trilha"&&trProxJogo){trUF=trProxJogo;trProxJogo=null}iniciar()};
 $("voltar").onclick=()=>{if(location.hash)history.back();else menu()};
