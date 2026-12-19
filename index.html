@@ -85,6 +85,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
   <div class="spMarca" id="spMarca"><div class="logoTxt">Bras<span>Hist</span></div><div class="logoTag">— onde e quando —</div></div>
   <div class="spToque">toque para pular</div></div>
 <script>setTimeout(function(){var s=document.getElementById("splash");if(s)s.remove()},9000)</script>
+<div id="itemOv" hidden><div class="ioRaios" id="ioRaios"></div><div class="ioCx" id="ioCx"><small class="ioTag">NOVO ITEM HISTÓRICO</small><div class="ioIc" id="ioIc"></div><b id="ioNome"></b><span id="ioAno"></span><p id="ioTxt"></p><button id="ioGuardar">🏛️ Guardar na coleção</button></div></div>
 <div id="contagem" class="contagem" hidden><div class="ctRod" id="ctRod"></div><div class="ctNum" id="ctNum"></div></div>
 <main>
 
@@ -197,6 +198,17 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 .perfil{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:8px 12px;border-radius:16px;border:1px solid rgba(232,193,112,.35);background:rgba(0,0,0,.3);color:#fff;text-align:left;font:inherit;cursor:pointer}
 .perfil .avBox{width:58px;height:58px;flex:none}.perfil b{display:block;color:var(--ouro);font-size:1.05rem}.perfil small{opacity:.8}.perfil .seta{margin-left:auto;font-size:1.3rem;opacity:.7}
 #avatarTela{text-align:center}
+#itemOv{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(8,6,24,.86);overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
+#itemOv[hidden]{display:none!important}
+.ioRaios{position:absolute;left:50%;top:44%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;background:repeating-conic-gradient(rgba(255,210,63,.16) 0 9deg,transparent 9deg 24deg);border-radius:50%;-webkit-mask:radial-gradient(circle,#000 8%,transparent 55%);mask:radial-gradient(circle,#000 8%,transparent 55%)}
+.ioCx{position:relative;width:min(88vw,340px);text-align:center;padding:16px}
+.ioTag{display:inline-block;background:#ffd23f;color:#3a2200;font-weight:900;letter-spacing:1.5px;border-radius:20px;padding:4px 12px;font-size:.72rem}
+.ioIc{font-size:6.5rem;line-height:1.1;margin:14px 0 6px;filter:drop-shadow(0 10px 22px rgba(255,200,60,.55))}
+.ioCx b{display:block;font-size:1.35rem;font-weight:900;font-style:italic;color:#ffd23f}.ioCx span{display:block;font-weight:800;color:#b8b0f0;margin-top:2px}
+.ioCx p{font-size:.92rem;line-height:1.4;margin:10px 0 18px;opacity:.95}
+#ioGuardar{border:0;border-radius:30px;padding:13px 26px;font-size:1.1rem;font-weight:900;font-style:italic;color:#3a2200;background:linear-gradient(#ffe066,#f2a81e);box-shadow:0 6px 0 #b06a0c,0 12px 24px rgba(0,0,0,.45);cursor:pointer;font-family:inherit}
+#ioGuardar:active{transform:translateY(4px);box-shadow:0 2px 0 #b06a0c}
+.voaItem{position:fixed;z-index:95;font-size:4rem;pointer-events:none;transform:translate(-50%,-50%)}
 .mdFundo{position:fixed;inset:0;z-index:60;background:rgba(8,6,24,.72);display:flex;align-items:center;justify-content:center;padding:18px}
 .mdFundo[hidden]{display:none!important}
 .mdCaixa{width:min(100%,380px);max-height:88vh;overflow-y:auto;background:linear-gradient(#2d2566,#1d1747);border:2px solid #4a3f9a;border-radius:22px;padding:18px 16px 14px;color:#fff;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -487,8 +499,9 @@ const globo=(()=>{
 
 /* ---------- Pontuação ---------- */
 function distancia(a,b,c,d){const r=x=>x*Math.PI/180;const h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(h))}
-const pontosLocal=km=>km==null?0:Math.max(0,Math.round(100*Math.exp(-km/500)));
-const pontosUmAno=(c,r)=>Math.max(0,100-Math.abs(c-r)*DIF[dif].fator);
+let trEsc=null;
+const pontosLocal=km=>km==null?0:Math.max(0,Math.round(100*Math.exp(-km/(modoJogo==="trilha"&&trEsc?trEsc.km:500))));
+const pontosUmAno=(c,r)=>Math.max(0,Math.round(100-Math.abs(c-r)*(modoJogo==="trilha"&&trEsc?trEsc.ano:DIF[dif].fator)));
 function avaliar(item,g,anos){
   const km=g?distancia(g[1],g[0],item.lat,item.lon):null,pl=pontosLocal(km),ev=duplo(item);
   const pa=ev?Math.round((pontosUmAno(anos.ev,ev[0])+pontosUmAno(anos.ob,item.y))/2):pontosUmAno(anos.ob,item.y);
@@ -934,18 +947,48 @@ const PREP_UF={BA:"da",PB:"da",AC:"do",AP:"do",AM:"do",PA:"do",CE:"do",MA:"do",P
 const deUF=uf=>(PREP_UF[uf]||"de")+" "+EST_MAP[uf][1];
 const UF_NOMES=ESTADOS.map(e=>[e[0],new RegExp("(^|[\\s,(])"+e[1]+"($|[\\s,)])")]).sort((a,b)=>b[1].source.length-a[1].source.length);
 function ufImg(d){if(d._uf===undefined){const m=UF_NOMES.find(x=>x[1].test(d.p||""));d._uf=m?m[0]:null}return d._uf}
-function trSt(){try{const o=JSON.parse(ler("bnt_trilha")||"{}");return{feitos:o.feitos||[],melhor:o.melhor||{}}}catch(e){return{feitos:[],melhor:{}}}}
+function trSt(){let o={};try{o=JSON.parse(ler("bnt_trilha")||"{}")||{}}catch(e){}return{feitos:o.feitos||[],melhor:o.melhor||{},nv:o.nv||3,fac:o.fac||0,err:o.err||0}}
 const trSalva=o=>guardar("bnt_trilha",JSON.stringify(o));
-const trDif=uf=>{const i=TRILHA.indexOf(uf);return i<9?"facil":i<18?"normal":"dificil"};
+/* dificuldade oculta da trilha: começa fácil e se adapta ao desempenho */
+function trNivel(uf,st){st=st||trSt();const i=TRILHA.indexOf(uf);if(i<2&&!st.feitos.includes(uf))return 1;return st.nv}
+function trParams(uf){const n=Math.max(1,Math.min(10,trNivel(uf))),k=(n-1)/9;return{n,km:Math.round(420-320*k),ano:+(1.2+3.6*k).toFixed(2)}}
+const FOLGA_FACIL=110;
 function trPool(uf){const a=DADOS.filter(d=>ufImg(d)===uf),b=a.filter(d=>!EVENTOS[d.t]);return b.length>=RODADAS_TRILHA?b:a}
-function trPartida(p){const v=vistas();const s=embaralhar(p);return[...s.filter(d=>!v.has(idImg(d))),...s.filter(d=>v.has(idImg(d)))].slice(0,RODADAS)}
+function trPartida(p){const v=vistas(),n=trEsc?trEsc.n:3,alvo=n<4?1:n<7?2:3,peso=d=>(v.has(idImg(d))?10:0)+Math.abs(nivelImg(d)-alvo)+Math.random()*.9;return [...p].map(d=>[peso(d),d]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,RODADAS)}
 const trLiberado=(uf,st)=>{const i=TRILHA.indexOf(uf);return i===0||st.feitos.includes(TRILHA[i-1])||st.feitos.includes(uf)};
 function trFim(){const st=trSt(),uf=trUF,venceu=total>=META_TRILHA;st.melhor[uf]=Math.max(st.melhor[uf]||0,total);let novo=false;
+  if(TRILHA.indexOf(uf)>=2||venceu){
+    if(venceu&&total>=META_TRILHA+FOLGA_FACIL){st.err=0;st.fac++;if(st.fac>=2){st.nv+=2.5;st.fac=0}else st.nv+=.5}
+    else if(venceu){st.err=0;st.fac=0;st.nv+=.3}
+    else{st.fac=0;st.err++;st.nv-=.8;if(st.err>=2){st.nv-=1.2;st.err=0}}
+    st.nv=Math.max(1,Math.min(10,+st.nv.toFixed(2)))}
   if(venceu&&!st.feitos.includes(uf)){st.feitos.push(uf);novo=true}trSalva(st);
   const i=TRILHA.indexOf(uf),prox=TRILHA[i+1]||null;trProxJogo=venceu&&novo&&prox?prox:null;
   return{uf,venceu,novo,prox,melhor:st.melhor[uf]}}
+let itemTok=0,trAnimNovo=null;
+function itemGanho(tr){const it=ITENS_HIST[tr.uf],ov=$("itemOv");$("ioIc").textContent=it[0];$("ioNome").textContent=it[1];$("ioAno").textContent=`${it[2]} · ${EST_MAP[tr.uf][1]}`;$("ioTxt").textContent=it[3];
+  ov.hidden=false;const bt=$("ioGuardar");bt.disabled=false;SOM.encontrado&&SOM.encontrado();vibra([40,60,40,60,120]);
+  anima(ov,[{opacity:0},{opacity:1}],{duration:350});
+  const r=anima($("ioRaios"),[{transform:"rotate(0deg) scale(.6)"},{transform:"rotate(360deg) scale(1)"}],{duration:14000,iterations:Infinity,easing:"linear"});
+  anima($("ioIc"),[{transform:"scale(0) rotate(-30deg)",opacity:0},{transform:"scale(1.35) rotate(10deg)",opacity:1,offset:.6},{transform:"scale(.92) rotate(-4deg)",offset:.8},{transform:"scale(1) rotate(0)",opacity:1}],{duration:1000,delay:250,fill:"backwards"});
+  ["ioNome","ioAno","ioTxt"].forEach((id,i)=>anima($(id),[{opacity:0,transform:"translateY(14px)"},{opacity:1,transform:"none"}],{duration:450,delay:900+i*180,fill:"backwards"}));
+  anima(bt,[{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"scale(1.08)",offset:.7},{opacity:1,transform:"scale(1)"}],{duration:500,delay:1500,fill:"backwards"});
+  setTimeout(()=>{if(!ov.hidden)anima(bt,[{transform:"scale(1)"},{transform:"scale(1.07)"},{transform:"scale(1)"}],{duration:1100,iterations:Infinity,easing:"ease-in-out"})},2100);
+  bt.onclick=()=>{if(bt.disabled)return;bt.disabled=true;SOM.moeda&&SOM.moeda();const ic=$("ioIc"),b=ic.getBoundingClientRect();
+    const voa=document.createElement("div");voa.className="voaItem";voa.textContent=it[0];voa.style.left=(b.left+b.width/2)+"px";voa.style.top=(b.top+b.height/2)+"px";document.body.appendChild(voa);ic.style.visibility="hidden";
+    anima($("ioCx"),[{opacity:1},{opacity:0,transform:"scale(.9)"}],{duration:350});
+    const dx=innerWidth/2-(b.left+b.width/2),dy=150-(b.top+b.height/2);
+    const a=anima(voa,[{transform:"translate(-50%,-50%) scale(1.5)"},{transform:`translate(calc(-50% + ${dx*.5}px),calc(-50% + ${dy*.4-60}px)) scale(1.1) rotate(-15deg)`,offset:.5},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.35) rotate(10deg)`,opacity:.9}],{duration:800,easing:"cubic-bezier(.5,0,.6,1)"});
+    setTimeout(()=>{voa.remove();anima(ov,[{opacity:1},{opacity:0}],{duration:300});setTimeout(()=>{ov.hidden=true;ic.style.visibility="";$("ioCx").getAnimations&&$("ioCx").getAnimations().forEach(x=>x.cancel());r&&r.cancel();
+      trAnimNovo={uf:tr.uf,prox:tr.prox};if(location.hash==="#jogo")history.back();else if(location.hash!=="#trilha")location.hash="trilha";else abrirTrilha()},300)},780)}}
+function trAnimaChegada(){const a=trAnimNovo;trAnimNovo=null;if(!a)return;const mu=$("trMuseu"),it=ITENS_HIST[a.uf];
+  $("trilha").scrollTop=0;const b=mu.getBoundingClientRect(),voa=document.createElement("div");voa.className="voaItem";voa.textContent=it[0];voa.style.left=innerWidth/2+"px";voa.style.top="150px";document.body.appendChild(voa);
+  anima(voa,[{transform:"translate(-50%,-50%) scale(.35)",opacity:.9},{transform:`translate(-50%,calc(-50% + ${b.top+b.height/2-150}px)) scale(.55)`,opacity:1}],{duration:450,easing:"ease-in"});
+  setTimeout(()=>{voa.remove();anima(mu,[{transform:"scale(1)"},{transform:"scale(1.1)",background:"#4a3f9a",offset:.4},{transform:"scale(1)"}],{duration:600,fill:"none"});SOM.pino&&SOM.pino();vibra(40)},440);
+  if(a.prox)setTimeout(()=>{const no=document.querySelector(`.trNo[data-uf="${a.prox}"]`);if(!no)return;const t=$("trilha");t.scrollTo({top:Math.max(0,no.offsetTop+$("trMapa").offsetTop-t.clientHeight/2),behavior:"smooth"});
+    setTimeout(()=>{anima(no.querySelector(".trBola"),[{transform:"scale(.4) rotate(-20deg)",filter:"brightness(2)"},{transform:"scale(1.3) rotate(6deg)",filter:"brightness(1.4)",offset:.6},{transform:"scale(1)",filter:"none"}],{duration:900,fill:"none"});SOM.encontrado&&SOM.encontrado()},650)},1100)}
 function abrirTrilha(){pararRelogio();$("controles").hidden=true;$("resultado").hidden=true;$("mapaModal").hidden=true;$("oponente").hidden=true;$("modos").hidden=true;
-  mostrar("trilha");SOM.musica("menu");try{globo.desligar()}catch(e){}trPinta()}
+  mostrar("trilha");$("itemOv").hidden=true;SOM.musica("menu");try{globo.desligar()}catch(e){}trPinta();if(trAnimNovo)setTimeout(trAnimaChegada,250)}
 function trPinta(){const st=trSt(),n=st.feitos.length,N=TRILHA.length;
   $("trProg").textContent=`${n}/${N} estados concluídos`;$("trMuseuN").textContent=`${n}/${N}`;$("trMoedas").textContent=`🪙 ${moedas()}`;
   requestAnimationFrame(()=>$("trBarraI").style.width=Math.max(2,n/N*100)+"%");
@@ -960,7 +1003,7 @@ function trPinta(){const st=trSt(),n=st.feitos.length,N=TRILHA.length;
   mp.innerHTML=`<svg viewBox="0 0 100 ${alt}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#3b3184" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="${d}" fill="none" stroke="#6d63c4" stroke-width="2" stroke-dasharray="6 8" vector-effect="non-scaling-stroke"/>${n?`<path d="${dFeito}" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round" stroke-dasharray="8 6" vector-effect="non-scaling-stroke"/>`:""}</svg>${regs.join("")}${nos.join("")}`;
   mp.querySelectorAll(".trNo").forEach(b=>b.onclick=()=>trCard(b.dataset.uf));
   const a=mp.querySelector(".trNo.atual");if(a){const bola=a.querySelector(".trBola");anima(bola,[{transform:"scale(1)"},{transform:"scale(1.1)"},{transform:"scale(1)"}],{duration:1400,iterations:Infinity,easing:"ease-in-out"});
-    setTimeout(()=>{const t=$("trilha");t.scrollTop=Math.max(0,a.offsetTop+mp.offsetTop-t.clientHeight/2)},60)}}
+    if(!trAnimNovo)setTimeout(()=>{const t=$("trilha");t.scrollTop=Math.max(0,a.offsetTop+mp.offsetTop-t.clientHeight/2)},60)}}
 function trCard(uf){const st=trSt(),e=EST_MAP[uf],i=TRILHA.indexOf(uf),lib=trLiberado(uf,st),feito=st.feitos.includes(uf),it=ITENS_HIST[uf],c=e[3],qtd=Math.min(RODADAS_TRILHA,trPool(uf).length);
   $("trCardIn").innerHTML=`<div class="trCab" style="--c1:${c[0]};--c2:${c[1]||c[0]}"><b>${esc(e[1])}</b></div><small style="color:#b8b0f0;font-weight:800">Etapa ${i+1} de ${TRILHA.length} · Região ${esc(e[2])}</small>
     ${lib?`<p>🎯 <b>Missão:</b> faça pelo menos <b>${META_TRILHA} pontos</b> em ${qtd} imagens ${esc(deUF(uf))}.</p>
@@ -978,7 +1021,7 @@ function trColecao(){const st=trSt();
     $("trDesc").innerHTML=st.feitos.includes(uf)?`<b>${it[0]} ${esc(it[1])}</b> · ${esc(it[2])}<br><small style="color:#b8b0f0">${esc(e[1])}</small><br>${esc(it[3])}`:`🔒 Conclua a missão de <b>${esc(e[1])}</b> para ganhar este item.`});
   $("trCol").hidden=false}
 function iniciar(modo){
-  modoJogo=modo||modoJogo;SOM.musica(modoJogo==="duelo"?"duelo":"jogo");const trl=modoJogo==="trilha";RODADAS=trl?RODADAS_TRILHA:5;dif=trl?trDif(trUF):difInterna();const p=trl?trPool(trUF):pool();if(p.length<1||(!trl&&p.length<RODADAS)){alert("Faltam imagens no jogo.");return}if(trl)RODADAS=Math.min(RODADAS,p.length);
+  modoJogo=modo||modoJogo;SOM.musica(modoJogo==="duelo"?"duelo":"jogo");const trl=modoJogo==="trilha";RODADAS=trl?RODADAS_TRILHA:5;dif=trl?"normal":difInterna();if(trl)trEsc=trParams(trUF);const p=trl?trPool(trUF):pool();if(p.length<1||(!trl&&p.length<RODADAS)){alert("Faltam imagens no jogo.");return}if(trl)RODADAS=Math.min(RODADAS,p.length);
   if(location.hash!=="#jogo")location.hash="jogo";globo.desligar();
   // no Difícil, garante pelo menos uma obra com ano do evento
   partida=trl?trPartida(p):montarPartida(p,modoJogo==="duelo"?p.length:RODADAS);
@@ -1184,9 +1227,9 @@ function fim(){
     const it=ITENS_HIST[tr.uf],prox=tr.prox&&EST_MAP[tr.prox];
     $("fimPainel").innerHTML=`<p style="text-align:center;margin:0;font-weight:900">${esc(e[1])}</p><div class="grande" id="placar">0</div><div class="patente">meta: ${META_TRILHA} pontos</div><div class="hist">${hist.map(h=>`<p><span>${esc(h[0])}</span><b>${h[1]}</b></p>`).join("")}<p><span>Seu melhor em ${esc(e[1])}</span><b>${tr.melhor}</b></p></div>
       ${tr.venceu?`<p style="text-align:center;font-weight:900;font-size:1.1rem;color:#ffd23f">+${PREMIO_TRILHA} 🪙 pela vitória</p>`:`<p style="text-align:center">Faltaram <b>${META_TRILHA-total}</b> pontos. Tente de novo!</p>`}
-      ${tr.novo?`<div class="itemNovo" id="itemNovo"><span class="ic">${it[0]}</span><small>NOVO ITEM HISTÓRICO</small><br><b>${esc(it[1])}</b> <small>(${esc(it[2])})</small><p>${esc(it[3])}</p></div>${prox?`<p style="text-align:center;font-weight:900">🔓 ${esc(prox[1])} liberado!</p>`:`<p style="text-align:center;font-weight:900">🏆 Você completou a Trilha dos Estados!</p>`}`:""}${xpTxt}`;
+      ${tr.novo?(prox?`<p style="text-align:center;font-weight:900">🔓 ${esc(prox[1])} liberado!</p>`:`<p style="text-align:center;font-weight:900">🏆 Você completou a Trilha dos Estados!</p>`):""}${xpTxt}`;
     contar($("placar"),total);$("denovo").textContent=tr.venceu?(prox&&tr.novo?`Ir para ${prox[1]} ▶`:"Jogar de novo"):"Tentar de novo";
-    if(tr.novo){const n=$("itemNovo");anima(n,[{transform:"scale(.3) rotate(-8deg)",opacity:0},{transform:"scale(1.08) rotate(2deg)",opacity:1,offset:.7},{transform:"scale(1)",opacity:1}],{duration:900,delay:700,fill:"backwards",easing:"cubic-bezier(.2,.7,.3,1)"})}}
+    if(tr.novo){const tok=++itemTok;setTimeout(()=>{if(tok===itemTok&&!$("fim").hidden)itemGanho(tr)},1500)}}
   else{SOM.musica(null);SOM.fim("solo");$("fimTitulo").textContent="FIM DE JOGO";
     $("fimPainel").innerHTML=`<div class="grande" id="placar">0</div><div class="patente">${patente(total)}</div><div class="hist">${hist.map(h=>`<p><span>${esc(h[0])}</span><b>${h[1]}</b></p>`).join("")}<p><span>Recorde</span><b>${Math.max(rec,total)}</b></p></div>${xpTxt}`;
     contar($("placar"),total);$("denovo").textContent="Jogar de novo"}
