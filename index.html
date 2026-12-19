@@ -154,6 +154,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 .mtopo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;font-weight:800;color:var(--ouro)}
 .mrodape{padding:8px 12px calc(10px + env(safe-area-inset-bottom))}.mrodape .btn{margin-top:6px}
 .aviso{font-size:.8rem;opacity:.8;text-align:center;margin-top:4px}
+.difEst{color:#f5c542;letter-spacing:1px;margin-left:4px;font-size:.85em}
 </style>
 <section id="jogo" hidden>
   <div class="topo"><span class="pill" id="rodada">1/5</span><span id="relogio" hidden></span><span class="pill" id="total">0 pts</span></div>
@@ -355,7 +356,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 <div id="oponente" hidden><div class="painel" id="opCard"></div></div>
 </main>
 
-<script src="dados.js"></script>
+<script src="dados.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/ol@10.3.1/dist/ol.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script src="som.js?v=1"></script>
@@ -833,11 +834,19 @@ let duelo=null,tick=null;
 function mudaAno(v){v=Math.max(1500,Math.min(2026,+v));anos[campo]=v;$("ano").value=v;$("anoTxt").textContent=v;$("tEv").textContent=anos.ev;$("tOb").textContent=anos.ob}
 function escolheCampo(c){campo=c;document.querySelectorAll(".aba").forEach(a=>a.classList.toggle("on",a.dataset.c===c));mudaAno(anos[c])}
 function pool(){return DADOS.filter(d=>dif==="dificil"||!EVENTOS[d.t])}
+/* nível de cada imagem: 1 fácil, 2 médio, 3 difícil (campo n ou estimativa) */
+const CAP_FAMOSAS=/Rio de Janeiro|São Paulo|Salvador|Recife|Brasília|Manaus|Belém/;
+function nivelImg(d){if(d.n)return d.n;if(EVENTOS[d.t])return 3;if(/Pintura|Gravura|Desenho|Litografia|Aquarela/i.test(d.tp||""))return 3;if(d.y>=1990)return 1;if(d.y>=1940)return 2;return CAP_FAMOSAS.test(d.p||"")?2:3}
+const MIX={facil:[1,1,2,2,3],normal:[1,2,2,3,3],dificil:[1,2,3,3,3]};
+function montarPartida(p,qtd){const g={1:[],2:[],3:[]};embaralhar(p).forEach(d=>g[nivelImg(d)].push(d));const viz={1:[1,2,3],2:[2,1,3],3:[3,2,1]};const out=[];
+  while(out.length<qtd&&(g[1].length+g[2].length+g[3].length)){for(const n of embaralhar(MIX[dif]||MIX.normal)){if(out.length>=qtd)break;const k=viz[n].find(x=>g[x].length);if(!k)break;out.push(g[k].pop())}}
+  return out}
+const estrelas=d=>{const n=nivelImg(d);return `<span class="difEst" title="${["","Fácil","Média","Difícil"][n]}">${"★".repeat(n)}${"☆".repeat(3-n)}</span>`};
 function iniciar(modo){
   modoJogo=modo||modoJogo;SOM.musica(modoJogo==="duelo"?"duelo":"jogo");dif=difInterna();const p=pool();if(p.length<RODADAS){alert("Faltam imagens no jogo.");return}
   if(location.hash!=="#jogo")location.hash="jogo";globo.desligar();
   // no Difícil, garante pelo menos uma obra com ano do evento
-  partida=modoJogo==="duelo"?embaralhar(p):embaralhar(p).slice(0,RODADAS);
+  partida=montarPartida(p,modoJogo==="duelo"?p.length:RODADAS);
   if(modoJogo!=="duelo"&&dif==="dificil"&&!partida.some(d=>EVENTOS[d.t])){const e=embaralhar(p.filter(d=>EVENTOS[d.t]));if(e.length)partida[Math.floor(Math.random()*RODADAS)]=e[0]}
   rodada=0;total=0;hist=[];
   if(modoJogo==="duelo"){duelo={op:escolherOponente(),meu:0,dele:0,vE:VIDA,vB:VIDA,mE:1,mB:1};procurarOponente()}else{duelo=null;mostrar("jogo");contagemPartida(novaRodada)}}
@@ -850,9 +859,9 @@ function topoPlacar(){
   else{h.hidden=true;$("total").textContent=`${total} pts`}}
 let proxTok=0;
 function novaRodada(){
-  if(rodada>=partida.length)partida=partida.concat(embaralhar(pool()));
+  if(rodada>=partida.length)partida=partida.concat(montarPartida(pool(),pool().length));
   atual=partida[rodada];palpite=null;respondido=false;anos={ev:1850,ob:1850};
-  $("rodada").textContent=duelo?`Rodada ${rodada+1}`:`Rodada ${rodada+1}/${RODADAS}`;topoPlacar();
+  $("rodada").innerHTML=(duelo?`Rodada ${rodada+1}`:`Rodada ${rodada+1}/${RODADAS}`)+" "+estrelas(atual);topoPlacar();
   $("foto").src=atual.f;const c=$("cartao");c.classList.remove("entra");void c.offsetWidth;c.classList.add("entra");
   Mapa.iniciar();Mapa.reset();const ev=duplo(atual);$("abas").hidden=!ev;escolheCampo(ev?"ev":"ob");
   $("controles").hidden=false;$("resultado").hidden=true;document.querySelector(".dica").hidden=false;$("resultado").classList.remove("sobreMapa");$("mapaModal").classList.remove("res");fecharMapaSeAberto();
