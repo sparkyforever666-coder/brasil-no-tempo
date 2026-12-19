@@ -198,6 +198,39 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 .perfil{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:8px 12px;border-radius:16px;border:1px solid rgba(232,193,112,.35);background:rgba(0,0,0,.3);color:#fff;text-align:left;font:inherit;cursor:pointer}
 .perfil .avBox{width:58px;height:58px;flex:none}.perfil b{display:block;color:var(--ouro);font-size:1.05rem}.perfil small{opacity:.8}.perfil .seta{margin-left:auto;font-size:1.3rem;opacity:.7}
 #avatarTela{text-align:center}
+#duelos:not([hidden]){position:fixed;inset:0;z-index:45;overflow-y:auto;background:radial-gradient(1.3px 1.3px at 14% 22%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 72% 12%,#ffffffcc 50%,transparent 51%),radial-gradient(1.6px 1.6px at 86% 40%,#fff 50%,transparent 51%),radial-gradient(1.1px 1.1px at 30% 52%,#ffffffaa 50%,transparent 51%),radial-gradient(ellipse at 50% 18%,#3a2d86 0%,#241b5c 45%,#16113a 100%);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
+.dlIn{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.dlTopo{display:flex;align-items:center;justify-content:space-between;padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:linear-gradient(#3b3190,#2a2270);border-bottom:3px solid #5a4fc4}
+.dlTopo h2{margin:0;font-size:2rem;font-weight:900;font-style:italic;letter-spacing:1px;color:#fff;-webkit-text-stroke:2px #0e0b22;paint-order:stroke fill;text-shadow:0 4px 0 #0e0b22}
+.dlRed{width:44px;height:44px;border-radius:50%;border:0;background:linear-gradient(#7b6ee8,#5446c4);box-shadow:0 4px 0 #2f2580,inset 0 2px 0 rgba(255,255,255,.3);color:#e9e5ff;font-size:1.25rem;font-weight:900;font-family:Georgia,serif;cursor:pointer}
+.dlPalco{position:relative;height:290px;overflow:hidden}
+.dlAv{position:absolute;left:-6%;top:0;width:66%;height:100%}.dlAv canvas,.dlAv .avatar{width:100%;height:100%;display:block;object-fit:contain}
+.dlDiv{position:absolute;right:12px;top:26px;width:42%;padding:12px 8px 12px;border-radius:22px;text-align:center;background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 14px,transparent 14px 30px),linear-gradient(160deg,#8a7fd8,#5b4fb8);box-shadow:0 6px 0 #2f2580,0 12px 28px rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.25)}
+.dlDiv .em{width:96px;height:96px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+.dlDiv small{display:block;font-weight:900;font-size:.8rem;color:#e7e2ff}.dlDiv b{display:block;font-size:1.35rem;font-weight:900;font-style:italic;letter-spacing:.5px;line-height:1.05}
+.dlDiv .dlPts{margin-top:6px;display:inline-block;background:#1b1547;border-radius:10px;padding:3px 9px;font-size:.72rem;font-weight:900;color:#ffd23f}
+.dlLiga{flex:1;background:linear-gradient(#2a2270,#1b1547);border-top:3px solid #5a4fc4;padding:8px 10px 6px}
+.dlCab{display:grid;grid-template-columns:30% 34% 16% 20%;font-size:.62rem;font-weight:900;font-style:italic;color:#ffd23f;letter-spacing:.5px;padding:0 6px 6px}
+.dlCab span:nth-child(1){color:#9f94f0}.dlCab span:nth-child(2){color:#9f94f0}.dlCab span:nth-child(3){color:#9f94f0;text-align:center}.dlCab span:nth-child(4){text-align:center}
+.dlLista{max-height:300px;overflow-y:auto;padding:2px 2px 4px}
+.dlLin{display:grid;grid-template-columns:30px 36px 1fr auto auto;align-items:center;gap:7px;background:linear-gradient(#3d3394,#322a80);border-radius:14px;padding:6px 8px 6px 10px;margin-bottom:7px;border-left:5px solid #4a3f9a;box-shadow:0 3px 0 #1d1747;position:relative}
+.dlLin.sobe{border-left-color:#3fe0c8}.dlLin.eu{background:linear-gradient(#5a4bc0,#4436a6);box-shadow:0 0 0 2px #ffd23f,0 3px 0 #1d1747}
+.dlPos{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.8rem;background:#241d5e;color:#cfc8ff;border:2px solid #4a3f9a}
+.dlPos.p1{background:radial-gradient(circle at 35% 30%,#fff3a8,#f2b320 60%,#a86b00);color:#6b4200;border-color:#ffe680}.dlPos.p2{background:radial-gradient(circle at 35% 30%,#fff,#c9d2dc 60%,#7d8895);color:#3a4658;border-color:#eef2f6}.dlPos.p3{background:radial-gradient(circle at 35% 30%,#ffd2a8,#d07a3a 60%,#7a3f17);color:#4a2208;border-color:#f0b27a}
+.dlAvM{width:36px;height:36px;border-radius:50%;overflow:hidden;background:#241d5e;border:2px solid #5a4fc4}.dlAvM img,.dlAvM svg{width:100%;height:100%;display:block;object-fit:cover}
+.dlNome{min-width:0}.dlNome b{display:block;font-size:.88rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dlNome small{display:inline-block;margin-top:2px;font-size:.55rem;font-weight:900;padding:1px 5px;border-radius:5px;background:#1b1547;color:#b8b0f0}
+.dlVJ{background:#1b1547;border-radius:12px;padding:4px 8px;font-weight:900;font-size:.78rem;min-width:46px;text-align:center}
+.dlP{background:#1b1547;border-radius:12px;padding:4px 8px;font-weight:900;font-size:.82rem;color:#ffd23f;min-width:52px;text-align:center}
+.dlZona{display:flex;align-items:center;gap:8px;margin:2px 4px 9px;font-size:.58rem;font-weight:900;letter-spacing:1.5px;color:#3fe0c8}.dlZona::before,.dlZona::after{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,#3fe0c8 0 6px,transparent 6px 10px)}
+.dlTempo{text-align:center;font-weight:900;font-size:.9rem;color:#cfc8ff;padding:8px 0 2px}.dlTempo b{color:#fff}
+.dlBase{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 4px;background:linear-gradient(#211a52,#16113a)}
+.dlVoltar{width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(#7b6ee8,#5446c4);box-shadow:0 4px 0 #2f2580;color:#fff;font-size:1.8rem;font-weight:900;line-height:1;cursor:pointer}.dlEsp{width:46px}
+.dlJogar{display:flex;align-items:center;gap:10px;border:0;border-radius:40px;padding:12px 38px;font-size:1.7rem;font-weight:900;font-style:italic;letter-spacing:1px;color:#f4ffe8;background:linear-gradient(#9cf06a,#4fb43a);box-shadow:0 7px 0 #2f7d22,0 0 0 6px #0e0b22,0 14px 26px rgba(0,0,0,.45);text-shadow:0 2px 0 #2f7d22;cursor:pointer;font-family:inherit}
+.dlJogar span{font-style:normal;font-size:1.3rem}.dlJogar:active{transform:translateY(4px);box-shadow:0 3px 0 #2f7d22,0 0 0 6px #0e0b22}
+.dlMd h3{margin:0 0 8px}.dlMd p{font-size:.9rem;line-height:1.45;margin:6px 0;color:#e8e4ff}
+.dlEsc{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 10px;margin:8px -6px 6px}.dlEsc div{flex:none;width:66px;text-align:center;opacity:.45}.dlEsc div.on{opacity:1}.dlEsc div.at{opacity:1;transform:scale(1.08)}.dlEsc .em{width:52px;height:52px}.dlEsc small{display:block;font-size:.5rem;font-weight:900;color:#cfc8ff}
+.dlHi{display:flex;justify-content:space-between;align-items:center;background:#0e0b22;border-radius:10px;padding:7px 10px;margin:5px 0;font-size:.8rem;font-weight:800}.dlHi i{font-style:normal;font-weight:900}
+.dlRes .em{width:150px;height:150px}
 #muDet{z-index:66}
 #itemOv{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(8,6,24,.94);overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff}
 #itemOv[hidden]{display:none!important}
@@ -241,6 +274,9 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 .muNav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:6px}
 .muSeta{width:44px;height:44px;border-radius:50%;border:2px solid var(--rc);background:#0e0b22;color:#fff;font-size:1.6rem;font-weight:900;line-height:1;cursor:pointer}
 .iaEmo{font-size:2.2rem}
+.muFoil{position:absolute;top:-10%;bottom:-10%;left:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);pointer-events:none;z-index:3}
+.muFai{position:absolute;z-index:3;width:10px;height:10px;pointer-events:none;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0}
+.muFai.g{width:14px;height:14px;background:var(--rc)}
 .mdFundo{position:fixed;inset:0;z-index:60;background:rgba(8,6,24,.72);display:flex;align-items:center;justify-content:center;padding:18px}
 .mdFundo[hidden]{display:none!important}
 .mdCaixa{width:min(100%,380px);max-height:88vh;overflow-y:auto;background:linear-gradient(#2d2566,#1d1747);border:2px solid #4a3f9a;border-radius:22px;padding:18px 16px 14px;color:#fff;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.6);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -425,6 +461,13 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 .anoH .col{position:absolute;left:0;top:0;font-size:.62rem;opacity:.75}
 #resultado .linha .btn.mini{flex:none;width:auto;padding:12px 14px}.opRegra{opacity:.85}
 </style>
+<section id="duelos" hidden><div class="dlIn">
+  <div class="dlTopo"><button class="dlRed" id="dlInfo" aria-label="Regras">i</button><h2>DUELOS</h2><button class="dlRed" id="dlHist" aria-label="Histórico">🕘</button></div>
+  <div class="dlPalco"><div class="dlAv" id="dlAvBox"></div><div class="dlDiv" id="dlDiv"></div></div>
+  <div class="dlLiga"><div class="dlCab"><span>COLOCAÇÃO</span><span>JOGADOR</span><span>V/J</span><span>PONTOS</span></div><div class="dlLista" id="dlLista"></div>
+    <div class="dlTempo">A liga será reiniciada em ⏳ <b id="dlRelogio">--</b></div></div>
+  <div class="dlBase"><button class="dlVoltar" id="dlVoltar" aria-label="Voltar">‹</button><button class="dlJogar" id="dlJogar"><span>▶</span>JOGAR</button><span class="dlEsp"></span></div>
+</div><div id="dlModal" class="mdFundo" hidden><div class="mdCaixa dlMd" id="dlModalIn"></div></div></section>
 <section id="trilha" hidden>
   <div class="edTopo"><button class="edBtn" id="trVoltar" aria-label="Voltar">&#8592;</button><div class="trTit"><b>Trilha dos Estados</b><small id="trProg">0/27</small></div><span class="edMoedas trMo" id="trMoedas"></span></div>
   <div class="trBarra"><i id="trBarraI"></i></div>
@@ -455,7 +498,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 <script src="dados.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/ol@10.3.1/dist/ol.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-<script src="som.js?v=1"></script><script src="itens.js?v=1"></script>
+<script src="som.js?v=1"></script><script src="itens.js?v=2"></script>
 <script src="avatar3d.js?v=7"></script>
 <script>
 "use strict";
@@ -470,7 +513,7 @@ const DIF={facil:{nome:"Fácil",fator:1},normal:{nome:"Normal",fator:2},dificil:
 let RODADAS=5;
 const guardar=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const ler=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
-const telas=["menu","jogo","fim","avatarTela","trilha"];
+const telas=["menu","jogo","fim","avatarTela","trilha","duelos"];
 const mostrar=id=>{telas.forEach(s=>$(s).hidden=s!==id);scrollTo(0,0)};
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 const vibra=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
@@ -946,6 +989,60 @@ function montarPartida(p,qtd){const v=vistas();const g={1:[],2:[],3:[]},gv={1:[]
     if(!k)break;out.push(g[k].pop())}}
   if(mudou)guardar("bnt_vistas",JSON.stringify([...v]));
   return out}
+/* ---------- Ligas de duelo (72 h) ---------- */
+const DL_DUR=72*3600e3,DL_PTS={v:30,e:12,d:4};
+const TIERS=[["BRONZE","#f6c08e","#8a4a1c"],["PRATA","#ffffff","#7c8a9c"],["OURO","#ffe066","#a86b00"],["PLATINA","#b6fff2","#1f7f86"],["DIAMANTE","#bfe0ff","#2f4fc9"],["MESTRE","#f0c2ff","#7a26b0"],["LENDA","#ffc38a","#b3231b"]];
+const LIGAS=[];TIERS.forEach((t,i)=>{if(i<5)["III","II","I"].forEach(d=>LIGAS.push({t:i,d,nome:t[0]+" "+d}));else LIGAS.push({t:i,d:"",nome:t[0]})});
+let emUid=0;
+function emblemaLiga(nv,cls=""){const L=LIGAS[Math.max(0,Math.min(LIGAS.length-1,nv))],t=TIERS[L.t],u="em"+(++emUid),c1=t[1],c2=t[2],K="#1a1238";
+  const asas=L.t>=2?`<g fill="url(#${u}a)" stroke="${K}" stroke-width="2" stroke-linejoin="round">${[1,-1].map(sx=>`<path transform="translate(50 0) scale(${sx} 1) translate(-50 0)" d="M22 34C8 30 2 40 4 52c6-4 10-4 14-2-6 4-8 10-6 16 5-5 9-6 13-5-3 4-3 9 0 13 4-6 8-8 12-8Z"/>`).join("")}</g>`:"";
+  const chamas=L.t>=6?`<path d="M50 2c6 8 2 12 8 16 4-6 2-10 2-12 8 8 10 18 4 26H36c-6-8-4-18 4-26 0 2-2 6 2 12 6-4 2-8 8-16Z" fill="#ff8a1e" stroke="${K}" stroke-width="2"/>`:"";
+  const coroa=L.t>=5?`<path d="M34 18l5-10 6 7 5-11 5 11 6-7 5 10Z" fill="url(#${u}o)" stroke="${K}" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="6" r="2.4" fill="#ff5a6a" stroke="${K}" stroke-width="1"/>`:"";
+  const est=L.d?({III:1,II:2,I:3}[L.d]):0;
+  return `<svg class="em ${cls}" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${u}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="${c1}"/><stop offset=".7" stop-color="${c2}"/><stop offset="1" stop-color="${K}"/></linearGradient><linearGradient id="${u}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><radialGradient id="${u}i" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${K}"/></radialGradient><linearGradient id="${u}o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset=".5" stop-color="#ffd84a"/><stop offset="1" stop-color="#a86b00"/></linearGradient></defs>
+  ${chamas}${asas}${coroa}<path d="M50 14L80 25V50Q80 76 50 92 20 76 20 50V25Z" fill="url(#${u}m)" stroke="${K}" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M50 22L72 30V50Q72 70 50 83 28 70 28 50V30Z" fill="url(#${u}i)" stroke="${K}" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M50 30l5.6 11.6 12.8 1.6-9.4 8.8 2.4 12.6L50 58.4l-11.4 6.2 2.4-12.6-9.4-8.8 12.8-1.6Z" fill="url(#${u}a)" stroke="${K}" stroke-width="1.6" stroke-linejoin="round"/><path d="M50 36l3 6.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+  <path d="M24 27Q50 12 76 27" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>
+  ${est?`<g>${Array.from({length:est},(_,i)=>{const x=50+(i-(est-1)/2)*11;return `<path transform="translate(${x} 79) scale(.42)" d="M0-10l2.9 6 6.6.8-4.9 4.5 1.3 6.5L0 4.6-5.9 7.8l1.3-6.5-4.9-4.5 6.6-.8Z" fill="url(#${u}o)" stroke="${K}" stroke-width="2.4"/>`}).join("")}</g>`:""}</svg>`}
+function dlSt(){let o={};try{o=JSON.parse(ler("bnt_dliga")||"{}")||{}}catch(e){}const st={nv:o.nv||0,ini:o.ini||0,pts:o.pts||0,v:o.v||0,e:o.e||0,j:o.j||0,hist:o.hist||[],res:o.res||null};if(!st.ini){st.ini=Date.now();dlSalva(st)}return st}
+const dlSalva=st=>guardar("bnt_dliga",JSON.stringify(st));
+function dlBots(st,agora){const r=rng(hashTxt(st.ini+":"+st.nv)),f=Math.max(0,Math.min(1,((agora||Date.now())-st.ini)/DL_DUR));
+  const letras="ABCDFGLMNPRST";return embaralharSemente(NOMES,r).slice(0,14).map(n=>{const G=Math.round(3+Math.pow(r(),1.3)*(6+st.nv*2.3)),wr=.28+r()*.6,ex=.55+r()*.9,jog=Math.floor(G*Math.pow(f,ex)+1e-9),vit=Math.round(jog*wr);
+    return{nome:n[0]+" "+letras[Math.floor(r()*letras.length)]+".",base:n[0],uf:CIDADE_UF[n[2]]||"",j:jog,v:vit,pts:vit*DL_PTS.v+(jog-vit)*DL_PTS.d}})}
+function dlRanking(st,agora){const eu={eu:1,nome:meuNome(),uf:(meuAvatar().estado||""),j:st.j,v:st.v,pts:st.pts};
+  return [...dlBots(st,agora),eu].sort((a,b)=>b.pts-a.pts||(b.eu?1:0)-(a.eu?1:0)||b.v-a.v)}
+function dlVerifica(){const st=dlSt(),agora=Date.now();if(agora<st.ini+DL_DUR)return st;
+  const fimC=st.ini+DL_DUR,rk=dlRanking(st,fimC),pos=rk.findIndex(x=>x.eu)+1,sobe=pos<=2&&st.nv<LIGAS.length-1&&st.j>0;
+  const novo={nv:st.nv+(sobe?1:0),ini:agora,pts:0,v:0,e:0,j:0,hist:st.hist,res:{de:st.nv,para:st.nv+(sobe?1:0),pos,sobe,pts:st.pts,visto:false}};dlSalva(novo);return novo}
+function dlRegistra(res,op){const st=dlVerifica(),g=DL_PTS[res];st.pts+=g;st.j++;if(res==="v")st.v++;if(res==="e")st.e++;st.hist.unshift({t:Date.now(),r:res,op,g,l:st.nv});st.hist=st.hist.slice(0,20);dlSalva(st);return{g,liga:LIGAS[st.nv].nome}}
+let dlTick=null;
+function dlTempo(ms){ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4),s=Math.floor(ms%6e4/1e3);return d?`${d}d ${h}h ${String(m).padStart(2,"0")}m`:`${h}h ${String(m).padStart(2,"0")}m ${String(s).padStart(2,"0")}s`}
+function abrirDuelos(){pararRelogio();$("controles").hidden=true;$("resultado").hidden=true;$("mapaModal").hidden=true;$("oponente").hidden=true;$("modos").hidden=true;
+  mostrar("duelos");SOM.musica("duelo");try{globo.desligar()}catch(e){}
+  const box=$("dlAvBox");if(A3D.ok){let cv=box.querySelector("canvas");if(!cv){box.innerHTML="";cv=document.createElement("canvas");box.appendChild(cv)}A3D.vivo(cv,meuAvatar(),"palco",{arrastar:true});setTimeout(()=>A3D.acenar(cv),500)}
+  else avatarEm(box,meuAvatar(),{corpo:true,vivo:true});
+  dlPinta(true);clearInterval(dlTick);dlTick=setInterval(()=>{if($("duelos").hidden){clearInterval(dlTick);return}const st=dlSt();if(Date.now()>=st.ini+DL_DUR){dlPinta(true);return}$("dlRelogio").textContent=dlTempo(st.ini+DL_DUR-Date.now())},1000)}
+function dlPinta(rolar){const st=dlVerifica(),L=LIGAS[st.nv],rk=dlRanking(st);
+  $("dlDiv").innerHTML=`${emblemaLiga(st.nv)}<small>Sua divisão:</small><b>${L.nome}</b><span class="dlPts">⚔️ ${st.pts} pts · ${st.v}/${st.j}</span>`;
+  anima($("dlDiv").querySelector(".em"),[{transform:"scale(.6) rotate(-10deg)",opacity:0},{transform:"scale(1.1)",opacity:1,offset:.7},{transform:"scale(1)",opacity:1}],{duration:700});
+  const ult=st.nv>=LIGAS.length-1;
+  $("dlLista").innerHTML=rk.map((x,i)=>{const p=i+1,av=x.eu?meuAvatar():avatarBot(x.base);
+    return `${i===2&&!ult?'<div class="dlZona">ZONA DE PROMOÇÃO ▲</div>':""}<div class="dlLin ${p<=2&&!ult?"sobe":""} ${x.eu?"eu":""}"><span class="dlPos ${p<=3?"p"+p:""}">${p}</span><span class="dlAvM">${avatarLazy(av)}</span><span class="dlNome"><b>${esc(x.nome)}${x.eu&&x.nome!=="Você"?" (você)":""}</b>${x.uf?`<small>${x.uf}</small>`:""}</span><span class="dlVJ">${x.v}/${x.j}</span><span class="dlP">⚔️ ${x.pts}</span></div>`}).join("");
+  preencherAvs($("dlLista"));$("dlRelogio").textContent=dlTempo(st.ini+DL_DUR-Date.now());
+  if(rolar)setTimeout(()=>{const e=$("dlLista").querySelector(".eu"),l=$("dlLista");if(e)l.scrollTop=Math.max(0,e.offsetTop-l.offsetTop-l.clientHeight/2+30)},50);
+  if(st.res&&!st.res.visto)setTimeout(()=>dlResultado(),400)}
+function dlModal(html){$("dlModalIn").innerHTML=html+`<button class="mdX" id="dlFechar">Fechar</button>`;$("dlModal").hidden=false;$("dlFechar").onclick=()=>$("dlModal").hidden=true;anima($("dlModalIn"),[{transform:"scale(.85)",opacity:0},{transform:"scale(1)",opacity:1}],{duration:280})}
+function dlResultado(){const st=dlSt(),r=st.res;if(!r)return;r.visto=true;dlSalva(st);
+  dlModal(`<div class="dlRes"><h3>${r.sobe?"PROMOVIDO! 🎉":"LIGA ENCERRADA"}</h3>${emblemaLiga(r.para)}<p>Você terminou em <b>${r.pos}º lugar</b> na liga <b>${LIGAS[r.de].nome}</b> com ${r.pts} pontos.</p><p>${r.sobe?`Agora você joga na <b>${LIGAS[r.para].nome}</b>!`:`Fique entre os 2 primeiros para subir de liga. Nova disputa começou!`}</p></div>`);
+  const em=$("dlModalIn").querySelector(".em");anima(em,[{transform:"scale(.2) rotate(-25deg)",opacity:0},{transform:"scale(1.2) rotate(8deg)",opacity:1,offset:.65},{transform:"scale(1)",opacity:1}],{duration:1000,delay:200,fill:"backwards"});if(r.sobe){SOM.encontrado&&SOM.encontrado();vibra([40,60,40,60,120])}}
+function dlInfo(){const st=dlSt();
+  dlModal(`<h3>Como funcionam as ligas</h3><p>Cada liga dura <b>72 horas</b>. Dispute duelos 1x1 e some pontos:</p><p>🏆 Vitória <b>+${DL_PTS.v}</b> · 🤝 Empate <b>+${DL_PTS.e}</b> · 💪 Derrota <b>+${DL_PTS.d}</b></p><p>Quando o relógio zerar, os <b>2 melhores</b> do ranking sobem para a próxima liga. Quanto mais alta a liga, mais fortes os rivais!</p>
+    <div class="dlEsc">${LIGAS.map((L,i)=>`<div class="${i<st.nv?"on":i===st.nv?"at":""}">${emblemaLiga(i)}<small>${L.nome}</small></div>`).join("")}</div>`);
+  setTimeout(()=>{const a=$("dlModalIn").querySelector(".dlEsc .at");if(a)a.parentNode.scrollLeft=a.offsetLeft-120},50)}
+function dlHistorico(){const st=dlSt(),R={v:["🏆","Vitória","#7ee26a"],e:["🤝","Empate","#ffd23f"],d:["💪","Derrota","#ff7a7a"]};
+  dlModal(`<h3>Últimos duelos</h3>${st.hist.length?st.hist.slice(0,12).map(h=>`<div class="dlHi"><span>${R[h.r][0]} <i style="color:${R[h.r][2]}">${R[h.r][1]}</i> vs ${esc(h.op)}</span><span style="color:#ffd23f">+${h.g}</span></div>`).join(""):"<p>Você ainda não jogou duelos nesta temporada.</p>"}`)}
+
 /* ---------- Trilha dos Estados ---------- */
 const TRILHA=["BA","SE","AL","PE","PB","RN","CE","PI","MA","PA","AP","RR","AM","AC","RO","MT","MS","GO","TO","DF","MG","ES","RJ","SP","PR","SC","RS"];
 const META_TRILHA=320,PREMIO_TRILHA=100,RODADAS_TRILHA=3;
@@ -967,7 +1064,7 @@ AP:["🏰","Pedra da Fortaleza de São José","1782","Erguida em Macapá para pr
 RR:["🪨","Réplica das pinturas da Pedra Pintada","pré-colonial","Rocha com pinturas rupestres milenares no norte de Roraima, deixadas por antigos povos indígenas."],
 AM:["🎭","Ingresso do Teatro Amazonas","1896","O teatro de Manaus foi inaugurado no auge da borracha, com materiais trazidos da Europa."],
 AC:["📜","Tratado de Petrópolis","1903","Acordo com a Bolívia, negociado pelo Barão do Rio Branco, que incorporou o Acre ao Brasil."],
-RO:["🚂","Trilho da Madeira-Mamoré","1912","A ferrovia no meio da floresta custou milhares de vidas e ficou conhecida como Ferrovia do Diabo."],
+RO:["🚂","Locomotiva da Madeira-Mamoré","1912","As locomotivas a vapor cruzavam a floresta numa ferrovia que custou milhares de vidas e ficou conhecida como Ferrovia do Diabo."],
 MT:["📡","Telégrafo da Comissão Rondon","1907","Cândido Rondon levou as linhas telegráficas ao Centro-Oeste e à Amazônia, mapeando rios e terras."],
 MS:["🎖️","Medalha da Retirada da Laguna","1867","Episódio da Guerra do Paraguai em que tropas brasileiras recuaram por centenas de quilômetros no sul de Mato Grosso."],
 GO:["🥇","Bateia do ouro de Vila Boa","séc. XVIII","Com a bateia, mineradores separavam o ouro dos rios na antiga Vila Boa, hoje Cidade de Goiás."],
@@ -1059,6 +1156,9 @@ function trColecao(){const st=trSt(),n=st.feitos.length,N=TRILHA.length;
     return on?`<button class="muCard on" data-uf="${uf}" style="--rc:${r[1]};--rd:${r[2]}">${num}<i class="muRar">${r[0]}</i><div class="muVit">${itemArte(uf)}</div><b>${esc(it[1])}</b><small>${esc(it[2])} · ${uf}</small></button>`
       :`<button class="muCard off" data-uf="${uf}">${num}<div class="muVit">${itemArte(uf,"sil")}<span class="muCad">🔒</span></div><b>? ? ?</b><small>${esc(EST_MAP[uf][1])}</small></button>`}).join("");
   $("trGrade").querySelectorAll(".muCard").forEach(b=>b.onclick=()=>muDetalhe(b.dataset.uf));
+  $("trGrade").querySelectorAll(".muCard.on").forEach((b,k)=>{const rr=(window.ITEM_RAR||{})[b.dataset.uf]||0;if(rr<1)return;
+    if(rr>=2){const f=document.createElement("i");f.className="muFoil";b.appendChild(f);anima(f,[{transform:"translateX(-160%) skewX(-20deg)"},{transform:"translateX(260%) skewX(-20deg)"}],{duration:2600,delay:k*170,iterations:Infinity,easing:"ease-in-out",fill:"none"})}
+    for(let j=0;j<rr+1;j++){const e=document.createElement("i");e.className="muFai";e.style.left=(18+Math.random()*64)+"%";e.style.top=(12+Math.random()*44)+"%";b.appendChild(e);anima(e,[{opacity:0,transform:"scale(.2) rotate(0)"},{opacity:1,transform:"scale(1) rotate(90deg)",offset:.5},{opacity:0,transform:"scale(.2) rotate(180deg)"}],{duration:1400+Math.random()*900,delay:Math.random()*2400,iterations:Infinity,fill:"none"})}});
   $("trCol").hidden=false;$("trCol").scrollTop=0;
   anima($("trGrade"),[{opacity:0,transform:"translateY(16px)"},{opacity:1,transform:"none"}],{duration:420})}
 function muDetalhe(uf){const st=trSt(),on=st.feitos.includes(uf),it=ITENS_HIST[uf],r=rarOf(uf),lista=TRILHA.filter(u=>st.feitos.includes(u)),i=lista.indexOf(uf),cx=$("muDetIn");
@@ -1070,7 +1170,9 @@ function muDetalhe(uf){const st=trSt(),on=st.feitos.includes(uf),it=ITENS_HIST[u
   const ov=$("muDet"),eraOculto=ov.hidden;ov.hidden=false;
   if(eraOculto)anima(cx,[{transform:"scale(.85)",opacity:0},{transform:"scale(1)",opacity:1}],{duration:300});
   anima(cx.querySelector(".muDetArte .ia"),[{transform:"scale(.6) rotate(-8deg)",opacity:0},{transform:"scale(1.06)",opacity:1,offset:.7},{transform:"scale(1)",opacity:1}],{duration:550});
-  if(on)anima($("muRaio"),[{transform:"rotate(0)"},{transform:"rotate(360deg)"}],{duration:16000,iterations:Infinity,easing:"linear"});
+  if(on){anima($("muRaio"),[{transform:"rotate(0)"},{transform:"rotate(360deg)"}],{duration:16000,iterations:Infinity,easing:"linear"});
+    const ar=cx.querySelector(".muDetArte");for(let j=0;j<4+r[0].length;j++){const e=document.createElement("i");e.className="muFai g";e.style.left=(10+Math.random()*80)+"%";e.style.top=(8+Math.random()*80)+"%";ar.appendChild(e);anima(e,[{opacity:0,transform:"scale(.2)"},{opacity:1,transform:"scale(1.2) rotate(90deg)",offset:.5},{opacity:0,transform:"scale(.2) rotate(180deg)"}],{duration:1300+Math.random()*1000,delay:Math.random()*1800,iterations:Infinity,fill:"none"})}
+    anima(cx.querySelector(".muDetArte .ia"),[{transform:"translateY(0)"},{transform:"translateY(-6px)"},{transform:"translateY(0)"}],{duration:2600,delay:600,iterations:Infinity,easing:"ease-in-out",fill:"none"})}
   $("muFechar").onclick=()=>{ov.hidden=true;cx.innerHTML=""};
   if($("muAnt")){$("muAnt").onclick=()=>muDetalhe(lista[(i-1+lista.length)%lista.length]);$("muProx").onclick=()=>muDetalhe(lista[(i+1)%lista.length])}}
 function trColecaoAntiga(){const st=trSt();
@@ -1269,7 +1371,7 @@ function fim(){
   const trl=!duelo&&modoJogo==="trilha",tr=trl?trFim():null;
   const rec=+(ler("bnt_recorde")||0);if(!trl&&total>rec)guardar("bnt_recorde",total);
   const ganhoXP=duelo?duelo.meu+(duelo.vE>duelo.vB?150:duelo.vE===duelo.vB?50:0):total,ganhoM=trl?(tr.venceu?PREMIO_TRILHA:0):ganhoXP;guardar("bnt_xp",xp()+ganhoXP);guardar("bnt_moedas",moedas()+ganhoM);if(trl&&tr.venceu)setTimeout(()=>SOM.moeda(),900);
-  $("liga").hidden=trl;$("voltar").textContent=trl?"Voltar à trilha 🗺️":"Menu";
+  $("liga").hidden=trl||!!duelo;$("voltar").textContent=trl?"Voltar à trilha 🗺️":"Menu";
   if(!duelo&&!trl){let n=nivelJogador();if(total>=650)n+=.3;else if(total<300)n-=.3;guardar("bnt_nivel",Math.min(10,Math.max(1,n)))}
   const xpTxt=`<p style="text-align:center;font-weight:800;color:var(--ouro)">+${ganhoXP} XP · +${ganhoM} 🪙 · total ${xp()} XP</p>`;
   if(duelo){const o=duelo.op,v=duelo.vE>duelo.vB,e=duelo.vE===duelo.vB;
@@ -1281,7 +1383,8 @@ function fim(){
     $("fimPainel").innerHTML=`<div class="hud" id="hudFim"></div><p style="text-align:center;margin:4px 0">Vida restante · ${esc(meuNome())} ${Math.max(0,duelo.vE)} × ${Math.max(0,duelo.vB)} ${esc(o.nome)}</p>
       <div class="hist">${hist.map(h=>`<p><span>${esc(h[0])}</span><span><b>${h[1]}</b> × ${h[2]}</span></p>`).join("")}</div>
       <p style="text-align:center">Duelos: ${vit} ${vit===1?"vitória":"vitórias"} · ${der} ${der===1?"derrota":"derrotas"}</p>${xpTxt}`;
-    $("denovo").textContent="Novo duelo ⚔️";hudMonta($("hudFim"),"hf",duelo.vE,duelo.vB)}
+    $("denovo").textContent="Novo duelo ⚔️";hudMonta($("hudFim"),"hf",duelo.vE,duelo.vB);
+    {const lg=dlRegistra(e?"e":v?"v":"d",o.nome);$("fimPainel").insertAdjacentHTML("beforeend",`<p class="dlGanho" style="text-align:center;font-weight:900;color:#3fe0c8">+${lg.g} pontos na liga ${esc(lg.liga)}</p>`);$("voltar").textContent="Voltar aos duelos ⚔️"}}
   else if(trl){SOM.musica(null);SOM.fim(tr.venceu?"vitoria":"derrota");const e=EST_MAP[tr.uf];$("fimTitulo").textContent=tr.venceu?"MISSÃO CUMPRIDA!":"QUASE LÁ!";
     const it=ITENS_HIST[tr.uf],prox=tr.prox&&EST_MAP[tr.prox];
     $("fimPainel").innerHTML=`<p style="text-align:center;margin:0;font-weight:900">${esc(e[1])}</p><div class="grande" id="placar">0</div><div class="patente">meta: ${META_TRILHA} pontos</div><div class="hist">${hist.map(h=>`<p><span>${esc(h[0])}</span><b>${h[1]}</b></p>`).join("")}<p><span>Seu melhor em ${esc(e[1])}</span><b>${tr.melhor}</b></p></div>
@@ -1338,9 +1441,11 @@ $("mdTrilha").onclick=()=>{$("modos").hidden=true;if(location.hash!=="#trilha")l
 $("trVoltar").onclick=()=>{if(location.hash)history.back();else menu()};
 $("trMuseu").onclick=()=>trColecao();$("muDet").onclick=e=>{if(e.target.id==="muDet"){$("muDet").hidden=true;$("muDetIn").innerHTML=""}};$("trColOk").onclick=()=>$("trCol").hidden=true;
 $("trCard").onclick=e=>{if(e.target.id==="trCard")$("trCard").hidden=true};$("trCol").onclick=e=>{if(e.target.id==="trCol")$("trCol").hidden=true};
-$("duelar").onclick=()=>iniciar("duelo");$("denovo").onclick=()=>{if(modoJogo==="trilha"&&trProxJogo){trUF=trProxJogo;trProxJogo=null}iniciar()};
+$("duelar").onclick=()=>{if(location.hash!=="#duelos")location.hash="duelos";else abrirDuelos()};
+$("dlJogar").onclick=()=>iniciar("duelo");$("dlVoltar").onclick=()=>{if(location.hash)history.back();else menu()};
+$("dlInfo").onclick=dlInfo;$("dlHist").onclick=dlHistorico;$("dlModal").onclick=e=>{if(e.target.id==="dlModal")$("dlModal").hidden=true};$("denovo").onclick=()=>{if(modoJogo==="trilha"&&trProxJogo){trUF=trProxJogo;trProxJogo=null}iniciar()};
 $("voltar").onclick=()=>{if(location.hash)history.back();else menu()};
-addEventListener("hashchange",()=>{const h=location.hash;if(h!=="#zoom")$("viewer").hidden=true;if(h!=="#mapa")$("mapaModal").hidden=true;if(h==="#trilha"){abrirTrilha();return}if(!h&&($("menu").hidden||!$("oponente").hidden))menu()});
+addEventListener("hashchange",()=>{const h=location.hash;if(h!=="#zoom")$("viewer").hidden=true;if(h!=="#mapa")$("mapaModal").hidden=true;if(h==="#trilha"){abrirTrilha();return}if(h==="#duelos"){abrirDuelos();return}if(!h&&($("menu").hidden||!$("oponente").hidden))menu()});
 $("perfil").onclick=abrirAvatar;$("avSorte").onclick=()=>{const r=n=>Math.floor(Math.random()*n);avEdit=avNorm({...avatarAleatorio(),cabelo:r(8),barba:r(4),camisa:r(6),calca:r(4),corCalca:r(8),sapato:r(4),corSapato:r(7),chapeu:Math.random()<.4?1+r(8):0,oculos:Math.random()<.3?1+r(4):0});vibra(15);desenhaEditor()};$("avVoltar").onclick=()=>history.back();$("avSalvar").onclick=salvarAvatar;
 $("comoJogar").onclick=()=>{$("ajuda").hidden=!$("ajuda").hidden};$("ajudaOk").onclick=()=>{$("ajuda").hidden=true};$("tgMusica").onclick=()=>{SOM.ligarMusica(!SOM.estado().musica);pintaSom()};$("tgEfeitos").onclick=()=>{SOM.ligarEfeitos(!SOM.estado().efeitos);pintaSom()};$("mnSom").onclick=()=>{const e=SOM.estado(),v=!(e.musica||e.efeitos);SOM.ligarMusica(v);SOM.ligarEfeitos(v);pintaSom()};$("nvAjuda").onclick=()=>$("comoJogar").click();$("nvDuelo").onclick=()=>$("duelar").click();$("nvLoja").onclick=()=>{edCat="loja";edSub=edSubs("loja")[0][0];abrirAvatar()};
 DADOS.forEach(d=>{const i=new Image();i.src=d.f});
