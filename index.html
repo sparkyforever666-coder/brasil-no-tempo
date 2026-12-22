@@ -93,7 +93,30 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 #avatarTela .edTopo{gap:7px}#avatarTela .edBtn:not(#brKit){width:43px}
 #avatarTela #avGrande.a3{height:min(44vh,102vw,440px);width:min(31.43vh,72.86vw,314px);margin:6px auto}
 #avatarTela .edDica{margin:3px auto 6px}
-</style></head><body><dialog id="bhPanel" aria-labelledby="bhTitle">
+</style></head><body><style>
+#liveEntry,#liveScore,.liveVs{background:#103754;color:#fff;border:1px solid #42dfc5;border-radius:16px;padding:11px 14px;margin:10px;font:700 15px system-ui;text-align:center}
+#liveEntry{cursor:pointer;background:linear-gradient(110deg,#105574,#11314c);font-size:19px;box-shadow:0 5px #081728}
+#liveEntry small{display:block;color:#83f9dd;font-size:13px}
+#livePanel:not([open]){display:none}#livePanel{width:min(420px,94vw);border:1px solid #437688;background:#0b213b;color:white;border-radius:24px;padding:22px;max-height:90dvh;text-align:center;font:15px/1.45 system-ui;margin:auto}
+#livePanel::backdrop{background:#020e21da}
+#livePanel h2{margin:4px 0 8px}#livePanel p{color:#c8d9ea}
+#livePanel button,#livePanel input,#liveLeave{font:bold 16px system-ui;border:0;border-radius:12px;padding:13px;background:#63ecd1;color:#092339;cursor:pointer;margin:4px 0;width:100%}
+#livePanel input{background:#fff;text-transform:uppercase;text-align:center;letter-spacing:2px}
+#livePanel #liveClose,#liveLeave{background:#254763;color:white}
+#liveLeave{width:auto;margin:0 0 0 8px;padding:6px 10px;font-size:13px}
+#livePanel #liveCode{font:bold 26px monospace;letter-spacing:3px;color:#82ffe4;user-select:text}
+#liveQR img{width:156px;height:auto;border-radius:12px;margin:8px auto}
+#liveMsg{color:#ffe6a1;margin:10px 0}#livePast{white-space:pre-line;font-size:13px;color:#bbcfdd}
+#livePanel [hidden],#liveScore[hidden]{display:none!important}
+</style>
+<dialog id="livePanel" aria-labelledby="liveTitle"><h2 id="liveTitle">Duelo ao vivo</h2>
+<b>1 × 1 · 5 fotos · Sem cronômetro</b>
+<p>Amistoso sem pontos de liga. Entre apenas com pessoas de confiança. A conexão direta pode revelar seu endereço IP ao outro jogador.</p>
+<div id="liveMsg" role="status"></div>
+<div id="liveLobby"><button id="liveCreate">Criar sala privada</button>
+<form id="liveForm"><label for="liveInput">ou use o código do convite</label><input id="liveInput" placeholder="Código da sala" maxlength="16" required autocomplete="off"><button>Entrar na sala</button></form></div>
+<div id="liveInvite" hidden><div id="liveCode"></div><div id="liveQR"></div><button id="liveCopy">Copiar link do convite</button></div>
+<button id="liveReady" hidden>Estou pronto</button><button id="liveClose">Voltar</button><div id="livePast"></div></dialog><dialog id="bhPanel" aria-labelledby="bhTitle">
 <header><h2 id="bhTitle">Meus perfis</h2><button type="button" id="bhClose" aria-label="Fechar">×</button></header>
 <div id="bhCloudBox" hidden></div>
 <h3>Neste aparelho</h3>
@@ -216,7 +239,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 <section id="jogo" hidden>
   <div class="topo"><span class="pill" id="rodada">1/5</span><span id="relogio" hidden></span><span class="pill" id="total">0 pts</span></div>
   <div class="hud mini" id="hudJogo" hidden></div>
-  <div class="palco"><div class="cartao" id="cartao"><button id="falhaBH" hidden>Imagem indisponível · tentar novamente</button><img id="foto" alt="Imagem da rodada"><span class="dica">🔍 toque para ampliar</span></div></div>
+  <div id="liveScore" hidden><span id="liveText"></span><button id="liveLeave">Sair</button></div><div class="palco"><div class="cartao" id="cartao"><button id="falhaBH" hidden>Imagem indisponível · tentar novamente</button><img id="foto" alt="Imagem da rodada"><span class="dica">🔍 toque para ampliar</span></div></div>
   <div class="status" id="status"></div>
 </section>
 <div id="controles" class="barra" hidden>
@@ -610,7 +633,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 </style>
 <section id="duelos" hidden><div class="dlIn">
   <div class="dlTopo"><button class="dlRed" id="dlInfo" aria-label="Regras">i</button><h2>DUELOS</h2><button class="dlRed" id="dlHist" aria-label="Histórico">🕘</button></div>
-  <div class="dlPalco"><div class="dlAv" id="dlAvBox"></div><div class="dlDiv" id="dlDiv"></div></div>
+  <button id="liveEntry">Duelo ao vivo <small>Criar sala ou entrar por código ›</small></button><div style="text-align:center;color:white;font-weight:bold">LIGA · ADVERSÁRIOS SIMULADOS</div><div class="dlPalco"><div class="dlAv" id="dlAvBox"></div><div class="dlDiv" id="dlDiv"></div></div>
   <div class="dlLiga"><div class="dlCab"><span>COLOCAÇÃO</span><span>JOGADOR</span><span>V/J</span><span>PONTOS</span></div><div class="dlLista" id="dlLista"></div>
     <div class="dlTempo">A liga será reiniciada em ⏳ <b id="dlRelogio">--</b></div></div>
   <div class="dlBase"><button class="dlVoltar" id="dlVoltar" aria-label="Voltar">‹</button><button class="dlJogar" id="dlJogar"><span>▶</span>JOGAR</button><span class="dlEsp"></span></div>
@@ -1463,7 +1486,7 @@ function passo(){
     if(s<=5&&!r.avisou&&r.dono==="voce"){r.avisou=true;vibra(80)}
     if(s<=0&&!r.eu){confirmar(true);return}}
   if(r.eu&&r.bot){pararRelogio();revelar()}}
-function confirmar(auto){
+function confirmar(auto){if(modoJogo==="live")return LiveBH.guess();
   if(respondido)return;if(palpite)SOM.confirmar();
   if(!duelo){if(!palpite)return;respondido=true;revelar();return}
   const r=duelo.r;if(r.eu)return;r.eu=true;r.meuP=palpite;r.meusAnos={...anos};
@@ -1550,7 +1573,7 @@ function revelar(){ $("falhaBH").hidden=true;
   const cols=ev?[{real:ev[0],nome:"Evento",chave:"ev"},{real:atual.y,nome:"Obra",chave:"ob"}]:[{real:atual.y,nome:"",chave:"ob"}];
   const js=[{p:meuP,anos:meusAnos,cor:"#d62828"}];
   const marcas=[{p:meuP,cor:"#d62828",km:eu.km,txt:`${meuNome()} · ${anoTxt(meusAnos)}`}];
-  let corpo,hudR=null;
+  let corpo,hudR=null;if(modoJogo==="live")LiveBH.marks(js,marcas);
   if(duelo){const b=duelo.r.bot,bot=avaliar(atual,b.p,b.anos);duelo.meu+=eu.t;duelo.dele+=bot.t;
     js.push({p:b.p,anos:b.anos,cor:"#3a86ff"});marcas.push({p:b.p,cor:"#3a86ff",km:bot.km,txt:`${duelo.op.nome.split(" ")[0]} · ${anoTxt(b.anos)}`});
     hist.push([atual.t,eu.t,bot.t]);const ganhei=eu.t>bot.t,empate=eu.t===bot.t;
@@ -1578,7 +1601,7 @@ function revelar(){ $("falhaBH").hidden=true;
     const passo=()=>{if(tok!==proxTok||!$("proxTxt"))return;const f=Math.ceil((T-(Date.now()-t0))/1000);
       if(f<=0){proxTok++;if(!$("viewer").hidden)$("fechar").click();avancar();return}
       $("proxTxt").textContent=ko?`Resultado do duelo em ${f}s`:`Próxima rodada em ${f}s`;setTimeout(passo,250)};passo()}
-  else $("prox").onclick=avancar;
+  else $("prox").onclick=avancar;if(modoJogo==="live")LiveBH.result(eu.t);
   if(hudR){const H=hudR;hudMonta($("hudR"),"hr",H.antesE,H.antesB,H.mE0,H.mB0);
     setTimeout(()=>{if(!$("hudR"))return;if(H.empate){const d=$("hrdE");d.textContent="Empate!";d.style.color="#f3e2b8";anima(d,[{opacity:0},{opacity:1,offset:.3},{opacity:0}],{duration:1500,fill:"forwards"})}else{hudDano("hr",H.lado,H.antes,H.depois,H.dano,H.ko);setTimeout(()=>hudMult("hr",H.quem,H.mNovo,true),900)}},2300)}
   $("verImg").onclick=()=>Viewer.abrir(atual.f);$("verMapa").onclick=abrirMapa;
@@ -1688,7 +1711,7 @@ $("trMuseu").onclick=()=>trColecao();$("muDet").onclick=e=>{if(e.target.id==="mu
 $("trCard").onclick=e=>{if(e.target.id==="trCard")$("trCard").hidden=true};$("trCol").onclick=e=>{if(e.target.id==="trCol")$("trCol").hidden=true};
 $("duelar").onclick=()=>{if(location.hash!=="#duelos")location.hash="duelos";else abrirDuelos()};
 $("dlJogar").onclick=()=>iniciar("duelo");$("dlVoltar").onclick=()=>{if(location.hash)history.back();else menu()};
-$("dlInfo").onclick=dlInfo;$("dlHist").onclick=dlHistorico;$("dlModal").onclick=e=>{if(e.target.id==="dlModal")$("dlModal").hidden=true};$("denovo").onclick=()=>{if(modoJogo==="trilha"&&trProxJogo){trUF=trProxJogo;trProxJogo=null}iniciar()};
+$("dlInfo").onclick=dlInfo;$("dlHist").onclick=dlHistorico;$("dlModal").onclick=e=>{if(e.target.id==="dlModal")$("dlModal").hidden=true};$("denovo").onclick=()=>{if(modoJogo==="live")return LiveBH.ready();if(modoJogo==="trilha"&&trProxJogo){trUF=trProxJogo;trProxJogo=null}iniciar()};
 $("voltar").onclick=()=>{if(location.hash)history.back();else menu()};
 addEventListener("hashchange",()=>{const h=location.hash;if(h!=="#zoom")$("viewer").hidden=true;if(h!=="#mapa")$("mapaModal").hidden=true;if(h==="#trilha"){abrirTrilha();return}if(h==="#duelos"){abrirDuelos();return}if(!h&&($("menu").hidden||!$("oponente").hidden))menu()});
 $("brKit").onclick=()=>{avEdit=avNorm({...BR_KIT});edCat="corpo";edSub="camisa";desenhaEditor();vibra(12)};
@@ -1778,5 +1801,133 @@ $("falhaBH").onclick=e=>{
  fotoBH(atual);
 };
 
-if(location.hash)history.replaceState(null,"",location.pathname);BHProfiles.init();menu();abertura();
+const LiveBH=(()=>{
+let room;
+const panel=$("livePanel"),abc="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",key="bh.live."+BHProfiles.current;
+const msg=s=>$("liveMsg").textContent=s;
+function past(){try{return JSON.parse(localStorage.getItem(key)).filter(x=>Array.isArray(x)&&x.every(Number.isFinite)).slice(0,10)}catch{return []}}
+function end(){
+ const r=room;room=null;panel.close();$("liveScore").hidden=true;
+ if(r){clearInterval(r.timer);r.peer?.destroy();$("viewer").hidden=true;$("mapaModal").classList.remove("res");$("contagem").hidden=true;$("denovo").disabled=false;$("denovo").textContent="Jogar de novo";$("voltar").textContent="Menu";if(modoJogo==="live")modoJogo="solo"}
+}
+function show(note="",pin=""){
+ $("liveInput").value=pin;$("liveLobby").hidden=false;$("liveReady").hidden=$("liveInvite").hidden=true;
+ $("liveClose").textContent="Voltar";msg(note);
+ const rows=past();$("livePast").textContent=rows.length?"Últimos amistosos neste aparelho\n"+rows.map(([d,a,b])=>new Date(d).toLocaleDateString("pt-BR")+" · Você "+a+" × "+b+" Rival").join("\n"):"";
+ if(!panel.open)panel.showModal()
+}
+function fail(r,s="Conexão perdida. Verifique a rede e crie outra sala."){
+ if(room!==r)return;
+ if(r.finished){$("denovo").textContent="Rival saiu";$("denovo").disabled=true;clearInterval(r.timer);r.closed=true;return}
+ end();$("viewer").hidden=true;$("mapaModal").classList.remove("res");history.replaceState(null,"","#duelos");abrirDuelos();show(s)
+}
+function lib(name,file){return new Promise((ok,no)=>{if(window[name])return ok();let el=document.createElement("script");el.src="https://cdn.jsdelivr.net/npm/"+file;el.onload=()=>window[name]?ok():no();el.onerror=no;document.head.append(el)})}
+function invite(r){
+ const url=location.origin+location.pathname+"#sala-"+r.pin;
+ $("liveInvite").hidden=false;$("liveCode").textContent=r.pin;$("liveQR").replaceChildren();msg("Compartilhe com uma pessoa e mantenha esta tela aberta.");
+ $("liveCopy").onclick=async()=>{try{await navigator.clipboard.writeText(url);msg("Link copiado. Aguardando rival…")}catch{prompt("Copie o convite",url)}};
+ lib("qrcode","qrcode-generator@1.4.4/qrcode.js").then(()=>{const q=qrcode(0,"M");q.addData(url);q.make();if(room===r)$("liveQR").innerHTML=q.createImgTag(4,16,"Convite")}).catch(()=>{})
+}
+function send(r,t,data={}){
+ if(room!==r||!r.conn?.open){fail(r);return false}
+ try{r.conn.send({t,match:r.match,round:r.round,...data});return true}catch{fail(r);return false}
+}
+async function connect(host){
+ if(room)return;
+ const pin=host?Array.from(crypto.getRandomValues(new Uint8Array(10)),n=>abc[n%32]).join(""):$("liveInput").value.toUpperCase().replace(/[\s-]/g,"");
+ if(pin.length!==10||[...pin].some(c=>!abc.includes(c)))return msg("Confira os 10 caracteres do código.");
+ const r=room={host,pin,match:0,round:-1,last:Date.now()};
+ $("liveLobby").hidden=true;$("liveClose").textContent="Sair da sala";msg("Conectando…");
+ r.timer=setInterval(()=>{if(room!==r)return;if(r.waiting&&!r.conn)return;if(Date.now()-r.last>(r.linked?90000:30000))return fail(r,"Tempo esgotado. Confira o código e tente outra rede.");if(r.linked)send(r,"ping")},5000);
+ try{
+ await lib("Peer","peerjs@1.5.5/dist/peerjs.min.js");if(room!==r)return;
+ const id="brashist-v1-"+pin,opts={secure:true,debug:0},p=r.peer=host?new Peer(id,opts):new Peer(opts);
+ function bind(c){
+ if(room!==r||r.conn){c.on("open",()=>c.close());c.close();return}
+ r.conn=c;r.last=Date.now();
+ c.on("open",()=>{if(room!==r)return;r.linked=true;$("liveInvite").hidden=true;$("liveReady").hidden=false;msg("Rival conectado. Os dois precisam confirmar.")});
+ c.on("data",m=>{if(room===r&&!r.closed){r.last=Date.now();receive(r,m)}});
+ c.on("error",()=>fail(r));c.on("close",()=>fail(r,"O rival saiu da sala."))
+ }
+ p.on("connection",c=>host?bind(c):c.close());
+ p.on("error",e=>{if(!r.linked)fail(r,e.type==="peer-unavailable"?"Sala indisponível. Confira o código.":"Falha ao conectar. Tente novamente em outra rede.")});
+ p.on("disconnected",()=>{if(!r.linked)fail(r)});
+ p.on("open",()=>{if(room!==r||r.conn)return;if(host){r.waiting=true;invite(r)}else bind(p.connect(id,{reliable:true,serialization:"json"}))})
+ }catch{fail(r,"Não foi possível abrir a sala neste navegador ou rede.")}
+}
+function ready(){
+ const r=room;if(!r||r.playing||r.ready||r.closed)return;r.ready=true;
+ $("liveReady").hidden=true;msg("Aguardando o rival…");$("denovo").disabled=true;$("denovo").textContent="Aguardando revanche…";
+ if(send(r,"ready"))start(r)
+}
+function start(r){
+ if(!r.host||!r.ready||!r.otherReady)return;
+ dif="normal";const ids=montarPartida(pool(),5).map(d=>DADOS.indexOf(d));
+ if(send(r,"start",{ids}))begin(r,ids)
+}
+function begin(r,ids){
+ if(!Array.isArray(ids)||ids.length!==5||new Set(ids).size!==5||!ids.every(i=>Number.isInteger(i)&&DADOS[i]&&!EVENTOS[DADOS[i].t]))return fail(r,"Acervo incompatível. Atualize a página.");
+ Object.assign(r,{match:r.match+1,playing:true,finished:false,ready:false,otherReady:false,score:0,round:-1,early:null});
+ panel.close();modoJogo="live";duelo=null;dif="normal";RODADAS=5;partida=ids.map(i=>DADOS[i]);rodada=total=0;hist=[];respondido=true;
+ location.hash="jogo";globo.desligar();mostrar("jogo");SOM.musica("jogo");contagemPartida(()=>{if(room===r)next(r)})
+}
+function receive(r,m){
+ if(!m||m.match!==r.match||m.t==="ping")return;
+ if(!r.playing){
+ if(m.t==="ready"){r.otherReady=true;if(!r.ready){msg("Rival pronto! Confirme para jogar.");if(r.finished)$("denovo").textContent="Aceitar revanche"}start(r)}
+ else if(!r.host&&r.ready&&m.t==="start")begin(r,m.ids);
+ return
+ }
+ if(r.round===-1){if(m.round===0&&m.t==="shot")r.early=m;return}
+ if(m.round!==r.round)return;
+ if(m.t==="shot"&&!r.theirs){
+ if(!Array.isArray(m.p)||m.p.length!==2||!m.p.every(Number.isFinite)||Math.abs(m.p[0])>180||Math.abs(m.p[1])>90||!Number.isInteger(m.year)||m.year<1500||m.year>2026)return fail(r,"Palpite inválido. Sala encerrada.");
+ r.theirs={p:m.p,anos:{ev:1850,ob:m.year}};settle(r)
+ }else if(m.t==="next"&&r.done){r.otherAdvanced=true;advance(r)}
+}
+function next(r){
+ Object.assign(r,{round:rodada,mine:null,theirs:null,advanced:false,otherAdvanced:false,done:false});
+ novaRodada();$("liveScore").hidden=false;$("liveText").textContent="Ao vivo · Você "+total+" × "+r.score+" Rival";
+ if(r.early){const m=r.early;r.early=null;receive(r,m)}
+}
+function guess(){
+ const r=room;if(!r?.playing||r.round<0||respondido||!palpite)return;
+ respondido=true;r.mine={p:palpite.slice(),anos:{...anos}};SOM.confirmar();$("controles").hidden=true;
+ $("liveText").textContent="Palpite enviado · Aguardando rival";
+ if(send(r,"shot",{p:r.mine.p,year:r.mine.anos.ob}))settle(r)
+}
+function settle(r){
+ if(!r.mine||!r.theirs||r.done)return;
+ r.done=true;r.op=avaliar(atual,r.theirs.p,r.theirs.anos);r.score+=r.op.t;
+ palpite=r.mine.p;anos=r.mine.anos;revelar()
+}
+function marks(js,marcas){
+ const b=room.theirs,cor="#3a86ff";js.push({...b,cor});marcas.push({p:b.p,cor,km:room.op.km,txt:"Rival · "+b.anos.ob})
+}
+function result(points){
+ const r=room;
+ $("resultado").querySelector("h3").insertAdjacentHTML("afterend",'<div class="liveVs">Você '+points+' × '+r.op.t+' Rival<br><small>Acumulado · '+total+' × '+r.score+'</small></div>');
+ $("prox").onclick=()=>{if(room!==r||r.advanced)return;r.advanced=true;$("prox").disabled=true;$("prox").textContent="Aguardando rival…";if(send(r,"next"))advance(r)}
+}
+function advance(r){
+ if(!r.advanced||!r.otherAdvanced)return;
+ if(++rodada<5)return next(r);
+ r.playing=false;r.finished=true;$("liveScore").hidden=$("resultado").hidden=$("liga").hidden=$("enviarBH").hidden=true;
+ $("mapaModal").classList.remove("res");fecharMapaSeAberto();mostrar("fim");SOM.musica(null);
+ $("fimTitulo").textContent=total===r.score?"EMPATE":total>r.score?"VITÓRIA!":"O RIVAL VENCEU";
+ $("fimPainel").innerHTML='<div class="liveVs">Você '+total+' × '+r.score+' Rival</div><p>Amistoso · 5 rodadas</p>';
+ $("denovo").disabled=false;$("denovo").textContent="Pedir revanche";$("voltar").textContent="Voltar aos duelos";
+ try{localStorage.setItem(key,JSON.stringify([[Date.now(),total,r.score],...past()].slice(0,10)))}catch{}
+ if(total>r.score)atlasFesta()
+}
+$("liveEntry").onclick=()=>show();$("liveClose").onclick=end;panel.oncancel=end;
+$("liveCreate").onclick=()=>connect(true);$("liveReady").onclick=ready;
+$("liveForm").onsubmit=e=>{e.preventDefault();connect(false)};
+$("liveLeave").onclick=()=>{if(room&&confirm("Sair e encerrar o amistoso?"))fail(room,"Amistoso encerrado.")};
+addEventListener("hashchange",()=>{if(room&&(!location.hash||location.hash==="#duelos"&&room.playing||location.hash==="#duelos"&&room.finished))end()});
+addEventListener("pagehide",()=>{if(room)end()});
+return {ready,guess,marks,result,show}
+})();
+const livePin=location.hash.match(/^#sala-([A-Z2-9]{10})$/);
+if(location.hash)history.replaceState(null,"",location.pathname);BHProfiles.init();menu();abertura();if(livePin){$("splash")?.remove();location.hash="duelos";LiveBH.show("Convite recebido. Confirme para entrar.",livePin[1])}
 </script></body></html>
