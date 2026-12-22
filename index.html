@@ -100,7 +100,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 <main>
 
 <section id="menu"><div class="mnWrap">
-  <div class="mnPalco"><div class="mnFundo" id="mnFundo" aria-hidden="true"></div><div class="mnMarca">Bras<span>Hist</span></div><button class="mnGear" id="comoJogar" aria-label="Como jogar">&#9881;&#65039;</button><button class="mnGear mnSom" id="mnSom" aria-label="Som">🔊</button><canvas id="palco" aria-label="Seu avatar sobre o globo; arraste para girar"></canvas><canvas id="globo" hidden aria-label="Globo com marcos da história do Brasil"></canvas><div class="marco" id="marco" hidden></div></div>
+  <div class="mnPalco"><div class="mnFundo" id="mnFundo" aria-hidden="true"></div><div class="mnMarca">Bras<span>Hist</span></div><button class="mnGear" id="comoJogar" aria-label="Como jogar">&#9881;&#65039;</button><button class="mnGear mnSom" id="mnSom" aria-label="Som">🔊</button><canvas id="palco" aria-label="Seu avatar sobre o globo. Toque para acenar ou arraste para girar"></canvas><canvas id="globo" hidden aria-label="Globo com marcos da história do Brasil"></canvas><div class="marco" id="marco" hidden></div></div>
   <div class="mnCard"><div class="mnL1"><span class="mnFlag">🇧🇷</span><b id="perfilNome">Você</b><span class="mnTag" id="mnTitulo">TURISTA DO TEMPO</span></div>
     <div class="mnL2"><span class="mnMoedas" id="mnMoedas">0</span><div class="mnXp"><div class="mnXpT">XP <span id="nivelTxt"></span></div><div class="mnBar"><i id="mnBarra"></i></div></div></div></div>
   <div class="mnJogar"><button class="mnBtnJogar" id="jogar">JOGAR</button><button class="mnBtnDuelo" id="duelar">⚔️ DUELO 1x1</button><div class="mnRec" id="recorde"></div></div>
@@ -511,7 +511,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 <script src="https://cdn.jsdelivr.net/npm/ol@10.3.1/dist/ol.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script src="som.js?v=1"></script><script src="itens.js?v=2"></script>
-<script src="avatar3d.js?v=7"></script>
+<script src="avatar3d.js?v=8"></script>
 <script>
 "use strict";
 if(typeof A3D==="undefined")window.A3D={ok:false};if(typeof SOM==="undefined")window.SOM=new Proxy({estado:()=>({musica:false,efeitos:false})},{get:(o,k)=>o[k]||(()=>{})});if(typeof avNorm!=="function")window.avNorm=c=>({...c});
