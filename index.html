@@ -1808,7 +1808,7 @@ const msg=s=>$("liveMsg").textContent=s;
 function past(){try{return JSON.parse(localStorage.getItem(key)).filter(x=>Array.isArray(x)&&x.every(Number.isFinite)).slice(0,10)}catch{return []}}
 function end(){
  const r=room;room=null;panel.close();$("liveScore").hidden=true;
- if(r){clearInterval(r.timer);r.peer?.destroy();$("viewer").hidden=true;$("mapaModal").classList.remove("res");$("contagem").hidden=true;$("denovo").disabled=false;$("denovo").textContent="Jogar de novo";$("voltar").textContent="Menu";if(modoJogo==="live")modoJogo="solo"}
+ if(r){clearInterval(r.timer);if(r.local)r.bus.postMessage({id:r.local,bye:true});r.bus?.close();r.peer?.destroy();$("viewer").hidden=true;$("mapaModal").classList.remove("res");$("contagem").hidden=true;$("denovo").disabled=false;$("denovo").textContent="Jogar de novo";$("voltar").textContent="Menu";if(modoJogo==="live")modoJogo="solo"}
 }
 function show(note="",pin=""){
  $("liveInput").value=pin;$("liveLobby").hidden=false;$("liveReady").hidden=$("liveInvite").hidden=true;
@@ -1838,8 +1838,27 @@ async function connect(host){
  if(pin.length!==10||[...pin].some(c=>!abc.includes(c)))return msg("Confira os 10 caracteres do código.");
  const r=room={host,pin,match:0,round:-1,last:Date.now()};
  $("liveLobby").hidden=true;$("liveClose").textContent="Sair da sala";msg("Conectando…");
- r.timer=setInterval(()=>{if(room!==r)return;if(r.waiting&&!r.conn)return;if(Date.now()-r.last>(r.linked?90000:30000))return fail(r,"Tempo esgotado. Confira o código e tente outra rede.");if(r.linked)send(r,"ping")},5000);
+ r.timer=setInterval(()=>{if(room!==r)return;if(r.waiting&&!r.conn)return;if(Date.now()-r.last>(r.linked?90000:30000))return fail(r,"A conexão direta expirou. Tente outra rede ou jogue por código em Desafiar um amigo após uma partida rápida.");if(r.linked)send(r,"ping")},5000);
  try{
+ if("BroadcastChannel" in window){
+ const bus=r.bus=new BroadcastChannel("bh-room-"+pin),token=Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
+ bus.onmessage=({data:m})=>{
+ if(room!==r||r.closed||!m)return;
+ if(!r.conn&&((host&&r.waiting&&m.ask)||(!host&&m.accept&&m.id===token))){
+ r.local=m.id;r.linked=true;r.last=Date.now();
+ r.conn={open:true,send:data=>bus.postMessage({id:r.local,data})};
+ if(host)bus.postMessage({accept:true,id:r.local});
+ $("liveInvite").hidden=true;$("liveReady").hidden=false;msg("Rival conectado em outra aba. Confirmem para jogar.");
+ }else if(r.local&&r.local===m.id){
+ if(m.bye)return fail(r,"O rival saiu da sala.");
+ if(m.data){r.last=Date.now();receive(r,m.data)}
+ }
+ };
+ if(!host){
+ bus.postMessage({ask:true,id:token});await new Promise(ok=>setTimeout(ok,1200));
+ if(room!==r||r.linked)return;bus.close();r.bus=null
+ }
+ }
  await lib("Peer","peerjs@1.5.5/dist/peerjs.min.js");if(room!==r)return;
  const id="brashist-v1-"+pin,opts={secure:true,debug:0},p=r.peer=host?new Peer(id,opts):new Peer(opts);
  function bind(c){
@@ -1852,7 +1871,7 @@ async function connect(host){
  p.on("connection",c=>host?bind(c):c.close());
  p.on("error",e=>{if(!r.linked)fail(r,e.type==="peer-unavailable"?"Sala indisponível. Confira o código.":"Falha ao conectar. Tente novamente em outra rede.")});
  p.on("disconnected",()=>{if(!r.linked)fail(r)});
- p.on("open",()=>{if(room!==r||r.conn)return;if(host){r.waiting=true;invite(r)}else bind(p.connect(id,{reliable:true,serialization:"json"}))})
+ p.on("open",()=>{if(room!==r||r.conn)return;if(host){r.waiting=true;invite(r)}else bind(p.connect(id,{reliable:true,serialization:"binary"}))})
  }catch{fail(r,"Não foi possível abrir a sala neste navegador ou rede.")}
 }
 function ready(){
@@ -1917,7 +1936,7 @@ function advance(r){
  $("fimTitulo").textContent=total===r.score?"EMPATE":total>r.score?"VITÓRIA!":"O RIVAL VENCEU";
  $("fimPainel").innerHTML='<div class="liveVs">Você '+total+' × '+r.score+' Rival</div><p>Amistoso · 5 rodadas</p>';
  $("denovo").disabled=false;$("denovo").textContent="Pedir revanche";$("voltar").textContent="Voltar aos duelos";
- try{localStorage.setItem(key,JSON.stringify([[Date.now(),total,r.score],...past()].slice(0,10)))}catch{}
+ if(!r.local||r.host)try{localStorage.setItem(key,JSON.stringify([[Date.now(),total,r.score],...past()].slice(0,10)))}catch{}
  if(total>r.score)atlasFesta()
 }
 $("liveEntry").onclick=()=>show();$("liveClose").onclick=end;panel.oncancel=end;
