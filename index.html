@@ -155,6 +155,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 <h3>Cópia do progresso</h3>
 <p>Para mudar de aparelho, leve o arquivo salvo e importe no outro navegador. Cada importação cria um perfil separado.</p>
 <div class="bhActions"><button id="bhOut">Salvar cópia</button><label for="bhIn">Importar cópia<input type="file" id="bhIn" accept=".json,application/json"></label></div>
+<details id="bhRecovery"><summary>Recuperar versão anterior</summary><p id="bhRecoveryInfo"></p><div id="bhVersions"></div></details>
 <p id="bhNote" role="status"></p></dialog>
 <style>
 #menu #bhAccount{font:750 .83rem system-ui;display:flex;width:auto;gap:5px;padding:0 10px;color:#a8ffdf}
@@ -181,6 +182,15 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 #bhList button{width:100%;display:block;text-align:left;margin-bottom:6px;overflow-wrap:anywhere}
 #bhList button:disabled{border-color:#5ef3ca;color:#70ffdc;background:#114348;opacity:1}
 #bhList small{display:block;color:#c6d9ec;font:500 12px system-ui;margin-top:3px}
+#bhRecovery{margin-top:16px;border-top:1px solid #32526e}
+#bhRecovery summary{font:750 14px system-ui;cursor:pointer;padding:13px 0;color:#88efd5}
+#bhVersions button{width:100%;margin:3px 0;text-align:left}
+#bhVersions small{display:block;color:#cbe3f4;font-weight:500;margin-top:3px}
+#bhCloudBox{padding-bottom:12px;border-bottom:1px solid #3d607b}
+#bhCloudBox button{margin:4px 0}
+#bhPanel #bhMessage{color:#ffd572}
+#bhPanel #bhCompare{white-space:pre-line;overflow-wrap:anywhere}
+#bhAccountInfo{overflow-wrap:anywhere;font-size:14px}
 #bhPanel #bhNote{color:#ffdc90;margin-bottom:0}
 </style>
 <div id="splash" class="splash" aria-label="BrasHist">
@@ -805,7 +815,7 @@ const BHProfiles=(()=>{
  function snapshot(id=current){const out={};for(const k of fields){const v=get(k,id);if(v!=null)out[k]=v}return out}
  function set(k,v){if(!fields.includes(k))return;
    try{const path=key(current,k);if(v===null)localStorage.removeItem(path);else localStorage.setItem(path,String(v));
-    window.BHCloud?.dirty?.()
+    BHHistory.dirty()
    }catch{$("bhAccount").textContent="Falha ao salvar";$("bhAccount").title="Espaço insuficiente neste aparelho"}}
  const label=id=>get("bnt_nome",id)||(id?"Jogador":"Visitante original");
  const stats=d=>(+d.bnt_xp||0)+" XP · "+(d.bnt_moedas==null?500:+d.bnt_moedas)+" moedas · recorde "+(+d.bnt_recorde||0);
@@ -852,7 +862,7 @@ const BHProfiles=(()=>{
  }
  function init(){
    const panel=$("bhPanel");
-   $("bhAccount").onclick=()=>{render();notice("");if(panel.showModal)panel.showModal();else panel.setAttribute("open","");window.BHCloud?.refresh?.()};
+   $("bhAccount").onclick=()=>{render();BHHistory.save();BHHistory.render();notice("");if(panel.showModal)panel.showModal();else panel.setAttribute("open","");window.BHCloud?.refresh?.()};
    $("bhClose").onclick=()=>panel.close?panel.close():panel.removeAttribute("open");
    $("bhNew").onsubmit=e=>{e.preventDefault();const name=$("bhNick").value.trim();if(!name||/[<>]/.test(name))return notice("Escolha um apelido válido.");
      try{change(add({bnt_nome:name}))}catch{notice("Sem espaço para criar o perfil.")}};
@@ -872,6 +882,38 @@ const BHProfiles=(()=>{
  }
  return {get,set,init,add,change,validate,stats,snapshot,current,label,slots,notice};
 })();
+const BHHistory=(()=>{
+ const p=BHProfiles,key="bh.recovery.v1."+(p.current||"guest");
+ const rows=()=>{try{return JSON.parse(localStorage.getItem(key)||"[]").filter(x=>x&&Number.isFinite(x.t)&&x.data&&typeof x.data==="object").slice(0,3)}catch{return []}};
+ const date=t=>new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+ let timer,failed=false;
+ function save(){
+   clearTimeout(timer);
+   try{
+     const data=p.snapshot(),list=rows();
+     if(!Object.keys(data).length||JSON.stringify(list[0]?.data)===JSON.stringify(data))return;
+     const row={t:Date.now(),data:p.validate(data)};
+     localStorage.setItem(key,JSON.stringify([row,...list].slice(0,3)));failed=false
+   }catch{failed=true}
+ }
+ function render(){
+   const list=$("bhVersions");list.replaceChildren();
+   const saved=rows();
+   $("bhRecoveryInfo").textContent=failed?"Não foi possível atualizar as cópias. Exporte um arquivo.":saved.length?"Até 3 versões deste perfil neste navegador. Restaurar cria outro perfil. Limpar os dados do navegador apaga as versões.":"Ao jogar, até 3 versões ficarão salvas neste navegador.";
+   for(const x of saved){
+     const b=document.createElement("button"),d=document.createElement("small");
+     b.type="button";b.textContent=date(x.t);d.textContent=p.stats(x.data);b.appendChild(d);
+     b.onclick=()=>{if(!confirm("Abrir a cópia de "+date(x.t)+" em outro perfil? O original será mantido."))return;
+       try{p.change(p.add(x.data))}catch{p.notice("Não foi possível restaurar esta versão. Confira o espaço disponível.")}};
+     list.appendChild(b)
+   }
+ }
+ function dirty(){clearTimeout(timer);timer=setTimeout(save,1200);window.BHCloud?.dirty?.()}
+ addEventListener("pagehide",save);
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
+ return {dirty,save,render}
+})();
+
 const guardar=BHProfiles.set,ler=BHProfiles.get;
 const telas=["menu","jogo","fim","avatarTela","trilha","duelos"];
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("menu").hidden&&!$("bhPanel").open){if(!$("modos").hidden){$("modos").hidden=true;$("jogar").focus()}else if(!$("ajuda").hidden){$("ajuda").hidden=true;$("comoJogar").focus()}}});
@@ -2117,6 +2159,97 @@ const FriendsBH=(()=>{
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("menu").hidden&&!document.querySelector("dialog[open]")){$("modos").hidden=true;$("ajuda").hidden=true}});
  return {check}
 })();
+// Ativar somente após criar bh_saves com as políticas e configurar o e-mail com código.
+window.BHCloud=(()=>{
+ const project="",key="";
+ if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(project)||!key.startsWith("sb_publishable_"))return null;
+ const p=BHProfiles,box=$("bhCloudBox");
+ box.innerHTML=`<h3>Progresso online</h3>
+ <p>Opcional. O Supabase usa seu e-mail para criar ou acessar a conta. Só enviaremos o apelido, avatar e progresso deste perfil quando você escolher salvar. Uma cópia por conta.</p>
+ <form id="bhMail"><input type="email" required maxlength="254" id="bhEmail" aria-label="E-mail" placeholder="Seu e-mail" autocomplete="email"><button>Enviar código</button></form>
+ <form id="bhVerify" hidden><input id="bhOtp" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" placeholder="Código do e-mail" aria-label="Código do e-mail"><button>Entrar</button></form>
+ <button id="bhReset" hidden>Trocar e-mail</button>
+ <div id="bhOnline" hidden><div id="bhAccountInfo"></div><p id="bhCompare"></p>
+ <button id="bhUpload">Salvar na nuvem</button><button id="bhRestore">Abrir em novo perfil</button>
+ <button id="bhCheck">Atualizar</button><button id="bhLogout">Sair da conta</button>
+ <button id="bhErase">Excluir cópia online</button></div>
+ <p id="bhMessage" role="status"></p>`;
+ box.hidden=false;
+ let token="",mail="",remote,expires=0,busy=false,expiry,epoch=0;
+ const note=s=>$("bhMessage").textContent=s;
+ function reset(){
+   epoch++;clearTimeout(expiry);token=mail="";remote=undefined;expires=0;
+   $("bhOtp").value=$("bhEmail").value="";$("bhAccountInfo").textContent=$("bhCompare").textContent="";
+   $("bhMail").hidden=false;$("bhVerify").hidden=$("bhReset").hidden=$("bhOnline").hidden=true;note("")
+ }
+ function compare(){
+   if(!token)return;
+   const local=p.snapshot();
+   $("bhCompare").textContent="Neste aparelho · "+p.label(p.current)+" · "+p.stats(local)+"\n"+
+     (remote===undefined?"Verifique a cópia online.":remote?"Na nuvem · "+(remote.progress.bnt_nome||"Visitante")+" · "+p.stats(remote.progress)+" · "+new Date(remote.saved_at).toLocaleString("pt-BR"):"Sem cópia online.");
+   $("bhUpload").hidden=remote===undefined||!Object.keys(local).length;
+   $("bhErase").hidden=$("bhRestore").hidden=!remote
+ }
+ async function call(path,method="GET",data){
+   const headers={apikey:key,"Content-Type":"application/json"};
+   if(token)headers.Authorization="Bearer "+token;
+   if(path.startsWith("/rest/"))headers.Prefer="return=representation";
+   const r=await fetch(project+path,{method,headers,body:data?JSON.stringify(data):undefined,cache:"no-store",signal:AbortSignal.timeout(18000)});
+   if(!r.ok)throw {status:r.status};
+   return r.status===204?null:r.json()
+ }
+ async function run(fn){
+   if(busy)return;busy=true;const id=epoch;
+   box.querySelectorAll("button,input").forEach(b=>b.disabled=true);note("Aguarde…");
+   try{await fn(()=>{if(id!==epoch)throw Error()})}
+   catch(e){
+     if(id!==epoch)return;
+     if(e.status===401&&token){reset();note("Sessão encerrada. Entre novamente.")}
+     else note(e.status===429?"Limite de tentativas. Aguarde antes de tentar novamente.":e.status===409?"Outra versão foi salva. Atualize antes de continuar.":e.status===400||e.status===403?"Confira o e-mail ou solicite outro código.":"Não foi possível concluir. Atualize e confira a conexão.")
+   }finally{busy=false;box.querySelectorAll("button,input").forEach(b=>b.disabled=false)}
+ }
+ const route="/rest/v1/bh_saves";
+ async function pull(check){
+   remote=undefined;compare();
+   const list=await call(route+"?select=progress,revision,saved_at");check();
+   remote=list.length?{...list[0],progress:p.validate(list[0].progress)}:null;compare();note("")
+ }
+ $("bhMail").onsubmit=e=>{e.preventDefault();run(async check=>{
+   mail=$("bhEmail").value.trim();await call("/auth/v1/otp","POST",{email:mail,create_user:true});check();
+   $("bhMail").hidden=true;$("bhVerify").hidden=$("bhReset").hidden=false;note("Digite o código recebido por e-mail.")
+ })};
+ $("bhVerify").onsubmit=e=>{e.preventDefault();run(async check=>{
+   const s=await call("/auth/v1/verify","POST",{email:mail,token:$("bhOtp").value.trim(),type:"email"});check();
+   if(!s.access_token||!s.user?.email)throw Error();
+   token=s.access_token;expires=Date.now()+Math.min(3600,s.expires_in||3600)*1000;
+   expiry=setTimeout(()=>{reset();note("Entre de novo para acessar a nuvem.")},expires-Date.now());
+   $("bhVerify").hidden=$("bhReset").hidden=true;$("bhOtp").value="";$("bhOnline").hidden=false;
+   $("bhAccountInfo").textContent=s.user.email+" · Sessão nesta aba até sair ou recarregar.";
+   await pull(check)
+ })};
+ $("bhCheck").onclick=()=>run(pull);
+ $("bhReset").onclick=reset;
+ $("bhLogout").onclick=()=>{if(token)call("/auth/v1/logout?scope=local","POST").catch(()=>{});reset();note("Você saiu nesta aba. Os perfis locais continuam no aparelho.")};
+ $("bhRestore").onclick=()=>{if(remote&&confirm("Criar outro perfil com a cópia online? Os perfis locais serão mantidos e a sessão será encerrada.")){
+   try{p.change(p.add(remote.progress))}catch{note("Confira o espaço disponível no aparelho.")}
+ }};
+ function write(remove){
+   if(!token||remote===undefined||remove&&!remote)return;
+   const prompt=remove?"Excluir a cópia online? Esta ação é permanente. A conta e os perfis locais serão mantidos.":(remote?"Substituir a cópia online":"Enviar o progresso")+" de "+mail+" com o perfil "+p.label(p.current)+"?";
+   if(!confirm(prompt))return;
+   run(async check=>{
+     const path=route+(remote?"?revision=eq."+remote.revision:"");
+     const data=remove?undefined:{progress:p.validate(p.snapshot())};
+     const rows=await call(path,remove?"DELETE":remote?"PATCH":"POST",data);check();
+     if(rows.length!==1){await pull(check);note("A versão mudou. Confira os dados antes de continuar.");return}
+     remote=remove?null:rows[0];compare();note(remove?"Cópia online excluída.":"Progresso salvo na nuvem.")
+   })
+ }
+ $("bhUpload").onclick=()=>write(false);$("bhErase").onclick=()=>write(true);
+ addEventListener("pagehide",reset);
+ return {refresh(){if(token&&Date.now()>=expires)reset();compare()},dirty(){if(token){compare();note("Houve alterações locais. Salve para atualizar a nuvem.")}}}
+})();
+
 const bhInvite=location.hash.match(/^#desafio-(.{1,120})$/i);
 const livePin=location.hash.match(/^#sala-([A-Z2-9]{10})$/);
 if(location.hash)history.replaceState(null,"",location.pathname);BHProfiles.init();menu();if(bhInvite||livePin)$("splash")?.remove();else abertura();if(bhInvite)FriendsBH.check(bhInvite[1]);if(livePin){$("splash")?.remove();location.hash="duelos";LiveBH.show("Convite recebido. Confirme para entrar.",livePin[1])}
