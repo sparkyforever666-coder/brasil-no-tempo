@@ -100,7 +100,59 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 #avatarTela .edTopo{gap:7px}#avatarTela .edBtn:not(#brKit){width:43px}
 #avatarTela #avGrande.a3{height:min(44vh,102vw,440px);width:min(31.43vh,72.86vw,314px);margin:6px auto}
 #avatarTela .edDica{margin:3px auto 6px}
-</style></head><body><dialog id="bhFriends" class="bhFriends" aria-labelledby="bhFriendsTitle">
+</style></head><body><style>
+#journey{width:min(94vw,466px);padding:0;max-height:91vh;max-height:91dvh;overscroll-behavior:contain;color:#f4faff}
+#journey .jrBody{padding:18px 19px 16px}
+#journey .jrTop{display:flex;align-items:center;justify-content:space-between}
+#journey #jrClose{width:40px;height:40px;border-radius:50%;padding:0;margin:0;font-size:23px}
+#journey h2{margin:0 0 5px;letter-spacing:-.04em;font-size:1.65rem}
+#journey p{font-size:.88rem;line-height:1.4;margin:5px 0 10px}
+#journey #jrHero{padding:14px 16px;border-radius:18px;background:radial-gradient(circle at 100% 0,#257b79,#104555 58%,#0d354a);border:1px solid #63fbd745;margin-top:11px}
+#journey #jrHero p{color:#ddf5ff}
+#jrResult{display:flex;gap:5px;margin:9px 0}
+#jrResult:empty{display:none}
+#jrResult span{flex:1;text-align:center;color:#87ffda;font-weight:800;padding:6px 0;background:#04182f80;border-radius:8px}
+#journey button{touch-action:manipulation}
+#journey .jrLabel{display:flex;justify-content:space-between;align-items:center;gap:8px;font:800 .94rem system-ui;margin:19px 0 9px}
+#journey .jrLabel small{color:#ffda85;font:750 .78rem system-ui}
+#jrWeek{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+#jrWeek span{display:grid;place-items:center;gap:4px;background:#07182e;border:1px solid #22425b;border-radius:10px;font:700 .67rem system-ui;color:#bad0de;padding:7px 0}
+#jrWeek b{font-size:.92rem}
+#jrWeek span.played{color:#76fcd0;background:#104941}
+#jrWeek span.today{border-color:#ffcc68}
+#journey .jrTask{display:flex;align-items:center;gap:9px;text-align:left;font-size:.9rem;margin:7px 0;padding:11px;background:#102b44;border:1px solid #30546c;border-radius:14px}
+#journey .jrTask span{flex:1}
+#journey .jrTask small{display:block;font-size:.77rem;font-weight:500;color:#bfd7e6;margin-top:4px}
+#journey .jrTask strong{font:800 .78rem system-ui;color:#ffda85}
+#journey #jrMedals{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#jrMedals div{border:1px solid #31526b;border-radius:14px;background:#0b2037;padding:10px;font-size:.82rem}
+#jrMedals .won{border-color:#9d853e;background:linear-gradient(135deg,#433927,#202638)}
+#jrMedals i{display:block;color:#afc4d8;font:800 .65rem system-ui;letter-spacing:.9px;margin-bottom:4px}
+#jrMedals .won i{color:#ffda7a}
+#jrMedals small{display:block;color:#c8d7e6;font-size:.75rem;margin-top:3px}
+#journey #jrFoot{margin:15px 0 0;font-size:.78rem}
+#menu .mnJogar #dailyAtlas{background:linear-gradient(115deg,#18374f,#0e3444);border-color:#51818d;text-align:left}
+#menu #dailyAtlas small{font-size:clamp(.68rem,2.9vw,.77rem)}
+#menu #dailyAtlas b{font-size:.78rem;color:#ffda84;text-align:right}
+#menu #dailyAtlas:after{content:"›";font:700 22px system-ui;color:#8ef4d8}
+#jrCard{background:#153e58;border:1px solid #60ecd3;color:#dcfff8;box-shadow:none}
+#jrCardStatus{color:#ffdb91;text-align:center;font-size:.88rem}
+#jrCardStatus:empty{display:none}
+</style>
+<dialog id="journey" class="bhFriends" aria-labelledby="jrHeading">
+<div class="jrBody">
+<div class="jrTop"><div id="jrDay" class="kicker"></div><button id="jrClose" aria-label="Fechar desafios">×</button></div>
+<div id="jrHero"><h2 id="jrHeading">Desafio do dia</h2><p id="jrInfo"></p><div id="jrResult"></div>
+<button id="jrPlay" class="mint">Jogar desafio</button><button hidden id="jrPost">Compartilhar resultado</button><small role="status" id="jrStatus"></small></div>
+<div class="jrLabel"><span id="jrStreak"></span><small id="jrCount"></small></div>
+<div id="jrWeek" aria-label="Dias com partidas concluídas"></div>
+<p id="jrWeekly"></p>
+<button id="jrQuick" class="jrTask"><span>Partida rápida<small id="jrMission"></small></span><strong id="jrBonus"></strong></button>
+<button id="jrTrail" class="jrTask"><span>Passaporte do Brasil<small>Complete a Trilha dos Estados</small></span><strong id="jrStates"></strong></button>
+<div class="jrLabel">Conquistas <small id="jrEarned"></small></div>
+<div id="jrMedals"></div>
+<p id="jrFoot">O dia muda à meia-noite de Brasília. Seu progresso fica neste perfil e navegador.</p>
+</div></dialog><dialog id="bhFriends" class="bhFriends" aria-labelledby="bhFriendsTitle">
 <div class="kicker">BRASHIST &nbsp; / &nbsp; MULTIPLAYER</div>
 <h2 id="bhFriendsTitle">Com amigos</h2>
 <div id="bhChoices">
@@ -219,7 +271,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
   <div class="bhIntro"><h1>Onde e <em>quando?</em></h1><p>Adivinhe o lugar e o ano de 5 imagens da história do Brasil.</p></div><div class="mnPalco"><div class="mnFundo" id="mnFundo" aria-hidden="true"></div><svg class="atlasRing" aria-hidden="true" viewBox="0 0 400 400" fill="none"><g stroke="currentColor" opacity=".48"><circle cx="200" cy="200" r="184"/><circle cx="200" cy="200" r="160" stroke-dasharray="2 6"/><g class="atlasTicks"><path transform="rotate(0 200 200)" d="M200 22v15"/><path transform="rotate(5 200 200)" d="M200 22v4"/><path transform="rotate(10 200 200)" d="M200 22v4"/><path transform="rotate(15 200 200)" d="M200 22v8"/><path transform="rotate(20 200 200)" d="M200 22v4"/><path transform="rotate(25 200 200)" d="M200 22v4"/><path transform="rotate(30 200 200)" d="M200 22v8"/><path transform="rotate(35 200 200)" d="M200 22v4"/><path transform="rotate(40 200 200)" d="M200 22v4"/><path transform="rotate(45 200 200)" d="M200 22v15"/><path transform="rotate(50 200 200)" d="M200 22v4"/><path transform="rotate(55 200 200)" d="M200 22v4"/><path transform="rotate(60 200 200)" d="M200 22v8"/><path transform="rotate(65 200 200)" d="M200 22v4"/><path transform="rotate(70 200 200)" d="M200 22v4"/><path transform="rotate(75 200 200)" d="M200 22v8"/><path transform="rotate(80 200 200)" d="M200 22v4"/><path transform="rotate(85 200 200)" d="M200 22v4"/><path transform="rotate(90 200 200)" d="M200 22v15"/><path transform="rotate(95 200 200)" d="M200 22v4"/><path transform="rotate(100 200 200)" d="M200 22v4"/><path transform="rotate(105 200 200)" d="M200 22v8"/><path transform="rotate(110 200 200)" d="M200 22v4"/><path transform="rotate(115 200 200)" d="M200 22v4"/><path transform="rotate(120 200 200)" d="M200 22v8"/><path transform="rotate(125 200 200)" d="M200 22v4"/><path transform="rotate(130 200 200)" d="M200 22v4"/><path transform="rotate(135 200 200)" d="M200 22v15"/><path transform="rotate(140 200 200)" d="M200 22v4"/><path transform="rotate(145 200 200)" d="M200 22v4"/><path transform="rotate(150 200 200)" d="M200 22v8"/><path transform="rotate(155 200 200)" d="M200 22v4"/><path transform="rotate(160 200 200)" d="M200 22v4"/><path transform="rotate(165 200 200)" d="M200 22v8"/><path transform="rotate(170 200 200)" d="M200 22v4"/><path transform="rotate(175 200 200)" d="M200 22v4"/><path transform="rotate(180 200 200)" d="M200 22v15"/><path transform="rotate(185 200 200)" d="M200 22v4"/><path transform="rotate(190 200 200)" d="M200 22v4"/><path transform="rotate(195 200 200)" d="M200 22v8"/><path transform="rotate(200 200 200)" d="M200 22v4"/><path transform="rotate(205 200 200)" d="M200 22v4"/><path transform="rotate(210 200 200)" d="M200 22v8"/><path transform="rotate(215 200 200)" d="M200 22v4"/><path transform="rotate(220 200 200)" d="M200 22v4"/><path transform="rotate(225 200 200)" d="M200 22v15"/><path transform="rotate(230 200 200)" d="M200 22v4"/><path transform="rotate(235 200 200)" d="M200 22v4"/><path transform="rotate(240 200 200)" d="M200 22v8"/><path transform="rotate(245 200 200)" d="M200 22v4"/><path transform="rotate(250 200 200)" d="M200 22v4"/><path transform="rotate(255 200 200)" d="M200 22v8"/><path transform="rotate(260 200 200)" d="M200 22v4"/><path transform="rotate(265 200 200)" d="M200 22v4"/><path transform="rotate(270 200 200)" d="M200 22v15"/><path transform="rotate(275 200 200)" d="M200 22v4"/><path transform="rotate(280 200 200)" d="M200 22v4"/><path transform="rotate(285 200 200)" d="M200 22v8"/><path transform="rotate(290 200 200)" d="M200 22v4"/><path transform="rotate(295 200 200)" d="M200 22v4"/><path transform="rotate(300 200 200)" d="M200 22v8"/><path transform="rotate(305 200 200)" d="M200 22v4"/><path transform="rotate(310 200 200)" d="M200 22v4"/><path transform="rotate(315 200 200)" d="M200 22v15"/><path transform="rotate(320 200 200)" d="M200 22v4"/><path transform="rotate(325 200 200)" d="M200 22v4"/><path transform="rotate(330 200 200)" d="M200 22v8"/><path transform="rotate(335 200 200)" d="M200 22v4"/><path transform="rotate(340 200 200)" d="M200 22v4"/><path transform="rotate(345 200 200)" d="M200 22v8"/><path transform="rotate(350 200 200)" d="M200 22v4"/><path transform="rotate(355 200 200)" d="M200 22v4"/></g></g><path stroke="#ffe093" stroke-width="1.6" stroke-dasharray="4 6" d="M-20 313 Q87 126 189 211T423 99" opacity=".85"/><g fill="#ffda79"><path d="M51 177l3 10 10 3-10 3-3 10-3-10-10-3 10-3zM327 94l2 8 8 2-8 2-2 8-2-8-8-2 8-2z"/><circle cx="318" cy="234" r="4"/></g></svg><canvas id="palco" aria-label="Seu avatar sobre o globo. Toque para acenar ou arraste para girar"></canvas><canvas id="globo" hidden aria-label="Globo com marcos da história do Brasil"></canvas><div class="marco" id="marco" hidden></div></div>
   <div class="mnCard"><div class="mnL1"><span class="mnFlag">🇧🇷</span><button id="perfilNome" title="Editar avatar">Você</button><span class="mnTag" id="mnTitulo">TURISTA DO TEMPO</span></div>
     <div class="mnL2"><span class="mnMoedas" id="mnMoedas">0</span><div class="mnXp"><div class="mnXpT">XP <span id="nivelTxt"></span></div><div class="mnBar"><i id="mnBarra"></i></div></div></div></div>
-  <div class="mnJogar"><button class="mnBtnJogar" id="jogar"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3 21 12 6 21Z"/></svg>Jogar agora</button><button class="mnBtnDuelo" id="friendsOpen"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 20a7 6 0 0 1 14 0M16 4a4 4 0 0 1 0 8m2 3q4 1 4 5"/></svg>Com amigos</button><button id="dailyAtlas" class="atlasDaily"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 16a6 6 0 1 1 .01 0ZM8 15l-2 7 6-3 6 3-2-7"/></svg><span>Missão diária<small id="dailyGoal"></small></span><b id="dailyBonus"></b></button><div class="mnRec" id="recorde"></div></div>
+  <div class="mnJogar"><button class="mnBtnJogar" id="jogar"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3 21 12 6 21Z"/></svg>Jogar agora</button><button class="mnBtnDuelo" id="friendsOpen"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 20a7 6 0 0 1 14 0M16 4a4 4 0 0 1 0 8m2 3q4 1 4 5"/></svg>Com amigos</button><button id="dailyAtlas" class="atlasDaily"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 16a6 6 0 1 1 .01 0ZM8 15l-2 7 6-3 6 3-2-7"/></svg><span>Desafio do dia<small id="dailyGoal"></small></span><b id="dailyBonus"></b></button><div class="mnRec" id="recorde"></div></div>
   <div id="modos" class="mdFundo" hidden><div class="mdCaixa" role="dialog" aria-modal="true" aria-label="Modos de jogo"><h3>Escolha o modo de jogo</h3>
     <button class="mdBtn" id="mdRapida"><span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M14 2 3 14h8l-1 8 11-13h-8Z"/></svg></span><b>Partida rápida</b><small>5 imagens de todo o Brasil</small></button>
     <button class="mdBtn tr" id="mdTrilha"><span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2ZM9 3v15m6-12v15"/></svg></span><b>Trilha dos Estados</b><small id="mdTrilhaTxt">0/27 estados</small></button>
@@ -786,7 +838,7 @@ body:has(#jogo:not([hidden])),body:has(#fim:not([hidden])){background:radial-gra
   <h1 class="titulo3d" style="font-size:2rem" id="fimTitulo">FIM DE JOGO</h1>
   <div class="painel" id="fimPainel"></div>
   <div class="painel liga" id="liga"></div>
-  <button class="btn sec" id="enviarBH" hidden>Desafiar um amigo</button><button class="btn" id="denovo">Jogar de novo</button>
+  <button id="jrCard" class="btn" hidden>Compartilhar cartão</button><div id="jrCardStatus" role="status"></div><button class="btn sec" id="enviarBH" hidden>Desafiar um amigo</button><button class="btn" id="denovo">Jogar de novo</button>
   <button class="btn sec" id="voltar">Menu</button>
 </section>
 <div id="viewer" hidden><button class="btn sec" id="fechar">✕ Fechar</button><img id="vimg" alt="Imagem ampliada"></div>
@@ -817,7 +869,7 @@ const DIF={facil:{nome:"Fácil",fator:1},normal:{nome:"Normal",fator:2},dificil:
 let RODADAS=5;
 // Perfil original preservado nas chaves legadas. Demais perfis usam espaços independentes.
 const BHProfiles=(()=>{
- const fields="bnt_xp bnt_nivel bnt_seq bnt_ultop bnt_moedas bnt_itens bnt_avatar bnt_nome bnt_vistas bnt_dliga bnt_trilha bnt_liga bnt_recorde bnt_vit bnt_der bnt_dias bh_dia bh_medalhas".split(" ");
+ const fields="bnt_xp bnt_nivel bnt_seq bnt_ultop bnt_moedas bnt_itens bnt_avatar bnt_nome bnt_vistas bnt_dliga bnt_trilha bnt_liga bnt_recorde bnt_vit bnt_der bnt_dias bh_dia bh_medalhas bh_routine".split(" ");
  const read=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
  const activeKey="bh.active.v1",listKey="bh.local.v1";
  function slots(){try{return JSON.parse(read(listKey)||"[]").filter(x=>/^p[0-9a-z]+$/.test(x))}catch{return []}}
@@ -839,7 +891,7 @@ const BHProfiles=(()=>{
      const s=data[k];if(s==null)continue;
      if(typeof s!=="string"||s.length>450000)fail();
      if(["bnt_nome","bnt_ultop","bh_dia"].includes(k)){if(s.length>80||/[<>]/.test(s))fail()}
-     else if(["bnt_itens","bnt_dias","bnt_vistas","bh_medalhas"].includes(k)){
+     else if(["bnt_itens","bnt_dias","bnt_vistas","bh_medalhas","bh_routine"].includes(k)){
        const arr=JSON.parse(s);if(!Array.isArray(arr)||arr.length>1500||arr.some(v=>typeof v!=="string"||v.length>1500||/[<>]/.test(v)))fail();
      }else if(["bnt_dliga","bnt_avatar","bnt_trilha","bnt_liga"].includes(k)){
        const obj=JSON.parse(s);if(!obj||typeof obj!=="object"||Array.isArray(obj))fail();
@@ -1610,10 +1662,10 @@ function trColecaoAntiga(){const st=trSt();
     $("trDesc").innerHTML=st.feitos.includes(uf)?`<b>${it[0]} ${esc(it[1])}</b> · ${esc(it[2])}<br><small style="color:#b8b0f0">${esc(e[1])}</small><br>${esc(it[3])}`:`🔒 Conclua a missão de <b>${esc(e[1])}</b> para ganhar este item.`});
   $("trCol").hidden=false}
 function iniciar(modo){
-  modoJogo=modo||modoJogo;SOM.musica(modoJogo==="duelo"?"duelo":"jogo");const trl=modoJogo==="trilha";RODADAS=trl?RODADAS_TRILHA:5;dif=trl?"normal":difInterna();if(trl)trEsc=trParams(trUF);const p=modoJogo==="extra"?window.BHExtra:trl?trPool(trUF):pool();if(p.length<1||(!trl&&p.length<RODADAS)){alert("Faltam imagens no jogo.");return}if(trl)RODADAS=Math.min(RODADAS,p.length);
+  modoJogo=modo||modoJogo;SOM.musica(modoJogo==="duelo"?"duelo":"jogo");const trl=modoJogo==="trilha";RODADAS=trl?RODADAS_TRILHA:5;dif=trl||modoJogo==="daily"?"normal":difInterna();if(trl)trEsc=trParams(trUF);const p=modoJogo==="extra"?window.BHExtra:trl?trPool(trUF):pool();if(p.length<1||(!trl&&p.length<RODADAS)){alert("Faltam imagens no jogo.");return}if(trl)RODADAS=Math.min(RODADAS,p.length);
   if(location.hash!=="#jogo")location.hash="jogo";globo.desligar();
   // no Difícil, garante pelo menos uma obra com ano do evento
-  if(modoJogo==="amigo")dif=convite.regra;partida=modoJogo==="amigo"?convite.fotos.slice():trl?trPartida(p):montarPartida(p,modoJogo==="duelo"?p.length:RODADAS);
+  if(modoJogo==="amigo")dif=convite.regra;partida=modoJogo==="daily"?Journey.begin():modoJogo==="amigo"?convite.fotos.slice():trl?trPartida(p):montarPartida(p,modoJogo==="duelo"?p.length:RODADAS);
   if(modoJogo==="solo"&&dif==="dificil"&&!partida.some(d=>EVENTOS[d.t])){const e=embaralhar(p.filter(d=>EVENTOS[d.t]));if(e.length)partida[Math.floor(Math.random()*RODADAS)]=e[0]}
   rodada=0;total=0;hist=[];
   if(modoJogo==="duelo"){duelo={op:escolherOponente(),meu:0,dele:0,vE:VIDA,vB:VIDA,mE:1,mB:1};procurarOponente()}else{duelo=null;mostrar("jogo");contagemPartida(novaRodada)}}
@@ -1628,7 +1680,7 @@ let proxTok=0;
 function novaRodada(){
   if(rodada>=partida.length)partida=partida.concat(montarPartida(pool(),pool().length));
   atual=partida[rodada];palpite=null;respondido=false;anos={ev:1850,ob:1850};
-  $("rodada").textContent=duelo?`Rodada ${rodada+1}`:`Rodada ${rodada+1}/${RODADAS}`;marcaVista(atual);topoPlacar();
+  $("rodada").textContent=duelo?`Rodada ${rodada+1}`:(modoJogo==="daily"?"Desafio ":"Rodada ")+(rodada+1)+"/"+RODADAS;marcaVista(atual);topoPlacar();
   fotoBH(atual);const c=$("cartao");c.classList.remove("entra");void c.offsetWidth;c.classList.add("entra");
   Mapa.iniciar();Mapa.reset();const ev=duplo(atual);$("abas").hidden=!ev;escolheCampo(ev?"ev":"ob");
   $("controles").hidden=false;$("resultado").hidden=true;document.querySelector(".dica").hidden=false;$("resultado").classList.remove("sobreMapa");$("mapaModal").classList.remove("res");fecharMapaSeAberto();
@@ -1795,13 +1847,13 @@ function embaralharSemente(a,r){a=[...a];for(let i=a.length-1;i>0;i--){const j=M
 /* ---------- Fim de partida ---------- */
 function patente(t){return t>=850?"🏛️ Mestre da História":t>=600?"📜 Historiador":t>=300?"🧭 Viajante do Tempo":"🎒 Turista do Tempo"}
 function fim(){$("denovo").disabled=false;
-  marcaDia();pararRelogio();$("controles").hidden=true;$("resultado").hidden=true;$("mapaModal").classList.remove("res");fecharMapaSeAberto();mostrar("fim");
+  pararRelogio();$("controles").hidden=true;$("resultado").hidden=true;$("mapaModal").classList.remove("res");fecharMapaSeAberto();mostrar("fim");
   const trl=!duelo&&modoJogo==="trilha",tr=trl?trFim():null;
   const rec=+(ler("bnt_recorde")||0);if(modoJogo==="solo"&&total>rec)guardar("bnt_recorde",total);
-  $("enviarBH").hidden=!["solo","amigo"].includes(modoJogo);
- const premio=premiosBH();if(premio.txt||(!trl&&!duelo&&total>=850)||(duelo&&duelo.vE>duelo.vB))atlasFesta();
- const ganhoXP=modoJogo==="amigo"?0:duelo?duelo.meu+(duelo.vE>duelo.vB?150:duelo.vE===duelo.vB?50:0):total,ganhoM=trl?(tr.venceu?PREMIO_TRILHA:0):ganhoXP;guardar("bnt_xp",xp()+ganhoXP);guardar("bnt_moedas",moedas()+ganhoM+premio.bonus);if(trl&&tr.venceu)setTimeout(()=>SOM.moeda(),900);
-  $("liga").hidden=trl||!!duelo||modoJogo==="amigo";$("voltar").textContent=trl?"Voltar à trilha 🗺️":"Menu";
+  $("enviarBH").hidden=!["solo","amigo","daily"].includes(modoJogo);
+ const premio=Journey.grant();if(premio.txt||(!trl&&!duelo&&total>=850)||(duelo&&duelo.vE>duelo.vB))atlasFesta();
+ const ganhoXP=modoJogo==="amigo"||premio.training?0:duelo?duelo.meu+(duelo.vE>duelo.vB?150:duelo.vE===duelo.vB?50:0):total,ganhoM=trl?(tr.venceu?PREMIO_TRILHA:0):ganhoXP;guardar("bnt_xp",xp()+ganhoXP);guardar("bnt_moedas",moedas()+ganhoM+premio.bonus);if(trl&&tr.venceu)setTimeout(()=>SOM.moeda(),900);
+  $("liga").hidden=trl||!!duelo||modoJogo==="amigo"||modoJogo==="daily";$("voltar").textContent=trl?"Voltar à trilha 🗺️":"Menu";
   if(modoJogo==="solo"){let n=nivelJogador();if(total>=650)n+=.3;else if(total<300)n-=.3;guardar("bnt_nivel",Math.min(10,Math.max(1,n)))}
   const xpTxt=`<p style="text-align:center;color:#ffe198">${premio.txt}${modoJogo==="amigo"?(total===convite.pontos?"Empate":total>convite.pontos?"Você venceu":"Seu amigo venceu")+" · "+total+" × "+convite.pontos+" · Amistoso":""}</p><p style="text-align:center;font-weight:800;color:var(--ouro)">+${ganhoXP} XP · +${ganhoM} 🪙 · total ${xp()} XP</p>`;
   if(duelo){const o=duelo.op,v=duelo.vE>duelo.vB,e=duelo.vE===duelo.vB;
@@ -1823,19 +1875,12 @@ function fim(){$("denovo").disabled=false;
     contar($("placar"),total);$("denovo").textContent=tr.venceu?(prox&&tr.novo?`Ir para ${prox[1]} ▶`:"Jogar de novo"):"Tentar de novo";
     if(tr.novo){const tok=++itemTok;setTimeout(()=>{if(tok===itemTok&&!$("fim").hidden)itemGanho(tr)},1500)}}
   else{SOM.musica(null);SOM.fim("solo");$("fimTitulo").textContent="FIM DE JOGO";
-    $("fimPainel").innerHTML=`<div class="grande" id="placar">0</div><div class="patente">${patente(total)}</div><div class="hist">${hist.map(h=>`<p><span>${esc(h[0])}</span><b>${h[1]}</b></p>`).join("")}<p><span>Recorde</span><b>${modoJogo==="solo"?Math.max(rec,total):rec}</b></p></div>${xpTxt}`;
+    $("fimPainel").innerHTML=`<div class="grande" id="placar">0</div><div class="patente">${patente(total)}</div><div class="hist">${hist.map(h=>`<p><span>${esc(h[0])}</span><b>${h[1]}</b></p>`).join("")}<p><span>Recorde da partida rápida</span><b>${modoJogo==="solo"?Math.max(rec,total):rec}</b></p></div>${xpTxt}`;
     contar($("placar"),total);$("denovo").textContent="Jogar de novo"}
-  if(!trl&&modoJogo!=="amigo")$("liga").innerHTML=liga(duelo?duelo.meu:total)}
+  Journey.result(premio);if(!trl&&modoJogo!=="amigo"&&modoJogo!=="daily")$("liga").innerHTML=liga(duelo?duelo.meu:total)}
 const TITULOS=[[0,"TURISTA DO TEMPO"],[1500,"VIAJANTE"],[4000,"EXPLORADOR"],[8000,"HISTORIADOR"],[15000,"CRONISTA"],[25000,"MESTRE DA HISTÓRIA"],[40000,"LENDA DO BRASIL"]];
 function tituloXP(x){let i=0;while(i+1<TITULOS.length&&x>=TITULOS[i+1][0])i++;return{nome:TITULOS[i][1],ini:TITULOS[i][0],prox:TITULOS[i+1]?TITULOS[i+1][0]:0}}
-const diaStr=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 function diasJog(){try{return JSON.parse(ler("bnt_dias")||"[]")}catch(e){return[]}}
-function marcaDia(){const d=diasJog(),h=diaStr(new Date());if(!d.includes(h)){d.push(h);guardar("bnt_dias",JSON.stringify(d.slice(-90)))}}
-function seqDias(){const d=new Set(diasJog()),t=new Date();let n=0;if(!d.has(diaStr(t)))t.setDate(t.getDate()-1);while(d.has(diaStr(t))){n++;t.setDate(t.getDate()-1)}return n}
-function pintaSemana(){if(!$("mnSemana"))return;const d=new Set(diasJog()),h=new Date(),dow=(h.getDay()+6)%7,seg=new Date(h);seg.setDate(h.getDate()-dow);const N=["SEG.","TER.","QUA.","QUI.","SEX.","SÁB.","DOM."];
-  $("mnSemana").innerHTML=N.map((n,i)=>{const di=new Date(seg);di.setDate(seg.getDate()+i);const jog=d.has(diaStr(di)),hoje=i===dow,fut=i>dow;
-    return `<div class="dia ${hoje?"hoje":""}"><small>${hoje?"HOJE":n}</small><span class="${jog?"fogo":fut?"fut":hoje?"hj":"x"}">${jog?"🔥":fut||hoje?di.getDate():"✕"}</span></div>`}).join("");
-  const n=seqDias();$("mnSeqN").textContent=n;$("mnSeqL").textContent=n===1?"DIA":"DIAS"}
 function pintaSom(){const e=SOM.estado();$("tgMusica").textContent=`🎵 Música: ${e.musica?"ligada":"desligada"}`;$("tgEfeitos").textContent=`🔊 Efeitos: ${e.efeitos?"ligados":"desligados"}`;$("tgMusica").classList.toggle("off",!e.musica);$("tgEfeitos").classList.toggle("off",!e.efeitos);$("mnSom").innerHTML=e.musica||e.efeitos?'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14"/></svg>':'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9h4l5-4v14l-5-4H3Zm13 0 6 6m0-6-6 6"/></svg>';$("mnSom").setAttribute("aria-label",e.musica||e.efeitos?"Desativar som":"Ativar som")}
 function cartaoMapa(i){const r=(n=>()=>{n=(n*9301+49297)%233280;return n/233280})(i*77+5),W=120,H=90;
   const xs=CONTORNO.map(p=>p[0]),ys=CONTORNO.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),k=Math.min((W-20)/(x1-x0),(H-16)/(y1-y0));
@@ -1853,15 +1898,11 @@ function fundoMenu(){
  }
 }
 function menu(){
-  const miss=missaoBH();
-  $("dailyGoal").textContent=miss.ja?"Concluída · nova missão amanhã":"Faça "+miss.meta+" pontos";
-  $("dailyBonus").textContent=miss.ja?"✓ Feito":"+100 moedas";
-  $("dailyAtlas").onclick=()=>$("mdRapida").click();
-  $("metaBH").textContent=missaoBH().texto+" · "+medalhasBH().length+"/3 medalhas "+medalhasBH().join(" · ");pararRelogio();fundoMenu();SOM.musica("menu");pintaSom();$("controles").hidden=true;$("resultado").hidden=true;$("mapaModal").hidden=true;$("oponente").hidden=true;mostrar("menu");
+  Journey.paint();pararRelogio();fundoMenu();SOM.musica("menu");pintaSom();$("controles").hidden=true;$("resultado").hidden=true;$("mapaModal").hidden=true;$("oponente").hidden=true;mostrar("menu");
   const rec=ler("bnt_recorde");$("recorde").textContent=rec?`🏆 Seu recorde: ${rec} pontos`:"";
   const x=xp(),t=tituloXP(x);$("nivelTxt").textContent=t.prox?`${x} / ${t.prox}`:`${x}`;$("mnTitulo").textContent=t.nome;
   requestAnimationFrame(()=>$("mnBarra").style.width=(t.prox?Math.max(0,Math.min(100,(x-t.ini)/(t.prox-t.ini)*100)):100)+"%");
-  $("mnMoedas").textContent=moedas();$("perfilNome").textContent=ler("bnt_nome")||"Crie seu avatar";pintaSemana();
+  $("mnMoedas").textContent=moedas();$("perfilNome").textContent=ler("bnt_nome")||"Crie seu avatar";
   avatarEm($("avMenu"),meuAvatar());
   if(A3D.ok){$("globo").hidden=true;$("palco").hidden=false;A3D.vivo($("palco"),meuAvatar(),"palco",{pose:"cruz",arrastar:true})}
   else{$("palco").hidden=true;$("globo").hidden=false;globo.ligar()}}
@@ -1881,7 +1922,7 @@ $("trMuseu").onclick=()=>trColecao();$("muDet").onclick=e=>{if(e.target.id==="mu
 $("trCard").onclick=e=>{if(e.target.id==="trCard")$("trCard").hidden=true};$("trCol").onclick=e=>{if(e.target.id==="trCol")$("trCol").hidden=true};
 $("duelar").onclick=()=>{if(location.hash!=="#duelos")location.hash="duelos";else abrirDuelos()};
 $("dlJogar").onclick=()=>iniciar("duelo");$("dlVoltar").onclick=()=>{if(location.hash)history.back();else menu()};
-$("dlInfo").onclick=dlInfo;$("dlHist").onclick=dlHistorico;$("dlModal").onclick=e=>{if(e.target.id==="dlModal")$("dlModal").hidden=true};$("denovo").onclick=()=>{if(modoJogo==="live")return LiveBH.ready();if(modoJogo==="trilha"&&trProxJogo){trUF=trProxJogo;trProxJogo=null}iniciar()};
+$("dlInfo").onclick=dlInfo;$("dlHist").onclick=dlHistorico;$("dlModal").onclick=e=>{if(e.target.id==="dlModal")$("dlModal").hidden=true};$("denovo").onclick=()=>{if(modoJogo==="daily"&&Journey.isNew()){history.back();return}if(modoJogo==="live")return LiveBH.ready();if(modoJogo==="trilha"&&trProxJogo){trUF=trProxJogo;trProxJogo=null}iniciar()};
 $("voltar").onclick=()=>{if(location.hash)history.back();else menu()};
 addEventListener("hashchange",()=>{const h=location.hash;if(h!=="#zoom")$("viewer").hidden=true;if(h!=="#mapa")$("mapaModal").hidden=true;if(h==="#trilha"){abrirTrilha();return}if(h==="#duelos"){abrirDuelos();return}if(!h&&($("menu").hidden||!$("oponente").hidden))menu()});
 $("brKit").onclick=()=>{avEdit=avNorm({...BR_KIT});edCat="corpo";edSub="camisa";desenhaEditor();vibra(12)};
@@ -1889,7 +1930,7 @@ $("perfil").onclick=abrirAvatar;$("avSorte").onclick=()=>{const r=n=>Math.floor(
 $("comoJogar").onclick=()=>{$("ajuda").hidden=!$("ajuda").hidden};$("ajudaOk").onclick=()=>{$("ajuda").hidden=true};$("tgMusica").onclick=()=>{SOM.ligarMusica(!SOM.estado().musica);pintaSom()};$("tgEfeitos").onclick=()=>{SOM.ligarEfeitos(!SOM.estado().efeitos);pintaSom()};$("mnSom").onclick=()=>{const e=SOM.estado(),v=!(e.musica||e.efeitos);SOM.ligarMusica(v);SOM.ligarEfeitos(v);pintaSom()};$("nvLoja").onclick=()=>{edCat="loja";edSub=edSubs("loja")[0][0];abrirAvatar()};
 // BrasHist: partidas entre amigos por código, sem enviar dados pessoais
 let convite=null;
-const chaveDia=()=>new Date().toLocaleDateString("sv-SE");
+const chaveDia=()=>Journey.today();
 function codigoBH(){
  return "BH1-"+dif.charAt(0)+"-"+partida.map(d=>DADOS.indexOf(d)).join(".")+"-"+total;
 }
@@ -1910,7 +1951,7 @@ $("extraBH").onclick=async()=>{
  }catch(e){alert("Não foi possível abrir as fotos extras. Confira a conexão.")}finally{b.disabled=false}
 };
 function missaoBH(){
- const dia=chaveDia(),meta=[400,450,500,550,600][new Date().getDay()%5];
+ const dia=chaveDia(),meta=[400,450,500,550,600][new Date(dia+"T12:00:00Z").getUTCDay()%5];
  const ja=ler("bh_dia")===dia;
  return {dia,meta,ja,texto:ja?"✓ Missão cumprida hoje":"Missão diária · "+meta+" pontos em uma partida rápida · +100 moedas"};
 }
@@ -1919,17 +1960,143 @@ function medalhasBH(){
  try{lista=JSON.parse(ler("bh_medalhas")||"[]")}catch{}
  return Array.isArray(lista)?lista:[];
 }
-function premiosBH(){
- const m=missaoBH(),ok=modoJogo==="solo"&&!m.ja&&total>=m.meta;
- if(ok)guardar("bh_dia",m.dia);
- const velhas=medalhasBH(),novas=[];
- if(modoJogo==="solo"){
- for(const [nome,ganhou] of [["Primeira viagem",true],["Olhar atento",hist.some(h=>h[1]>=180)],["Mestre das pistas",total>=850]])
- if(ganhou&&!velhas.includes(nome))novas.push(nome);
- guardar("bh_medalhas",JSON.stringify(velhas.concat(novas)));
+const Journey=(()=>{
+ const period=86400000,clock=new Intl.DateTimeFormat("sv-SE",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"});
+ const today=()=>clock.format(new Date()),dayNumber=day=>Date.parse(day+"T00:00:00Z")/period;
+ const date=n=>new Date(n*period).toISOString().slice(0,10);
+ const pretty=day=>day.split("-").reverse().join("/");
+ const sum=row=>row.reduce((a,b)=>a+b,0);
+ const panel=$("journey");
+ let started="",first=null,lastPaint="";
+ const medals=[
+ ["Primeira viagem","Termine uma partida rápida."],
+ ["Olhar atento","Faça 180 pontos em uma rodada rápida."],
+ ["Mestre das pistas","Marque 850 pontos na partida rápida."],
+ ["Ponto de partida","Complete o desafio do dia."],
+ ["Ritmo de viagem","Jogue 3 dias seguidos."],
+ ["Semana perfeita","Jogue 7 dias seguidos."],
+ ["Explorador","Conclua 5 estados na trilha."],
+ ["Brasil inteiro","Complete os 27 destinos da trilha."],
+ ["Em boa companhia","Termine uma partida na sala ao vivo."],
+ ["Olho de águia","Faça 200 pontos em uma rodada rápida ou diária."]
+ ];
+ function log(){
+   try{const x=JSON.parse(ler("bh_routine")||"[]");return Array.isArray(x)?x.filter(s=>typeof s==="string"&&/^(?:[35]@\d{4}-\d\d-\d\d|\d{4}-\d\d-\d\d:(?:\d{1,3},){4}\d{1,3})$/.test(s)):[]}catch{return []}
  }
- return {bonus:ok?100:0,txt:(ok?"✓ Missão diária · +100 moedas<br>":"")+novas.map(n=>"🏅 "+n).join(" · ")};
-}
+ function score(day,records=log()){
+   const row=records.find(s=>s.startsWith(day+":"))?.slice(11).split(",").map(Number);
+   return row?.every(n=>n>=0&&n<=200)?row:null
+ }
+ function week(day){
+   const n=dayNumber(day),base=n-((n+3)%7),days=new Set(diasJog());
+   const seq=Array.from({length:7},(_,i)=>date(base+i));
+   let cursor=days.has(day)?n:n-1,streak=0;
+   while(streak<1500&&days.has(date(cursor--)))streak++;
+   return {base:seq[0],seq,days,streak,count:seq.filter(d=>d<=day&&days.has(d)).length}
+ }
+ function pick(day){
+   const choices=DADOS.filter(d=>!EVENTOS[d.t]),n=dayNumber(day);
+   const packs=Math.floor(choices.length/5),start=(n%packs)*5;
+   return embaralharSemente(choices.slice(),rng(Math.floor(n/packs)+9481)).slice(start,start+5)
+ }
+ function begin(){started=today();first=null;return pick(started)}
+ function grant(){
+   const daily=modoJogo==="daily",day=daily?started:today(),records=log(),awards=[];
+   const days=diasJog();if(!days.includes(day))guardar("bnt_dias",JSON.stringify(days.concat(day).sort().slice(-1500)));
+   let bonus=0;
+   function pay(label,n){bonus+=n;awards.push(label+" · +"+n+" moedas")}
+   first=daily?score(day,records):null;
+   const training=daily&&!!first;
+   if(daily&&!training){
+     first=hist.map(x=>x[1]);records.push(day+":"+first.join(","));pay("Desafio do dia",100)
+   }
+   const m=missaoBH();
+   if(modoJogo==="solo"&&!m.ja&&total>=m.meta){guardar("bh_dia",m.dia);pay("Missão rápida",100)}
+   const w=week(day);
+   for(const [target,coins] of [[3,150],[5,300]]){
+     const tag=target+"@"+w.base;
+     if(w.count>=target&&!records.includes(tag)){records.push(tag);pay(target+" dias na semana",coins)}
+   }
+   guardar("bh_routine",JSON.stringify(records.slice(-120)));
+   const old=medalhasBH(),quick=modoJogo==="solo",states=trSt().feitos.length;
+   const conditions=[quick,quick&&hist.some(h=>h[1]>=180),quick&&total>=850,daily,w.streak>=3,w.streak>=7,states>=5,states>=27,modoJogo==="live",(quick||daily&&!training)&&hist.some(h=>h[1]===200)];
+   const won=medals.filter(([name],i)=>conditions[i]&&!old.includes(name)).map(([name])=>name);
+   if(won.length)guardar("bh_medalhas",JSON.stringify(old.concat(won)));
+   const txt=awards.concat(won.map(n=>"🏅 "+n)).join("<br>");
+   return {bonus,txt,training}
+ }
+ function paint(){
+   const day=today(),w=week(day),row=score(day),m=missaoBH(),won=medalhasBH(),records=log();
+   lastPaint=day;
+   const streak=w.streak+" "+(w.streak===1?"dia":"dias");
+   $("dailyGoal").textContent=(row?sum(row)+" pts":"5 imagens")+" · "+(w.streak?streak+" em sequência":"Ver conquistas");
+   $("dailyBonus").textContent=row?"Ver metas":"+100 moedas";
+   $("metaBH").textContent=m.texto+" · "+medals.filter(([n])=>won.includes(n)).length+"/"+medals.length+" conquistas";
+   $("jrDay").textContent="BRASHIST  /  "+pretty(day);
+   $("jrInfo").textContent=row?"Primeiro resultado · "+sum(row)+" de 1.000 pontos. Treine à vontade, sem novos pontos ou moedas.":"As mesmas 5 imagens para todos. Complete a partida e ganhe 100 moedas extras. Só o primeiro resultado vale.";
+   $("jrPlay").textContent=row?"Treinar de novo":"Jogar desafio";
+   $("jrResult").innerHTML=row?row.map(n=>'<span>'+n+'</span>').join(""):"";
+   $("jrPost").hidden=!row;
+   $("jrStreak").textContent=streak+" em sequência";
+   $("jrCount").textContent=w.count+"/7 nesta semana";
+   $("jrWeek").innerHTML=w.seq.map((d,i)=>'<span class="'+(w.days.has(d)?"played ":"")+(day===d?"today":"")+'" aria-label="'+pretty(d)+(w.days.has(d)?", concluído":"")+'">'+["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"][i]+'<b>'+(w.days.has(d)?"✓":d.slice(-2))+'</b></span>').join("");
+   $("jrWeekly").textContent="Termine partidas em dias diferentes. "+[[3,150],[5,300]].map(([a,b])=>a+" dias "+(records.includes(a+"@"+w.base)?"✓ ":"")+"+"+b+" moedas").join(" · ");
+   $("jrMission").textContent=m.ja?"Missão cumprida hoje":"Faça "+m.meta+" pontos hoje";
+   $("jrBonus").textContent=m.ja?"✓ Feito":"+100 moedas";
+   $("jrStates").textContent=trSt().feitos.length+"/27 ›";
+   $("jrEarned").textContent=medals.filter(([n])=>won.includes(n)).length+" de "+medals.length;
+   $("jrMedals").innerHTML=medals.map(([n,desc])=>'<div class="'+(won.includes(n)?"won":"")+'"><i>'+(won.includes(n)?"★ CONQUISTADA":"A CONQUISTAR")+'</i><b>'+n+'</b><small>'+desc+'</small></div>').join("");
+ }
+ function show(){paint();$("jrStatus").textContent="";panel.showModal();panel.scrollTop=0}
+ function result(prize){
+   $("jrCard").hidden=modoJogo!=="daily";$("jrCardStatus").textContent="";
+   if(modoJogo!=="daily")return;
+   $("fimTitulo").textContent=prize.training?"TREINO":"DESAFIO DO DIA";
+   $("denovo").textContent=started===today()?"Treinar de novo":"Voltar ao início";
+   const saved=first.slice(),day=started;
+   $("jrCard").onclick=()=>share(day,saved,"jrCardStatus");
+   $("fimPainel").insertAdjacentHTML("afterbegin",'<p style="text-align:center;color:#8affda">'+pretty(day)+' · Primeiro resultado: '+sum(saved)+' pts</p>');
+ }
+ async function share(day,row,status){
+   const note=$(status);note.textContent="";
+   const link=location.origin+location.pathname+(day===today()?"#hoje":"");
+   const message="BrasHist · "+pretty(day)+" · Fiz "+sum(row)+" de 1.000 pontos! Quanto você consegue fazer?";
+   try{
+     const c=document.createElement("canvas");c.width=1080;c.height=1350;
+     const ctx=c.getContext("2d"),bg=ctx.createLinearGradient(0,0,850,1350);
+     bg.addColorStop(0,"#126561");bg.addColorStop(.55,"#092941");bg.addColorStop(1,"#06132b");
+     ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1350);
+     ctx.translate(540,506);ctx.strokeStyle="#97fff033";ctx.lineWidth=3;
+     for(const radius of [326,364,424]){ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.stroke()}
+     for(let i=0;i<72;i++){ctx.rotate(Math.PI/36);ctx.fillStyle=i%9?"#adf5e962":"#ffd372";ctx.fillRect(-2,371,4,i%9?12:30)}
+     ctx.rotate(Math.PI/4);ctx.fillStyle="#69f9d7";ctx.beginPath();ctx.moveTo(0,-280);ctx.lineTo(30,-205);ctx.lineTo(0,-175);ctx.lineTo(-30,-205);ctx.closePath();ctx.fill();
+     ctx.setTransform(1,0,0,1,0,0);
+     function print(t,y,size,color="#fff",x=540){ctx.textAlign="center";ctx.font="bold "+size+"px system-ui, sans-serif";ctx.fillStyle=color;ctx.fillText(t,x,y)}
+     print("BrasHist",83,54,"#ffda82",194);print(pretty(day),78,32,"#c9e9ef",875);
+     print("DESAFIO DO DIA",375,39,"#79f8dc");print(sum(row),585,204);print("de 1.000 pontos",663,42,"#ffda82");
+     row.forEach((n,i)=>{const x=156+i*192;ctx.fillStyle="#183b54";ctx.fillRect(x-82,914,164,148);ctx.fillStyle="#68eecc";ctx.fillRect(x-82,1056,164*n/200,6);print("R"+(i+1),959,26,"#aad8e7",x);print(n,1031,53,"#fff",x)});
+     print("Onde e quando?",1185,68,"#ffda82");print("Jogue e desafie seus amigos",1260,38,"#dbf7ff");
+     const blob=await new Promise(resolve=>c.toBlob(resolve,"image/png"));if(!blob)throw Error();
+     const filename="BrasHist-"+day+".png";
+     if(navigator.share&&navigator.canShare&&typeof File!=="undefined"){
+       const payload={files:[new File([blob],filename,{type:"image/png"})],text:message+" "+link};
+       if(navigator.canShare(payload)){await navigator.share(payload);return}
+     }
+     const a=document.createElement("a");a.download=filename;a.href=URL.createObjectURL(blob);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+     note.textContent="Confira o cartão na pasta de downloads."
+   }catch(e){if(e.name!=="AbortError")note.textContent="Não foi possível gerar o cartão. Tente novamente."}
+ }
+ $("jrClose").onclick=()=>panel.close();
+ $("dailyAtlas").onclick=show;
+ $("jrPlay").onclick=()=>{panel.close();iniciar("daily")};
+ $("jrPost").onclick=()=>{const day=today(),row=score(day);if(row)share(day,row,"jrStatus");else paint()};
+ $("jrQuick").onclick=()=>{panel.close();$("mdRapida").click()};
+ $("jrTrail").onclick=()=>{panel.close();$("mdTrilha").click()};
+ function refresh(){if(!$("menu").hidden&&today()!==lastPaint)paint()}
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+ setInterval(refresh,30000);
+ return {begin,grant,paint,show,result,today,isNew:()=>started!==today()}
+})();
 function contextoBH(d){
  const notas={"A Primeira Missa no Brasil":"Victor Meirelles pintou a cena em 1860, séculos depois da missa de 1500. Observe como ele distribuiu os grupos em torno da cruz.","Independência ou Morte":"Pedro Américo concluiu a obra em 1888. A cena de 1822 foi construída para destacar o protagonismo de D. Pedro.","Pelznickel de Guabiruba":"Na tradição natalina de Guabiruba, os Pelznickel usam máscaras e vestimentas de materiais naturais. Quais detalhes da foto ajudam a identificar essa tradição?"};
  if(notas[d.t])return notas[d.t];
@@ -2203,11 +2370,12 @@ function result(){
  $("prox").onclick=()=>{if(room!==r||r.advanced)return;r.advanced=true;$("prox").disabled=true;$("prox").textContent="Aguardando…";act(r,"next")}
 }
 function finish(r){
+ $("jrCard").hidden=true;$("jrCardStatus").textContent="";const earned=Journey.grant();if(earned.bonus)guardar("bnt_moedas",moedas()+earned.bonus);
  r.playing=false;r.finished=true;$("liveScore").hidden=$("resultado").hidden=$("liga").hidden=$("enviarBH").hidden=true;
  $("mapaModal").classList.remove("res");fecharMapaSeAberto();mostrar("fim");SOM.musica(null);
  const pos=1+r.ids.filter(i=>r.scores[i]>total).length,tied=r.ids.filter(i=>r.scores[i]===total).length>1;
  $("fimTitulo").textContent=pos===1?(tied?"EMPATE NA LIDERANÇA":"VITÓRIA!"):"VOCÊ FICOU EM "+pos+"º";
- $("fimPainel").innerHTML=ranking(r,true)+'<p>Amistoso · 5 rodadas · Sem pontos de liga</p>';
+ $("fimPainel").innerHTML=ranking(r,true)+'<p>Amistoso · 5 rodadas · Sem pontos de liga</p>'+(earned.txt?'<p style="color:#ffda83">'+earned.txt+'</p>':'');
  $("denovo").disabled=false;$("denovo").textContent="Pedir revanche";$("voltar").textContent="Voltar aos duelos";
  if(!r.local)try{localStorage.setItem(key,JSON.stringify([[Date.now(),total,pos,r.ids.length],...past()].slice(0,10)))}catch{}
  const share=document.createElement("button");share.className="btn sec";share.textContent="Compartilhar placar";
@@ -2357,7 +2525,8 @@ window.BHCloud=(()=>{
  return {refresh(){if(token&&Date.now()>=expires)reset();compare()},dirty(){if(token){compare();note("Houve alterações locais. Salve para atualizar a nuvem.")}}}
 })();
 
+const openToday=location.hash==="#hoje";
 const bhInvite=location.hash.match(/^#desafio-(.{1,120})$/i);
 const livePin=location.hash.match(/^#sala-([A-Z2-9]{10})$/);
-if(location.hash)history.replaceState(null,"",location.pathname);BHProfiles.init();menu();if(bhInvite||livePin)$("splash")?.remove();else abertura();if(bhInvite)FriendsBH.check(bhInvite[1]);if(livePin){$("splash")?.remove();location.hash="duelos";LiveBH.show("Convite recebido. Confirme para entrar.",livePin[1])}
+if(location.hash)history.replaceState(null,"",location.pathname);BHProfiles.init();menu();if(bhInvite||livePin||openToday)$("splash")?.remove();else abertura();if(openToday)Journey.show();if(bhInvite)FriendsBH.check(bhInvite[1]);if(livePin){$("splash")?.remove();location.hash="duelos";LiveBH.show("Convite recebido. Confirme para entrar.",livePin[1])}
 </script></body></html>
