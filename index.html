@@ -139,6 +139,35 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 #jrCardStatus{color:#ffdb91;text-align:center;font-size:.88rem}
 #jrCardStatus:empty{display:none}
 </style>
+<style>
+#boutique{color:#f6f4ff;background:linear-gradient(155deg,#28224b,#110f25 58%);width:min(94vw,490px);max-height:92dvh;border:1px solid #635391;border-radius:24px;padding:18px;margin:auto;text-align:left;overflow:auto;box-shadow:0 20px 80px #0009;font:500 15px/1.4 system-ui}
+#boutique::backdrop{background:#070516cd}
+#boutique button{font:inherit;cursor:pointer;border-radius:13px;padding:10px;color:inherit;background:#ffffff0c;border:1px solid #ffffff26;min-height:44px;font-weight:700}
+#boutique button:focus-visible{outline:3px solid #88deff}
+#boutique button[aria-pressed=true]{color:#ffda89;border-color:#efbe63;background:#facb5814}
+#boutique .gold{background:#ffce70;color:#261532;width:100%;font-weight:850}
+#boutique button:disabled{opacity:.7;cursor:default}
+#boutique .row{display:flex;align-items:center;gap:7px;justify-content:space-between}
+#boutique h2,#boutique h3{margin:0;font-weight:850;line-height:1.2}
+#boutique small{color:#cdc4e5;font-size:.83em}
+#boutique p{margin:8px 0 14px;color:#dcd6f0}
+#boutique nav{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:15px 0}
+#boutique nav button{padding:7px 2px;font-size:13px}
+#boutique .portrait{height:clamp(148px,28dvh,250px);background:radial-gradient(ellipse at 50% 75%,var(--tone),#ffffff05 72%);border-radius:18px;margin:10px 0 14px;text-align:center}
+#boutique .portrait img,#boutique .portrait svg{display:inline-block;object-fit:contain;background:none!important;width:100%;height:100%}
+#boutique .tag{color:#ffda89;font-size:11px;letter-spacing:1.6px;font-weight:850}
+#boutique footer{display:grid;gap:9px;margin-top:14px}
+#boutique details{padding:12px;border-radius:14px;background:#ffffff0a;color:#dfd8fa;font-size:14px}
+#boutique summary{cursor:pointer;font-weight:750}
+#boutique #shopNote{color:#8deacd;font-weight:700}
+</style>
+<dialog id="boutique" aria-labelledby="shopTitle">
+<header class="row"><h2 id="shopTitle">Loja</h2><b id="shopCash"></b><button id="shopExit" aria-label="Fechar loja">✕</button></header>
+<div id="showcase"></div>
+<footer><button id="stateStore">Camisas dos estados →</button>
+<details><summary>BrasHist Premium · Em estudo</summary><p>A proposta inclui uma coleção de trajes por temporada e molduras exclusivas de perfil. Todos os modos continuariam gratuitos, com as mesmas regras e pontuações.</p>Prévia sem cobrança. Ainda não há assinatura disponível.</details>
+<small>Use moedas ganhas nas partidas. Seus itens ficam neste perfil e neste navegador.</small></footer>
+</dialog>
 <dialog id="journey" class="bhFriends" aria-labelledby="jrHeading">
 <div class="jrBody">
 <div class="jrTop"><div id="jrDay" class="kicker"></div><button id="jrClose" aria-label="Fechar desafios">×</button></div>
@@ -1301,7 +1330,7 @@ function edItens(k){const c=avEdit,L=(key,lista,f,nada)=>lista.map((n,i)=>({key,
     case "fundo":return AV.fundo.map((f,i)=>({key:"fundo",v:i,sw:`radial-gradient(circle at 50% 38%,${tom(f,1.45)},${tom(f,.6)} 78%)`}))}}
 function edCores(k){const c=avEdit;
   if(k==="cabelo"||k==="barba")return AV.corCab.map((_,j)=>({key:"corCab",v:j,html:edT({...c,corCab:j,chapeu:0,oculos:0,cabelo:k==="barba"?0:c.cabelo,barba:k==="barba"?(c.barba||2):0},"cab")}));
-  if(k==="camisa"&&c.camisa===6&&!c.estado)return [];if(k==="camisa")return AV.roupa.map((_,j)=>({key:"roupa",v:j,html:edT({...c,roupa:j,estado:""},"tronco")}));
+  if(k==="camisa"&&c.camisa===6&&!c.estado)return [];if(k==="camisa")return Boutique.colors().map(j=>({key:"roupa",v:j,html:edT({...c,roupa:j,estado:""},"tronco")}));
   if(k==="calca")return AVX.corCalca.map((_,j)=>({key:"corCalca",v:j,html:edT({...c,corCalca:j},"pernas")}));
   if(k==="sapato")return AVX.corSapato.map((_,j)=>({key:"corSapato",v:j,html:edT({...c,corSapato:j},"pes")}));
   return null}
@@ -1927,7 +1956,55 @@ $("voltar").onclick=()=>{if(location.hash)history.back();else menu()};
 addEventListener("hashchange",()=>{const h=location.hash;if(h!=="#zoom")$("viewer").hidden=true;if(h!=="#mapa")$("mapaModal").hidden=true;if(h==="#trilha"){abrirTrilha();return}if(h==="#duelos"){abrirDuelos();return}if(!h&&($("menu").hidden||!$("oponente").hidden))menu()});
 $("brKit").onclick=()=>{avEdit=avNorm({...BR_KIT});edCat="corpo";edSub="camisa";desenhaEditor();vibra(12)};
 $("perfil").onclick=abrirAvatar;$("avSorte").onclick=()=>{const r=n=>Math.floor(Math.random()*n);avEdit=avNorm({...avatarAleatorio(),cabelo:r(8),barba:r(4),camisa:r(6),calca:r(4),corCalca:r(8),sapato:r(4),corSapato:r(7),chapeu:Math.random()<.4?1+r(8):0,oculos:Math.random()<.3?1+r(4):0});vibra(15);desenhaEditor()};$("avVoltar").onclick=()=>history.back();$("avSalvar").onclick=salvarAvatar;
-$("comoJogar").onclick=()=>{$("ajuda").hidden=!$("ajuda").hidden};$("ajudaOk").onclick=()=>{$("ajuda").hidden=true};$("tgMusica").onclick=()=>{SOM.ligarMusica(!SOM.estado().musica);pintaSom()};$("tgEfeitos").onclick=()=>{SOM.ligarEfeitos(!SOM.estado().efeitos);pintaSom()};$("mnSom").onclick=()=>{const e=SOM.estado(),v=!(e.musica||e.efeitos);SOM.ligarMusica(v);SOM.ligarEfeitos(v);pintaSom()};$("nvLoja").onclick=()=>{edCat="loja";edSub=edSubs("loja")[0][0];abrirAvatar()};
+$("comoJogar").onclick=()=>{$("ajuda").hidden=!$("ajuda").hidden};$("ajudaOk").onclick=()=>{$("ajuda").hidden=true};$("tgMusica").onclick=()=>{SOM.ligarMusica(!SOM.estado().musica);pintaSom()};$("tgEfeitos").onclick=()=>{SOM.ligarEfeitos(!SOM.estado().efeitos);pintaSom()};$("mnSom").onclick=()=>{const e=SOM.estado(),v=!(e.musica||e.efeitos);SOM.ligarMusica(v);SOM.ligarEfeitos(v);pintaSom()};const Boutique=(()=>{
+ const kits=[
+ ["corte","Corte","Gala imperial","Século XIX","Coroa, camisa ameixa e sapatos dourados.","#ad3977",450,2,0,4,6,3,5,4],
+ ["sertao","Sertão","Caminhos do sertão","Início do século XX","Chapéu de cangaceiro, camisa de tom terracota e botas.","#bd562f",350,1,0,5,4,1,4,3],
+ ["letras","Imprensa","Redação de jornal","Virada do século XX","Cartola, óculos redondos e camisa verde-petróleo.","#008e94",400,6,4,4,3,3,1,5]
+ ].map(([id,label,name,era,desc,color,price,chapeu,oculos,camisa,corCalca,sapato,corSapato,fundo])=>({
+ id:"look-"+id,label,name,era,desc,color,price,look:{chapeu,oculos,camisa,calca:1,corCalca,sapato,corSapato,fundo,estado:"",roupa:AV.roupa.push(color)-1,acess:chapeu+1}
+ }));
+ const panel=$("boutique");
+ let idx=0;
+ function paint(confirming=false,note=""){
+ const kit=kits[idx],balance=moedas(),owned=meusItens().includes(kit.id),current=avNorm(meuAvatar()),preview={...current,...kit.look};
+ const wearing=owned&&Object.entries(kit.look).every(([k,v])=>current[k]===v);
+ $("shopCash").textContent="🪙 "+balance+" moedas";
+ $("showcase").innerHTML=`<nav aria-label="Trajes históricos">${kits.map((k,i)=>`<button data-idx="${i}" aria-pressed="${i===idx}">${k.label}${meusItens().includes(k.id)?" ✓":""}</button>`).join("")}</nav>
+ <div class="row"><span class="tag">BRASIL EM ÉPOCAS</span><small>${kit.era}</small></div>
+ <div class="portrait" style="--tone:${kit.color}" role="img" aria-label="Prévia de ${kit.name}">${A3D.ok?avatarImg(preview,true):avatarSVG(preview)}</div>
+ <h3>${kit.name}</h3><p>${kit.desc} <small>Traje inspirado na época.</small></p>
+ <div id="shopNote" role="status"></div>
+ ${confirming?`<p>Desbloquear por ${kit.price} moedas? Seu saldo ficará em ${balance-kit.price}.</p><div class="row"><button id="shopCancel">Cancelar</button><button class="gold" id="shopAct">Confirmar compra</button></div>`:
+ `<button class="gold" id="shopAct" ${wearing||(!owned&&balance<kit.price)?"disabled":""}>${wearing?"Em uso":owned?"Vestir traje":balance<kit.price?"Faltam "+(kit.price-balance)+" moedas":"Desbloquear · 🪙 "+kit.price}</button>`}`;
+ $("shopNote").textContent=note;
+ $("showcase").querySelectorAll("[data-idx]").forEach(b=>b.onclick=()=>{idx=+b.dataset.idx;paint()});
+ if(confirming)$("shopCancel").onclick=()=>paint();
+ $("shopAct").onclick=()=>{
+ if(kit!==kits[idx]||!panel.open)return;
+ const items=meusItens(),m=moedas();
+ if(items.includes(kit.id)!==owned||m!==balance)return paint(false,"Saldo e coleção atualizados. Confira de novo.");
+ if(owned){
+ const next=JSON.stringify({...avNorm(meuAvatar()),...kit.look});
+ guardar("bnt_avatar",next);
+ if(ler("bnt_avatar")!==next)return paint(false,"Não foi possível salvar o traje.");
+ menu();return paint(false,"Traje equipado. Você pode personalizá-lo no perfil.")
+ }
+ if(!Number.isSafeInteger(m)||m<kit.price)return paint();
+ if(!confirming)return paint(true);
+ const before=ler("bnt_itens"),after=JSON.stringify([...items,kit.id]);
+ guardar("bnt_itens",after);
+ if(ler("bnt_itens")!==after)return paint(false,"Não foi possível salvar. Saldo mantido.");
+ guardar("bnt_moedas",m-kit.price);
+ if(ler("bnt_moedas")!==String(m-kit.price)){guardar("bnt_itens",before);return paint(false,"Compra não concluída. Verifique o armazenamento.")}
+ $("mnMoedas").textContent=m-kit.price;paint(false,"Traje desbloqueado!");SOM.moeda()
+ };
+ }
+ $("shopExit").onclick=()=>panel.close();
+ $("stateStore").onclick=()=>{panel.close();edCat="loja";edSub=edSubs("loja")[0][0];abrirAvatar()};
+ return {open(){paint();panel.showModal();panel.scrollTop=0},colors(){return AV.roupa.map((_,i)=>i).filter(i=>i<8||meusItens().includes(kits[i-8]?.id))}}
+})();
+$("nvLoja").onclick=()=>Boutique.open();
 // BrasHist: partidas entre amigos por código, sem enviar dados pessoais
 let convite=null;
 const chaveDia=()=>Journey.today();
@@ -2525,8 +2602,9 @@ window.BHCloud=(()=>{
  return {refresh(){if(token&&Date.now()>=expires)reset();compare()},dirty(){if(token){compare();note("Houve alterações locais. Salve para atualizar a nuvem.")}}}
 })();
 
+const openShop=location.hash==="#loja";
 const openToday=location.hash==="#hoje";
 const bhInvite=location.hash.match(/^#desafio-(.{1,120})$/i);
 const livePin=location.hash.match(/^#sala-([A-Z2-9]{10})$/);
-if(location.hash)history.replaceState(null,"",location.pathname);BHProfiles.init();menu();if(bhInvite||livePin||openToday)$("splash")?.remove();else abertura();if(openToday)Journey.show();if(bhInvite)FriendsBH.check(bhInvite[1]);if(livePin){$("splash")?.remove();location.hash="duelos";LiveBH.show("Convite recebido. Confirme para entrar.",livePin[1])}
+if(location.hash)history.replaceState(null,"",location.pathname);BHProfiles.init();menu();if(bhInvite||livePin||openToday||openShop)$("splash")?.remove();else abertura();if(openShop)Boutique.open();if(openToday)Journey.show();if(bhInvite)FriendsBH.check(bhInvite[1]);if(livePin){$("splash")?.remove();location.hash="duelos";LiveBH.show("Convite recebido. Confirme para entrar.",livePin[1])}
 </script></body></html>
