@@ -193,7 +193,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 <header class="row"><h2 id="shopTitle">Loja</h2><b id="shopCash"></b><button id="shopExit" aria-label="Fechar loja">✕</button></header>
 <div id="showcase"></div>
 <footer><button id="stateStore">Camisas e óculos dos estados →</button>
-<details><summary>BrasHist Premium · Em estudo</summary><p>A proposta inclui uma coleção de trajes por temporada e molduras exclusivas de perfil. Todos os modos continuariam gratuitos, com as mesmas regras e pontuações.</p>Prévia sem cobrança. Ainda não há assinatura disponível.</details>
+<details id="premiumInfo"><summary>BrasHist Premium · Em estudo</summary><p>A proposta inclui uma coleção de trajes por temporada e molduras exclusivas de perfil. Todos os modos continuariam gratuitos, com as mesmas regras e pontuações.</p>Prévia sem cobrança. Ainda não há assinatura disponível.<button id="premiumVote"></button><small>Preferência apenas neste navegador, sem cadastro.</small></details>
 <small>Use moedas ganhas nas partidas. Seus itens ficam neste perfil e neste navegador.</small></footer>
 </dialog>
 <dialog id="journey" class="bhFriends" aria-labelledby="jrHeading">
@@ -266,7 +266,35 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 <div id="liveLobby"><label for="liveLimit">Limite de jogadores, incluindo você</label><select id="liveLimit"><option value="2">2 jogadores</option><option value="3">3 jogadores</option><option value="4">4 jogadores</option><option value="5">5 jogadores</option><option value="6">6 jogadores</option><option value="7">7 jogadores</option><option value="8">8 jogadores</option><option value="9">9 jogadores</option><option value="10">10 jogadores</option></select><button id="liveCreate">Criar sala privada</button>
 <form id="liveForm"><label for="liveInput">ou use o código do convite</label><input id="liveInput" placeholder="Código da sala" maxlength="16" required autocomplete="off"><button>Entrar na sala</button></form></div>
 <div id="liveInvite" hidden><div id="liveCode"></div><div id="liveQR"></div><button id="liveShare" hidden>Compartilhar convite</button><button id="liveCopy">Copiar link do convite</button></div>
-<div id="liveRoster" class="bhBoard" hidden></div><button id="liveReady" hidden>Estou pronto</button><button id="liveClose">Voltar</button><div id="livePast"></div></dialog><dialog id="bhPanel" aria-labelledby="bhTitle">
+<div id="liveRoster" class="bhBoard" hidden></div><button id="liveReady" hidden>Estou pronto</button><button id="liveClose">Voltar</button><div id="livePast"></div></dialog><style>
+#insight{width:min(94vw,550px);margin:auto;max-height:92dvh;padding:18px;border:1px solid #385977;border-radius:22px;background:linear-gradient(160deg,#123753,#07182e 65%);color:#f4f8ff;font:500 14px/1.45 system-ui;text-align:left;overflow:auto}
+#insight::backdrop{background:#040d1edb}
+#insight header,#insight nav,#insight .metric{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#insight h2,#insight h3{margin:0}#insight h3{font-size:16px;margin:18px 0 7px}
+#insight button,#premiumVote{font:700 14px system-ui;border:1px solid #ffffff36;background:#ffffff0b;color:white;border-radius:12px;min-height:44px;padding:8px 13px;cursor:pointer}
+#insight nav button{flex:1;padding:6px}
+#insight [aria-pressed=true],#boutique #premiumVote[aria-pressed=true]{color:#062f39;background:#7aeacf}
+#insight p,#insight small{color:#bed3e9}#insight small{font-size:12px}
+#insight .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#insight .tiles div{padding:12px;background:#ffffff0a;border:1px solid #ffffff19;border-radius:14px}
+#insight strong{display:block;font-size:25px;color:#ffda86}
+#insight .metric{padding:6px 0;border-bottom:1px solid #ffffff14}
+#insight .metric b{color:#86f0d5;white-space:nowrap}
+#insight .plot{display:flex;gap:4px;align-items:end;height:95px;margin:8px 0}
+#insight .plot span{flex:1;background:#72e3c7;border-radius:4px 4px 1px 1px;min-height:2px}
+#insight summary{cursor:pointer;color:#a7e5ff;padding:9px 0}
+#insight #insCSV,#bhPanel #insOpen{width:100%;margin:12px 0}
+#boutique #premiumVote{display:block;width:100%;margin-top:10px}
+</style>
+<dialog id="insight" aria-labelledby="insTitle">
+<header><h2 id="insTitle">Painel do BrasHist</h2><button id="insClose" aria-label="Fechar painel">✕</button></header>
+<p>Somente os perfis deste navegador · Horário de Brasília</p>
+<nav aria-label="Período"><button data-days="1">Hoje</button><button data-days="7">7 dias</button><button data-days="30">30 dias</button></nav>
+<div id="insData" aria-live="polite"></div>
+<button id="insCSV">Baixar resumo em CSV</button>
+<small>Qualquer pessoa neste navegador pode ver os totais. Nenhum nome ou e-mail é incluído. O painel consulta os últimos 30 dias. Os novos contadores e a preferência Premium ficam neste aparelho, fora das cópias de perfil.</small>
+</dialog>
+<dialog id="bhPanel" aria-labelledby="bhTitle">
 <header><h2 id="bhTitle">Meus perfis</h2><button type="button" id="bhClose" aria-label="Fechar">×</button></header>
 <div id="bhCloudBox" hidden></div>
 <h3>Neste aparelho</h3>
@@ -275,7 +303,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 <form id="bhNew"><input id="bhNick" maxlength="16" placeholder="Novo apelido" aria-label="Novo apelido" required autocomplete="off"><button>Criar perfil</button></form>
 <h3>Cópia do progresso</h3>
 <p>Para mudar de aparelho, leve o arquivo salvo e importe no outro navegador. Cada importação cria um perfil separado.</p>
-<div class="bhActions"><button id="bhOut">Salvar cópia</button><label for="bhIn">Importar cópia<input type="file" id="bhIn" accept=".json,application/json"></label></div>
+<button id="insOpen">Painel de atividade local</button><div class="bhActions"><button id="bhOut">Salvar cópia</button><label for="bhIn">Importar cópia<input type="file" id="bhIn" accept=".json,application/json"></label></div>
 <details id="bhRecovery"><summary>Recuperar versão anterior</summary><p id="bhRecoveryInfo"></p><div id="bhVersions"></div></details>
 <p id="bhNote" role="status"></p></dialog>
 <style>
@@ -1382,11 +1410,11 @@ function edPinta(){const c=avEdit,ids=["edC1","edC2","edC3","edC4"],sc=ids.map(i
   preencherAvs($("avatarTela"));
   $("edC1").querySelectorAll(".edCat").forEach(b=>b.onclick=()=>{edCat=b.dataset.k;edSub=edSubs(edCat)[0][0];vibra(8);ids.slice(1).forEach(id=>$(id).scrollTop=0);edPinta()});
   $("edC2").querySelectorAll(".edSub").forEach(b=>b.onclick=()=>{edSub=b.dataset.k;vibra(8);ids.slice(2).forEach(id=>$(id).scrollTop=0);edPinta()});
-  $("avatarTela").querySelectorAll("[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key;avEdit[k]=k==="estado"?b.dataset.v:+b.dataset.v;if(k==="camisa"||k==="roupa")avEdit.estado="";vibra(10);desenhaEditor()});
+  $("avatarTela").querySelectorAll("[data-key]").forEach(b=>b.onclick=()=>{const k=b.dataset.key;if(k==="estado")Insights.hit("view:"+b.dataset.v);if(k==="oculos"&&+b.dataset.v>=5)Insights.hit("view:lens-"+UFKit.lens(+b.dataset.v));avEdit[k]=k==="estado"?b.dataset.v:+b.dataset.v;if(k==="camisa"||k==="roupa")avEdit.estado="";vibra(10);desenhaEditor()});
   const tira=$("lojaTira");if(tira)tira.onclick=()=>{avEdit.estado="";vibra(10);desenhaEditor()};
   const comp=$("lojaCompra");if(comp)comp.onclick=()=>{const m=moedas(),sel=avEdit.estado;
     if(m<PRECO_CAMISA){comp.textContent=`Faltam 🪙${PRECO_CAMISA-m}`;anima(comp,[{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:300,fill:"none"});vibra(60);return}
-    SOM.moeda();guardar("bnt_moedas",m-PRECO_CAMISA);guardar("bnt_itens",JSON.stringify([...meusItens(),sel]));vibra([30,40,80]);
+    SOM.moeda();guardar("bnt_moedas",m-PRECO_CAMISA);guardar("bnt_itens",JSON.stringify([...meusItens(),sel]));if(meusItens().includes(sel)&&moedas()===m-PRECO_CAMISA)Insights.hit("buy:"+sel,PRECO_CAMISA);vibra([30,40,80]);
     anima($("avGrande"),[{transform:"scale(1)"},{transform:"scale(1.08)"},{transform:"scale(1)"}],{duration:500,fill:"none"});edPinta()}}
 function salvarAvatar(){avEdit.acess=avEdit.chapeu?Math.min(7,avEdit.chapeu+1):(avEdit.oculos?1:0);if(avEdit.estado&&!meusItens().includes(avEdit.estado))avEdit.estado=meuAvatar().estado||"";guardar("bnt_avatar",JSON.stringify(avEdit));const n=$("avNome").value.trim().slice(0,16);if(n)guardar("bnt_nome",n);else guardar("bnt_nome",null);history.back();setTimeout(menu,50)}
 
@@ -2008,7 +2036,7 @@ $("comoJogar").onclick=()=>{$("ajuda").hidden=!$("ajuda").hidden};$("ajudaOk").o
  ${confirming?`<p>Desbloquear por ${kit.price} moedas? Seu saldo ficará em ${balance-kit.price}.</p><div class="row"><button id="shopCancel">Cancelar</button><button class="gold" id="shopAct">Confirmar compra</button></div>`:
  `<button class="gold" id="shopAct" ${wearing||(!owned&&balance<kit.price)?"disabled":""}>${wearing?"Em uso":owned?"Vestir traje":balance<kit.price?"Faltam "+(kit.price-balance)+" moedas":"Desbloquear · 🪙 "+kit.price}</button>`}`;
  $("shopNote").textContent=note;
- $("showcase").querySelectorAll("[data-idx]").forEach(b=>b.onclick=()=>{idx=+b.dataset.idx;paint()});
+ $("showcase").querySelectorAll("[data-idx]").forEach(b=>b.onclick=()=>{idx=+b.dataset.idx;Insights.hit("view:"+kits[idx].id);paint()});
  if(confirming)$("shopCancel").onclick=()=>paint();
  $("shopAct").onclick=()=>{
  if(kit!==kits[idx]||!panel.open)return;
@@ -2027,12 +2055,12 @@ $("comoJogar").onclick=()=>{$("ajuda").hidden=!$("ajuda").hidden};$("ajudaOk").o
  if(ler("bnt_itens")!==after)return paint(false,"Não foi possível salvar. Saldo mantido.");
  guardar("bnt_moedas",m-kit.price);
  if(ler("bnt_moedas")!==String(m-kit.price)){guardar("bnt_itens",before);return paint(false,"Compra não concluída. Verifique o armazenamento.")}
- $("mnMoedas").textContent=m-kit.price;paint(false,"Traje desbloqueado!");SOM.moeda()
+ Insights.hit("buy:"+kit.id,kit.price);$("mnMoedas").textContent=m-kit.price;paint(false,"Traje desbloqueado!");SOM.moeda()
  };
  }
  $("shopExit").onclick=()=>panel.close();
 
- return {open(){paint();panel.showModal();panel.scrollTop=0},colors(){return AV.roupa.map((_,i)=>i).filter(i=>i<8||meusItens().includes(kits[i-8]?.id))}}
+ return {open(){Insights.hit("shop");paint();panel.showModal();panel.scrollTop=0},colors(){return AV.roupa.map((_,i)=>i).filter(i=>i<8||meusItens().includes(kits[i-8]?.id))}}
 })();
 $("nvLoja").onclick=()=>Boutique.open();
 // BrasHist: partidas entre amigos por código, sem enviar dados pessoais
@@ -2108,6 +2136,7 @@ const Journey=(()=>{
  }
  function begin(){started=today();first=null;return pick(started)}
  function grant(){
+   Insights.hit("game:"+modoJogo);
    const daily=modoJogo==="daily",day=daily?started:today(),records=log(),awards=[];
    const days=diasJog();if(!days.includes(day))guardar("bnt_dias",JSON.stringify(days.concat(day).sort().slice(-1500)));
    let bonus=0;
@@ -2680,28 +2709,120 @@ const Regional=(()=>{
      if(ler("bnt_itens")!==after)return paint("Não foi possível salvar. Saldo mantido.");
      guardar("bnt_moedas",m-p);
      if(ler("bnt_moedas")!==String(m-p)){guardar("bnt_itens",before);return paint("Falha ao salvar a compra.")}
-     SOM.moeda()
+     Insights.hit("buy:"+shirt.value,p);SOM.moeda()
    }
    const value=JSON.stringify(look(only));guardar("bnt_avatar",value);
    if(ler("bnt_avatar")!==value)return paint("Não foi possível vestir o item. Confira o armazenamento do navegador.");
    menu();room.close()
  }
- shirt.onchange=lens.onchange=()=>paint();
+ shirt.onchange=()=>{if(shirt.value)Insights.hit("view:"+shirt.value);paint()};lens.onchange=()=>{if(lens.value&&lens.value!=="keep")Insights.hit("view:lens-"+lens.value);paint()};
  $("ufExit").onclick=()=>room.close();
  room.onclose=()=>$("ufFigure").replaceChildren();
  $("ufWear").onclick=()=>save(false);$("ufGlasses").onclick=()=>save(true);
  return {open(){
    const c=avNorm(meuAvatar());shirt.value=c.estado||"PA";lens.value=UFKit.lens(c.oculos)||shirt.value;
-   room.showModal();paint();room.scrollTop=0
+   Insights.hit("shop");room.showModal();paint();room.scrollTop=0
  }}
 })();
 $("stateStore").onclick=()=>{$("boutique").close();if(typeof UFKit!=="undefined")Regional.open();else{edCat="loja";edSub="reg:Norte";abrirAvatar()}};
+const Insights=(()=>{
+ const modes={solo:"Rápida",daily:"Desafio diário",duelo:"Duelo",live:"Sala ao vivo",amigo:"Entre amigos",trilha:"Trilha",extra:"Extra"};
+ const items={"look-corte":"Gala imperial","look-sertao":"Caminhos do sertão","look-letras":"Redação de jornal"};
+ ESTADOS.forEach(([uf,name])=>{items[uf]="Camisa · "+name;items["lens-"+uf]="Óculos · "+name});
+ const offset=(d,n)=>new Date(Date.parse(d+"T00:00:00Z")+86400000*n).toISOString().slice(0,10);
+ const key=id=>"bh.insight.v1."+(id||"guest"),current=BHProfiles.current;
+ const get=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
+ let failed=false,span=7,exportRows=[];
+ function load(id){
+   const all=get(key(id),{}),d=Journey.today(),min=offset(d,-29);
+   if(!all||typeof all!=="object"||Array.isArray(all))return {};
+   for(const day of Object.keys(all))if(day<min||day>d||!all[day]||typeof all[day]!=="object")delete all[day];
+   return all
+ }
+ function hit(event,coins=0){
+   try{
+     const all=load(current),d=Journey.today(),row=all[d]??={};
+     if(coins)row.spent=(+row.spent||0)+coins;
+     row[event]=(+row[event]||0)+1;
+     localStorage.setItem(key(current),JSON.stringify(all))
+   }catch{failed=true}
+ }
+ const voted=()=>get(key(current)+".vote",false)===true;
+ function voteText(){
+   $("premiumVote").setAttribute("aria-pressed",String(voted()));
+   $("premiumVote").textContent=voted()?"✓ Tenho interesse · Desmarcar":"Tenho interesse no Premium"
+ }
+ function summary(n){
+   const now=Journey.today(),dates=Array.from({length:n},(_,i)=>offset(now,i+1-n)),y=offset(now,-1);
+   const s={dates,active:0,yesterday:0,returned:0,shop:0,premium:0,votes:0,games:0,coins:0,bought:0,byDay:dates.map(()=>0),counts:{},history:dates.map(()=>0)};
+   for(const id of new Set(["",...BHProfiles.slots(),current])){
+     const a=load(id);let days=[];
+     try{days=JSON.parse(BHProfiles.get("bnt_dias",id)||"[]");if(!Array.isArray(days))days=[]}catch{}
+     let active=false,shop=false,premium=false;
+     dates.forEach((d,i)=>{
+       const row=a[d]||{};
+       if(days.includes(d)){active=true;s.history[i]++}
+       if(Number.isSafeInteger(row.spent))s.coins+=row.spent;if(row.shop)shop=true;if(row.premium)premium=true;
+       for(const [k,v] of Object.entries(row)){
+         if(!Number.isSafeInteger(v)||v<1||!/^(game|view|buy):[a-zA-Z-]+$/.test(k))continue;
+         s.counts[k]=(s.counts[k]||0)+v;
+         if(k.startsWith("game:")){s.games+=v;s.byDay[i]+=v;active=true}
+         if(k.startsWith("buy:")){s.bought+=v;}
+       }
+     });
+     if(active)s.active++;if(shop)s.shop++;if(premium)s.premium++;
+     if(get(key(id)+".vote",false)===true)s.votes++;
+     if(days.includes(y)){s.yesterday++;if(days.includes(now))s.returned++}
+   }
+   return s
+ }
+ function render(){
+   const s=summary(span),fmt=d=>d.slice(8)+"/"+d.slice(5,7),max=Math.max(1,...s.byDay);
+   const ret=s.yesterday?Math.round(100*s.returned/s.yesterday)+"%":"—";
+   const tiles=[["Perfis ativos",s.active],["Partidas concluídas",s.games],["Perfis que abriram a loja",s.shop],["Itens comprados",s.bought]];
+   const detail=[["Retornaram hoje",s.returned+" de "+s.yesterday],["Moedas gastas",s.coins],["Abriram o Premium",s.premium],["Interesse marcado agora",s.votes]];
+   const row=([k,v])=>`<div class="metric"><span>${k}</span><b>${v}</b></div>`;
+   const list=(prefix,labels)=>Object.entries(labels).map(([k,label])=>[label,s.counts[prefix+":"+k]||0]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
+   const games=list("game",modes),views=list("view",items),sales=list("buy",items);
+   const rank=(title,arr)=>`<h3>${title}</h3>${arr.length?arr.slice(0,5).map(row).join(""):"<small>Sem registros neste período.</small>"}`;
+   $("insight").querySelectorAll("[data-days]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.days===span)));
+   $("insData").innerHTML=`
+   ${failed?"<p>Falha ao gravar neste navegador. Os totais podem estar incompletos.</p>":""}
+   <div class="tiles">${tiles.map(([k,v])=>`<div><strong>${v}</strong>${k}</div>`).join("")}</div>
+   <small>Ativos incluem o histórico de dias jogados. Partidas, loja e compras são contadas desde a atualização.</small>
+   <h3>Partidas por dia · ${fmt(s.dates[0])} a ${fmt(s.dates.at(-1))}</h3>
+   ${s.games?`<div class="plot" aria-hidden="true">${s.byDay.map((v,i)=>`<span title="${fmt(s.dates[i])} · ${v}" style="height:${v/max*100}%;opacity:${v?1:.2}"></span>`).join("")}</div>`:"<p>Conclua uma partida para iniciar o gráfico.</p>"}
+   <details><summary>Ver valores diários</summary>${s.dates.map((d,i)=>row([fmt(d),s.byDay[i]+" partidas · "+s.history[i]+" ativos"])).join("")}</details>
+   <h3>Retorno de ontem para hoje · ${ret}</h3>${row(detail[0])}
+   <small>Entre os perfis que jogaram ontem, quantos voltaram hoje. Este indicador é fixo.</small>
+   ${rank("Partidas por modo",games)}
+   ${rank("Itens mais experimentados",views)}
+   <small>Conta seleções manuais. Uma pessoa pode experimentar vários itens.</small>
+   ${rank("Compras com moedas",sales)}${row(detail[1])}
+   <h3>Premium</h3>${detail.slice(2).map(row).join("")}
+   <small>Aberturas por perfil no período. O interesse mostra todas as marcações atuais, sem cobrança.</small>`;
+   exportRows=[["Grupo","Indicador","Valor"],...tiles.concat(detail).map(r=>["Resumo",...r]),...s.dates.map((d,i)=>["Partidas",d,s.byDay[i]]),...s.dates.map((d,i)=>["Perfis por dia",d,s.history[i]]),...[[games,"Modo"],[views,"Experimentos"],[sales,"Compras"]].flatMap(([arr,k])=>arr.map(r=>[k,...r]))]
+ }
+ function open(){render();$("insight").showModal();$("insight").scrollTop=0}
+ $("insight").querySelectorAll("[data-days]").forEach(b=>b.onclick=()=>{span=+b.dataset.days;render()});
+ $("insOpen").onclick=()=>{$("bhPanel").close();open()};
+ $("insClose").onclick=()=>$("insight").close();
+ $("insCSV").onclick=()=>{
+   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+exportRows.map(r=>r.join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}));
+   a.download="BrasHist-"+Journey.today()+"-"+span+"d.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ };
+ $("premiumInfo").ontoggle=()=>{if($("premiumInfo").open)hit("premium")};
+ $("premiumVote").onclick=()=>{try{localStorage.setItem(key(current)+".vote",String(!voted()));voteText()}catch{$("premiumVote").textContent="Falha ao salvar neste navegador"}};
+ voteText();
+ return {open,hit}
+})();
+const openInsights=location.hash==="#painel";
 const openRegional=location.hash==="#estados";
 const openShop=location.hash==="#loja";
 const openToday=location.hash==="#hoje";
 const bhInvite=location.hash.match(/^#desafio-(.{1,120})$/i);
 const livePin=location.hash.match(/^#sala-([A-Z2-9]{10})$/);
-if(location.hash)history.replaceState(null,"",location.pathname);BHProfiles.init();function startBH(){menu();if(openRegional||bhInvite||livePin||openToday||openShop)$("splash")?.remove();else abertura();if(openRegional&&typeof UFKit!=="undefined")Regional.open();if(openShop)Boutique.open();if(openToday)Journey.show();if(bhInvite)FriendsBH.check(bhInvite[1]);if(livePin){$("splash")?.remove();location.hash="duelos";LiveBH.show("Convite recebido. Confirme para entrar.",livePin[1])}
+if(location.hash)history.replaceState(null,"",location.pathname);BHProfiles.init();function startBH(){menu();if(openInsights||openRegional||bhInvite||livePin||openToday||openShop)$("splash")?.remove();else abertura();if(openInsights)Insights.open();if(openRegional&&typeof UFKit!=="undefined")Regional.open();if(openShop)Boutique.open();if(openToday)Journey.show();if(bhInvite)FriendsBH.check(bhInvite[1]);if(livePin){$("splash")?.remove();location.hash="duelos";LiveBH.show("Convite recebido. Confirme para entrar.",livePin[1])}
 }
 if(typeof UFKit!=="undefined")UFKit.ready.then(startBH);else startBH();
 </script></body></html>
