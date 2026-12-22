@@ -88,6 +88,11 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 .muDetArte .ia{filter:drop-shadow(0 7px 3px #12092e99) drop-shadow(0 0 9px #fff4);margin-bottom:12px}
 .muCard.on{box-shadow:inset 0 0 0 3px #ffffff20, inset 0 -22px 36px #0a051e88,0 4px var(--rd)}
 @media(max-width:365px){.muGrade{grid-template-columns:repeat(2,1fr)}}
+</style><style>
+#brKit{font:900 italic 14px system-ui;text-transform:uppercase;background:linear-gradient(145deg,#fff139,#a3ed26);color:#101631;width:76px}
+#avatarTela .edTopo{gap:7px}#avatarTela .edBtn:not(#brKit){width:43px}
+#avatarTela #avGrande.a3{height:min(44vh,102vw,440px);width:min(31.43vh,72.86vw,314px);margin:6px auto}
+#avatarTela .edDica{margin:3px auto 6px}
 </style></head><body>
 <div id="splash" class="splash" aria-label="BrasHist">
   <div class="fotoCard" id="spFoto"><div class="fotoImg"><img id="spImg" alt="Construção do Congresso Nacional, Brasília, 1959"></div><div class="fotoLeg">Brasília · 1959</div></div>
@@ -499,7 +504,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 </section>
 <div id="viewer" hidden><button class="btn sec" id="fechar">✕ Fechar</button><img id="vimg" alt="Imagem ampliada"></div>
 <section id="avatarTela" hidden>
-  <div class="edTopo"><button class="edBtn" id="avVoltar" aria-label="Voltar">&#8592;</button><span class="edMoedas" id="avSaldo"></span><button class="edBtn" id="avSorte" aria-label="Aleatório">🎲</button><button class="edBtn ok" id="avSalvar" aria-label="Salvar">&#10003;</button></div>
+  <div class="edTopo"><button class="edBtn" id="avVoltar" aria-label="Voltar">&#8592;</button><span class="edMoedas" id="avSaldo"></span><button class="edBtn" id="brKit" aria-label="Aplicar visual Brasil">Brasil</button><button class="edBtn" id="avSorte" aria-label="Aleatório">🎲</button><button class="edBtn ok" id="avSalvar" aria-label="Salvar">&#10003;</button></div>
   <div id="avGrande"></div><div class="edDica">arraste para girar</div>
   <input id="avNome" class="campoNome edNome" maxlength="16" placeholder="Seu nome no jogo" autocomplete="off">
   <div class="edPainel"><div class="edCol c1" id="edC1"></div><div class="edCol c2" id="edC2"></div><div class="edCol c3" id="edC3"></div><div class="edCol c4" id="edC4"></div></div>
@@ -511,7 +516,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 <script src="https://cdn.jsdelivr.net/npm/ol@10.3.1/dist/ol.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script src="som.js?v=1"></script><script src="itens.js?v=2"></script>
-<script src="avatar3d.js?v=9"></script>
+<script src="avatar3d.js?v=10"></script>
 <script>
 "use strict";
 if(typeof A3D==="undefined")window.A3D={ok:false};if(typeof SOM==="undefined")window.SOM=new Proxy({estado:()=>({musica:false,efeitos:false})},{get:(o,k)=>o[k]||(()=>{})});if(typeof avNorm!=="function")window.avNorm=c=>({...c});
@@ -804,7 +809,8 @@ function ligarArrasto(el){let x0=null,g0=0;
   el.addEventListener("pointermove",e=>{if(x0!=null)el._giro=Math.max(-.7,Math.min(.7,g0+(e.clientX-x0)/220))});
   const solta=()=>{x0=null;const v=()=>{el._giro*=.88;if(Math.abs(el._giro)>.01&&x0==null)requestAnimationFrame(v);else if(x0==null)el._giro=0};v()};
   el.addEventListener("pointerup",solta);el.addEventListener("pointercancel",solta)}
-function meuAvatar(){try{return{...AV_PADRAO,...JSON.parse(ler("bnt_avatar")||"{}")}}catch(e){return{...AV_PADRAO}}}
+const BR_KIT={...AV_PADRAO,pele:2,corCab:0,cabelo:1,oculos:3,camisa:6,corCalca:3,sapato:3,corSapato:1,chapeu:0};
+function meuAvatar(){try{if(!ler("bnt_avatar"))return {...BR_KIT};return{...AV_PADRAO,...JSON.parse(ler("bnt_avatar")||"{}")}}catch(e){return{...AV_PADRAO}}}
 const meuNome=()=>ler("bnt_nome")||"Você";
 function hashTxt(s){let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))%2147483647;return h}
 function avatarBot(nome){const r=rng(hashTxt(nome)),i=n=>Math.floor(r()*n),fem=/a$/i.test(nome.split(" ")[0]);
@@ -845,7 +851,7 @@ function edItens(k){const c=avEdit,L=(key,lista,f,nada)=>lista.map((n,i)=>({key,
     case "fundo":return AV.fundo.map((f,i)=>({key:"fundo",v:i,sw:`radial-gradient(circle at 50% 38%,${tom(f,1.45)},${tom(f,.6)} 78%)`}))}}
 function edCores(k){const c=avEdit;
   if(k==="cabelo"||k==="barba")return AV.corCab.map((_,j)=>({key:"corCab",v:j,html:edT({...c,corCab:j,chapeu:0,oculos:0,cabelo:k==="barba"?0:c.cabelo,barba:k==="barba"?(c.barba||2):0},"cab")}));
-  if(k==="camisa")return AV.roupa.map((_,j)=>({key:"roupa",v:j,html:edT({...c,roupa:j,estado:""},"tronco")}));
+  if(k==="camisa"&&c.camisa===6&&!c.estado)return [];if(k==="camisa")return AV.roupa.map((_,j)=>({key:"roupa",v:j,html:edT({...c,roupa:j,estado:""},"tronco")}));
   if(k==="calca")return AVX.corCalca.map((_,j)=>({key:"corCalca",v:j,html:edT({...c,corCalca:j},"pernas")}));
   if(k==="sapato")return AVX.corSapato.map((_,j)=>({key:"corSapato",v:j,html:edT({...c,corSapato:j},"pes")}));
   return null}
@@ -1460,6 +1466,7 @@ $("dlJogar").onclick=()=>iniciar("duelo");$("dlVoltar").onclick=()=>{if(location
 $("dlInfo").onclick=dlInfo;$("dlHist").onclick=dlHistorico;$("dlModal").onclick=e=>{if(e.target.id==="dlModal")$("dlModal").hidden=true};$("denovo").onclick=()=>{if(modoJogo==="trilha"&&trProxJogo){trUF=trProxJogo;trProxJogo=null}iniciar()};
 $("voltar").onclick=()=>{if(location.hash)history.back();else menu()};
 addEventListener("hashchange",()=>{const h=location.hash;if(h!=="#zoom")$("viewer").hidden=true;if(h!=="#mapa")$("mapaModal").hidden=true;if(h==="#trilha"){abrirTrilha();return}if(h==="#duelos"){abrirDuelos();return}if(!h&&($("menu").hidden||!$("oponente").hidden))menu()});
+$("brKit").onclick=()=>{avEdit=avNorm({...BR_KIT});edCat="corpo";edSub="camisa";desenhaEditor();vibra(12)};
 $("perfil").onclick=abrirAvatar;$("avSorte").onclick=()=>{const r=n=>Math.floor(Math.random()*n);avEdit=avNorm({...avatarAleatorio(),cabelo:r(8),barba:r(4),camisa:r(6),calca:r(4),corCalca:r(8),sapato:r(4),corSapato:r(7),chapeu:Math.random()<.4?1+r(8):0,oculos:Math.random()<.3?1+r(4):0});vibra(15);desenhaEditor()};$("avVoltar").onclick=()=>history.back();$("avSalvar").onclick=salvarAvatar;
 $("comoJogar").onclick=()=>{$("ajuda").hidden=!$("ajuda").hidden};$("ajudaOk").onclick=()=>{$("ajuda").hidden=true};$("tgMusica").onclick=()=>{SOM.ligarMusica(!SOM.estado().musica);pintaSom()};$("tgEfeitos").onclick=()=>{SOM.ligarEfeitos(!SOM.estado().efeitos);pintaSom()};$("mnSom").onclick=()=>{const e=SOM.estado(),v=!(e.musica||e.efeitos);SOM.ligarMusica(v);SOM.ligarEfeitos(v);pintaSom()};$("nvAjuda").onclick=()=>$("comoJogar").click();$("nvDuelo").onclick=()=>$("duelar").click();$("nvLoja").onclick=()=>{edCat="loja";edSub=edSubs("loja")[0][0];abrirAvatar()};
 // BrasHist: partidas entre amigos por código, sem enviar dados pessoais
