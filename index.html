@@ -93,7 +93,44 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 #avatarTela .edTopo{gap:7px}#avatarTela .edBtn:not(#brKit){width:43px}
 #avatarTela #avGrande.a3{height:min(44vh,102vw,440px);width:min(31.43vh,72.86vw,314px);margin:6px auto}
 #avatarTela .edDica{margin:3px auto 6px}
-</style></head><body>
+</style></head><body><dialog id="bhPanel" aria-labelledby="bhTitle">
+<header><h2 id="bhTitle">Meus perfis</h2><button type="button" id="bhClose" aria-label="Fechar">×</button></header>
+<div id="bhCloudBox" hidden></div>
+<h3>Neste aparelho</h3>
+<p>Os perfis locais são acessíveis a quem usa este navegador. Use um apelido e faça uma cópia antes de limpar os dados.</p>
+<div id="bhList"></div>
+<form id="bhNew"><input id="bhNick" maxlength="16" placeholder="Novo apelido" aria-label="Novo apelido" required autocomplete="off"><button>Criar perfil</button></form>
+<h3>Cópia do progresso</h3>
+<p>Para mudar de aparelho, leve o arquivo salvo e importe no outro navegador. Cada importação cria um perfil separado.</p>
+<div class="bhActions"><button id="bhOut">Salvar cópia</button><label for="bhIn">Importar cópia<input type="file" id="bhIn" accept=".json,application/json"></label></div>
+<p id="bhNote" role="status"></p></dialog>
+<style>
+#menu #bhAccount{font:750 .83rem system-ui;display:flex;width:auto;gap:5px;padding:0 10px;color:#a8ffdf}
+#menu #bhAccount svg{width:17px}
+@media(max-width:410px){#menu #bhAccount span{display:none}#menu #bhAccount{width:40px;padding:0;justify-content:center}.atlasTop{gap:5px}}
+@media(max-width:340px){#menu .mnMarca{font-size:1.16rem;gap:2px}}
+#bhPanel:not([open]){display:none}#bhPanel{position:fixed;inset:0;height:fit-content;z-index:1950;margin:auto;width:min(440px,95vw);max-height:88vh;border:1px solid #396789;border-radius:24px;background:linear-gradient(145deg,#143755,#08192f);padding:20px;color:#f4fbff;text-align:left;font:500 15px system-ui;box-shadow:0 20px 70px #02081880}
+#bhPanel::backdrop{background:#020c1dd9}
+#bhPanel header,#bhPanel form,.bhActions{display:flex;align-items:center;gap:8px}
+#bhPanel header{justify-content:space-between}
+#bhPanel h2{font-size:23px;margin:0;letter-spacing:-.5px}
+#bhPanel h3{font-size:16px;color:#77ffcf;margin:19px 0 6px}
+#bhPanel p{line-height:1.48;color:#c5d8e9;font-size:13px;margin:6px 0 13px}
+#bhPanel button,#bhPanel label,#bhPanel input{font:750 14px system-ui;border-radius:12px;border:1px solid #3d607b;background:#102844;color:white;padding:11px;cursor:pointer;min-height:44px}
+#bhPanel #bhClose{padding:0;width:44px;font-size:24px}
+#bhPanel input{flex:1;min-width:0;background:#061932;font-weight:500;cursor:text}
+#bhPanel input::placeholder{color:#a0bbd3}
+#bhPanel form button,#bhPanel #bhOut{background:#6cebc1;border-color:#6cebc1;color:#0c3040}
+#bhPanel .bhActions>*{flex:1;text-align:center}
+#bhPanel label{position:relative;overflow:hidden}
+#bhPanel #bhIn{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+#bhPanel label:focus-within{outline:2px solid #fff}
+#bhList{max-height:27vh;overflow:auto;margin-bottom:10px}
+#bhList button{width:100%;display:block;text-align:left;margin-bottom:6px;overflow-wrap:anywhere}
+#bhList button:disabled{border-color:#5ef3ca;color:#70ffdc;background:#114348;opacity:1}
+#bhList small{display:block;color:#c6d9ec;font:500 12px system-ui;margin-top:3px}
+#bhPanel #bhNote{color:#ffdc90;margin-bottom:0}
+</style>
 <div id="splash" class="splash" aria-label="BrasHist">
   <div class="fotoCard" id="spFoto"><div class="fotoImg"><img id="spImg" alt="Construção do Congresso Nacional, Brasília, 1959"></div><div class="fotoLeg">Brasília · 1959</div></div>
   <svg id="spMapa" class="spSvg" viewBox="0 0 300 300" aria-hidden="true"></svg>
@@ -104,7 +141,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 <div id="contagem" class="contagem" hidden><div class="ctRod" id="ctRod"></div><div class="ctNum" id="ctNum"></div></div>
 <main>
 
-<section id="menu"><div class="mnWrap"><header class="atlasTop"><div class="mnMarca"><svg aria-hidden="true" width="38" height="42" viewBox="0 0 40 44"><path fill="#ffcc65" d="M20 43C17 38 2 28 2 19a18 18 0 1 1 36 0c0 9-15 19-18 24"/><circle cx="20" cy="19" r="13" fill="#0a2136"/><path fill="#62f5ca" d="M28 10l-5 12-11 6 5-12Z"/><path fill="#fff" d="M28 10l-5 12-6-6Z"/></svg><div>Bras<span>Hist</span></div></div><button class="mnGear" id="comoJogar" aria-label="Como jogar"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9a3 3 0 1 1 5 2.3c-1.6 1.2-2 1.2-2 3M12 17v.2"/></svg></button><button class="mnGear mnSom" id="mnSom" aria-label="Som"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button></header>
+<section id="menu"><div class="mnWrap"><header class="atlasTop"><div class="mnMarca"><svg aria-hidden="true" width="38" height="42" viewBox="0 0 40 44"><path fill="#ffcc65" d="M20 43C17 38 2 28 2 19a18 18 0 1 1 36 0c0 9-15 19-18 24"/><circle cx="20" cy="19" r="13" fill="#0a2136"/><path fill="#62f5ca" d="M28 10l-5 12-11 6 5-12Z"/><path fill="#fff" d="M28 10l-5 12-6-6Z"/></svg><div>Bras<span>Hist</span></div></div><button class="mnGear" id="bhAccount" aria-label="Meus perfis" title="Meus perfis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/></svg><span>Perfis</span></button><button class="mnGear" id="comoJogar" aria-label="Como jogar"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9a3 3 0 1 1 5 2.3c-1.6 1.2-2 1.2-2 3M12 17v.2"/></svg></button><button class="mnGear mnSom" id="mnSom" aria-label="Som"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button></header>
   <div class="mnPalco"><div class="mnFundo" id="mnFundo" aria-hidden="true"></div><svg class="atlasRing" aria-hidden="true" viewBox="0 0 400 400" fill="none"><g stroke="currentColor" opacity=".48"><circle cx="200" cy="200" r="184"/><circle cx="200" cy="200" r="160" stroke-dasharray="2 6"/><g class="atlasTicks"><path transform="rotate(0 200 200)" d="M200 22v15"/><path transform="rotate(5 200 200)" d="M200 22v4"/><path transform="rotate(10 200 200)" d="M200 22v4"/><path transform="rotate(15 200 200)" d="M200 22v8"/><path transform="rotate(20 200 200)" d="M200 22v4"/><path transform="rotate(25 200 200)" d="M200 22v4"/><path transform="rotate(30 200 200)" d="M200 22v8"/><path transform="rotate(35 200 200)" d="M200 22v4"/><path transform="rotate(40 200 200)" d="M200 22v4"/><path transform="rotate(45 200 200)" d="M200 22v15"/><path transform="rotate(50 200 200)" d="M200 22v4"/><path transform="rotate(55 200 200)" d="M200 22v4"/><path transform="rotate(60 200 200)" d="M200 22v8"/><path transform="rotate(65 200 200)" d="M200 22v4"/><path transform="rotate(70 200 200)" d="M200 22v4"/><path transform="rotate(75 200 200)" d="M200 22v8"/><path transform="rotate(80 200 200)" d="M200 22v4"/><path transform="rotate(85 200 200)" d="M200 22v4"/><path transform="rotate(90 200 200)" d="M200 22v15"/><path transform="rotate(95 200 200)" d="M200 22v4"/><path transform="rotate(100 200 200)" d="M200 22v4"/><path transform="rotate(105 200 200)" d="M200 22v8"/><path transform="rotate(110 200 200)" d="M200 22v4"/><path transform="rotate(115 200 200)" d="M200 22v4"/><path transform="rotate(120 200 200)" d="M200 22v8"/><path transform="rotate(125 200 200)" d="M200 22v4"/><path transform="rotate(130 200 200)" d="M200 22v4"/><path transform="rotate(135 200 200)" d="M200 22v15"/><path transform="rotate(140 200 200)" d="M200 22v4"/><path transform="rotate(145 200 200)" d="M200 22v4"/><path transform="rotate(150 200 200)" d="M200 22v8"/><path transform="rotate(155 200 200)" d="M200 22v4"/><path transform="rotate(160 200 200)" d="M200 22v4"/><path transform="rotate(165 200 200)" d="M200 22v8"/><path transform="rotate(170 200 200)" d="M200 22v4"/><path transform="rotate(175 200 200)" d="M200 22v4"/><path transform="rotate(180 200 200)" d="M200 22v15"/><path transform="rotate(185 200 200)" d="M200 22v4"/><path transform="rotate(190 200 200)" d="M200 22v4"/><path transform="rotate(195 200 200)" d="M200 22v8"/><path transform="rotate(200 200 200)" d="M200 22v4"/><path transform="rotate(205 200 200)" d="M200 22v4"/><path transform="rotate(210 200 200)" d="M200 22v8"/><path transform="rotate(215 200 200)" d="M200 22v4"/><path transform="rotate(220 200 200)" d="M200 22v4"/><path transform="rotate(225 200 200)" d="M200 22v15"/><path transform="rotate(230 200 200)" d="M200 22v4"/><path transform="rotate(235 200 200)" d="M200 22v4"/><path transform="rotate(240 200 200)" d="M200 22v8"/><path transform="rotate(245 200 200)" d="M200 22v4"/><path transform="rotate(250 200 200)" d="M200 22v4"/><path transform="rotate(255 200 200)" d="M200 22v8"/><path transform="rotate(260 200 200)" d="M200 22v4"/><path transform="rotate(265 200 200)" d="M200 22v4"/><path transform="rotate(270 200 200)" d="M200 22v15"/><path transform="rotate(275 200 200)" d="M200 22v4"/><path transform="rotate(280 200 200)" d="M200 22v4"/><path transform="rotate(285 200 200)" d="M200 22v8"/><path transform="rotate(290 200 200)" d="M200 22v4"/><path transform="rotate(295 200 200)" d="M200 22v4"/><path transform="rotate(300 200 200)" d="M200 22v8"/><path transform="rotate(305 200 200)" d="M200 22v4"/><path transform="rotate(310 200 200)" d="M200 22v4"/><path transform="rotate(315 200 200)" d="M200 22v15"/><path transform="rotate(320 200 200)" d="M200 22v4"/><path transform="rotate(325 200 200)" d="M200 22v4"/><path transform="rotate(330 200 200)" d="M200 22v8"/><path transform="rotate(335 200 200)" d="M200 22v4"/><path transform="rotate(340 200 200)" d="M200 22v4"/><path transform="rotate(345 200 200)" d="M200 22v8"/><path transform="rotate(350 200 200)" d="M200 22v4"/><path transform="rotate(355 200 200)" d="M200 22v4"/></g></g><path stroke="#ffe093" stroke-width="1.6" stroke-dasharray="4 6" d="M-20 313 Q87 126 189 211T423 99" opacity=".85"/><g fill="#ffda79"><path d="M51 177l3 10 10 3-10 3-3 10-3-10-10-3 10-3zM327 94l2 8 8 2-8 2-2 8-2-8-8-2 8-2z"/><circle cx="318" cy="234" r="4"/></g></svg><canvas id="palco" aria-label="Seu avatar sobre o globo. Toque para acenar ou arraste para girar"></canvas><canvas id="globo" hidden aria-label="Globo com marcos da história do Brasil"></canvas><div class="marco" id="marco" hidden></div></div>
   <div class="mnCard"><div class="mnL1"><span class="mnFlag">🇧🇷</span><b id="perfilNome">Você</b><span class="mnTag" id="mnTitulo">TURISTA DO TEMPO</span></div>
     <div class="mnL2"><span class="mnMoedas" id="mnMoedas">0</span><div class="mnXp"><div class="mnXpT">XP <span id="nivelTxt"></span></div><div class="mnBar"><i id="mnBarra"></i></div></div></div></div>
@@ -621,10 +658,88 @@ const CAPITAIS=[["Rio Branco",-67.81,-9.97],["Maceió",-35.74,-9.67],["Macapá",
 const EVENTOS={"A Primeira Missa no Brasil":[1500,"Primeira missa no Brasil"],"Batalha dos Guararapes":[1648,"Primeira Batalha dos Guararapes"],"Independência ou Morte":[1822,"Independência do Brasil"],"Tiradentes Esquartejado":[1792,"Execução de Tiradentes"],"Vista do Largo do Palácio no dia da aclamação de D. João VI":[1818,"Aclamação de D. João VI"]};
 const DIF={facil:{nome:"Fácil",fator:1},normal:{nome:"Normal",fator:2},dificil:{nome:"Difícil",fator:3}};
 let RODADAS=5;
-const guardar=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const ler=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+// Perfil original preservado nas chaves legadas. Demais perfis usam espaços independentes.
+const BHProfiles=(()=>{
+ const fields="bnt_xp bnt_nivel bnt_seq bnt_ultop bnt_moedas bnt_itens bnt_avatar bnt_nome bnt_vistas bnt_dliga bnt_trilha bnt_liga bnt_recorde bnt_vit bnt_der bnt_dias bh_dia bh_medalhas".split(" ");
+ const read=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+ const activeKey="bh.active.v1",listKey="bh.local.v1";
+ function slots(){try{return JSON.parse(read(listKey)||"[]").filter(x=>/^p[0-9a-z]+$/.test(x))}catch{return []}}
+ const current=slots().includes(read(activeKey))?read(activeKey):"";
+ const key=(id,k)=>id?"bh."+id+"."+k:k;
+ const get=(k,id=current)=>read(key(id,k));
+ function snapshot(id=current){const out={};for(const k of fields){const v=get(k,id);if(v!=null)out[k]=v}return out}
+ function set(k,v){if(!fields.includes(k))return;
+   try{const path=key(current,k);if(v===null)localStorage.removeItem(path);else localStorage.setItem(path,String(v));
+    window.BHCloud?.dirty?.()
+   }catch{$("bhAccount").textContent="Falha ao salvar";$("bhAccount").title="Espaço insuficiente neste aparelho"}}
+ const label=id=>get("bnt_nome",id)||(id?"Jogador":"Visitante original");
+ const stats=d=>(+d.bnt_xp||0)+" XP · "+(d.bnt_moedas==null?500:+d.bnt_moedas)+" moedas · recorde "+(+d.bnt_recorde||0);
+ function validate(data){
+   const fail=()=>{throw Error("Cópia inválida ou incompatível com o BrasHist.")};
+   if(!data||typeof data!=="object"||Array.isArray(data))fail();
+   const out={};
+   for(const k of fields){
+     const s=data[k];if(s==null)continue;
+     if(typeof s!=="string"||s.length>450000)fail();
+     if(["bnt_nome","bnt_ultop","bh_dia"].includes(k)){if(s.length>80||/[<>]/.test(s))fail()}
+     else if(["bnt_itens","bnt_dias","bnt_vistas","bh_medalhas"].includes(k)){
+       const arr=JSON.parse(s);if(!Array.isArray(arr)||arr.length>1500||arr.some(v=>typeof v!=="string"||v.length>1500||/[<>]/.test(v)))fail();
+     }else if(["bnt_dliga","bnt_avatar","bnt_trilha","bnt_liga"].includes(k)){
+       const obj=JSON.parse(s);if(!obj||typeof obj!=="object"||Array.isArray(obj))fail();
+       function check(q,depth){
+         if(depth>6)fail();
+         if(typeof q==="string"&&(/[<>"&]/.test(q)||q.length>100))fail();
+         if(q&&typeof q==="object")for(const [name,value] of Object.entries(q)){if(!/^[a-zA-Z0-9_]+$/.test(name)||["constructor","__proto__","prototype"].includes(name))fail();check(value,depth+1)}
+       }check(obj,0);
+       if(k==="bnt_avatar"&&Object.entries(obj).some(([a,b])=>a==="estado"?!/^(?:[A-Z]{2})?$/.test(b):!Number.isInteger(b)||b<0||b>128))fail();
+       if(k==="bnt_trilha"&&(!Array.isArray(obj.feitos)||obj.feitos.some(uf=>!TRILHA.includes(uf))))fail();
+       if(k==="bnt_dliga"&&obj.res&&(!Number.isInteger(obj.res.de)||!LIGAS[obj.res.de]||!Number.isInteger(obj.res.para)||!LIGAS[obj.res.para]))fail();if(k==="bnt_dliga"&&(!Number.isInteger(obj.nv)||obj.nv<0||obj.nv>=LIGAS.length||!Array.isArray(obj.hist)||obj.hist.some(o=>!o||!["v","d","e"].includes(o.r)||!Number.isInteger(o.g))))fail();
+     }else if(!Number.isFinite(Number(s))||Math.abs(Number(s))>1e12)fail();
+     out[k]=s;
+   }return out
+ }
+ function add(data){
+   const id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),list=slots();
+   try{for(const [k,v] of Object.entries(validate(data)))localStorage.setItem(key(id,k),v);
+     localStorage.setItem(listKey,JSON.stringify(list.concat(id)));return id
+   }catch(e){for(const k of fields)localStorage.removeItem(key(id,k));throw e}
+ }
+ function change(id){if(id&&!slots().includes(id))throw Error("Perfil indisponível.");
+   localStorage.setItem(activeKey,id);location.reload()}
+ const notice=msg=>$("bhNote").textContent=msg;
+ function render(){
+   const list=$("bhList");list.replaceChildren();
+   for(const id of ["",...slots()]){
+     const d=snapshot(id),btn=document.createElement("button"),desc=document.createElement("small");
+     btn.type="button";btn.textContent=label(id)+(id===current?"  ✓":"");desc.textContent=stats(d);btn.appendChild(desc);
+     btn.disabled=id===current;btn.onclick=()=>{try{change(id)}catch{notice("Não foi possível trocar de perfil.")}};list.appendChild(btn);
+   }
+ }
+ function init(){
+   const panel=$("bhPanel");
+   $("bhAccount").onclick=()=>{render();notice("");if(panel.showModal)panel.showModal();else panel.setAttribute("open","");window.BHCloud?.refresh?.()};
+   $("bhClose").onclick=()=>panel.close?panel.close():panel.removeAttribute("open");
+   $("bhNew").onsubmit=e=>{e.preventDefault();const name=$("bhNick").value.trim();if(!name||/[<>]/.test(name))return notice("Escolha um apelido válido.");
+     try{change(add({bnt_nome:name}))}catch{notice("Sem espaço para criar o perfil.")}};
+   $("bhOut").onclick=()=>{
+     const obj={game:"BrasHist",format:1,saved:new Date().toISOString(),data:snapshot()};
+     const file=new Blob([JSON.stringify(obj)],{type:"application/json"});
+     const url=URL.createObjectURL(file),a=document.createElement("a");
+     a.href=url;a.download="BrasHist-"+obj.saved.slice(0,10)+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+     notice("Confira a pasta Downloads. O arquivo contém o apelido e o progresso deste perfil.")};
+   $("bhIn").onchange=async e=>{
+     const f=e.target.files[0];e.target.value="";if(!f)return;
+     try{if(f.size>550000)throw Error();
+       const obj=JSON.parse(await f.text());if(obj.game!=="BrasHist"||obj.format!==1)throw Error();
+       const data=validate(obj.data);if(!confirm("Restaurar em um novo perfil? "+stats(data)))return;
+       change(add(data))
+     }catch{notice("Não foi possível importar. Verifique o arquivo e o espaço disponível.")}};
+ }
+ return {get,set,init,add,change,validate,stats,snapshot,current,label,slots,notice};
+})();
+const guardar=BHProfiles.set,ler=BHProfiles.get;
 const telas=["menu","jogo","fim","avatarTela","trilha","duelos"];
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("menu").hidden){if(!$("modos").hidden){$("modos").hidden=true;$("jogar").focus()}else if(!$("ajuda").hidden){$("ajuda").hidden=true;$("comoJogar").focus()}}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("menu").hidden&&!$("bhPanel").open){if(!$("modos").hidden){$("modos").hidden=true;$("jogar").focus()}else if(!$("ajuda").hidden){$("ajuda").hidden=true;$("comoJogar").focus()}}});
 const mostrar=id=>{telas.forEach(s=>$(s).hidden=s!==id);scrollTo(0,0)};
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 const vibra=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
@@ -973,7 +1088,7 @@ function edPinta(){const c=avEdit,ids=["edC1","edC2","edC3","edC4"],sc=ids.map(i
     if(m<PRECO_CAMISA){comp.textContent=`Faltam 🪙${PRECO_CAMISA-m}`;anima(comp,[{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:300,fill:"none"});vibra(60);return}
     SOM.moeda();guardar("bnt_moedas",m-PRECO_CAMISA);guardar("bnt_itens",JSON.stringify([...meusItens(),sel]));vibra([30,40,80]);
     anima($("avGrande"),[{transform:"scale(1)"},{transform:"scale(1.08)"},{transform:"scale(1)"}],{duration:500,fill:"none"});edPinta()}}
-function salvarAvatar(){avEdit.acess=avEdit.chapeu?Math.min(7,avEdit.chapeu+1):(avEdit.oculos?1:0);if(avEdit.estado&&!meusItens().includes(avEdit.estado))avEdit.estado=meuAvatar().estado||"";guardar("bnt_avatar",JSON.stringify(avEdit));const n=$("avNome").value.trim().slice(0,16);if(n)guardar("bnt_nome",n);else try{localStorage.removeItem("bnt_nome")}catch(e){};history.back();setTimeout(menu,50)}
+function salvarAvatar(){avEdit.acess=avEdit.chapeu?Math.min(7,avEdit.chapeu+1):(avEdit.oculos?1:0);if(avEdit.estado&&!meusItens().includes(avEdit.estado))avEdit.estado=meuAvatar().estado||"";guardar("bnt_avatar",JSON.stringify(avEdit));const n=$("avNome").value.trim().slice(0,16);if(n)guardar("bnt_nome",n);else guardar("bnt_nome",null);history.back();setTimeout(menu,50)}
 
 /* ---------- Procurando oponente ---------- */
 function procurarOponente(){
@@ -1663,5 +1778,5 @@ $("falhaBH").onclick=e=>{
  fotoBH(atual);
 };
 
-if(location.hash)history.replaceState(null,"",location.pathname);menu();abertura();
+if(location.hash)history.replaceState(null,"",location.pathname);BHProfiles.init();menu();abertura();
 </script></body></html>
