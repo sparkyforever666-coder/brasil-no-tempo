@@ -86,6 +86,9 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 #metaBH{font-size:.88rem;color:#ffe198;line-height:1.5}
 #extraBH{background:linear-gradient(140deg,#146975,#103553);color:white}
 #amigoBH{background:linear-gradient(140deg,#6642bd,#302063);color:white}
+#bhLoading{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:16px;color:#d1effa;background:radial-gradient(ellipse,#133b51,#061529);font-weight:600;z-index:2;font-size:.95rem;pointer-events:none}
+#bhLoading:before{content:"";width:32px;height:32px;border-radius:50%;border:3px solid #396577;border-top-color:#72ffd4;animation:compassSpin 1s linear infinite}
+@media(prefers-reduced-motion:reduce){#bhLoading:before{animation:none}}
 #falhaBH{position:absolute;z-index:3;top:35%;left:10%;width:80%;padding:14px;background:#ffda74;color:#201337;border-radius:14px;font-weight:bold}
 .muDetArte{background:radial-gradient(ellipse at 50% 85%,#fff5cc44,transparent 52%),linear-gradient(90deg,#0004,transparent,#0004)}
 .muDetArte:before{content:"";position:absolute;bottom:9px;width:63%;height:23px;border-radius:50%;background:linear-gradient(#fff2bf,#a67436);box-shadow:0 4px #82582c,0 7px #eac47b,0 14px 15px #080518}
@@ -265,7 +268,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 <section id="jogo" hidden>
   <div class="topo"><span class="pill" id="rodada">1/5</span><span id="relogio" hidden></span><span class="pill" id="total">0 pts</span></div>
   <div class="hud mini" id="hudJogo" hidden></div>
-  <div id="liveScore" hidden><span id="liveText"></span><button id="liveLeave">Sair</button></div><div class="palco"><div class="cartao" id="cartao"><button id="falhaBH" hidden>Imagem indisponível · tentar novamente</button><img id="foto" alt="Imagem da rodada"><span class="dica">🔍 toque para ampliar</span></div></div>
+  <div id="liveScore" hidden><span id="liveText"></span><button id="liveLeave">Sair</button></div><div class="palco"><div class="cartao" id="cartao"><div id="bhLoading" hidden role="status">Carregando imagem…</div><button id="falhaBH" hidden>Imagem indisponível · tentar novamente</button><img id="foto" alt="Imagem da rodada"><span class="dica">🔍 toque para ampliar</span></div></div>
   <div class="status" id="status"></div>
 </section>
 <div id="controles" class="barra" hidden>
@@ -1223,7 +1226,7 @@ function edPinta(){const c=avEdit,ids=["edC1","edC2","edC3","edC4"],sc=ids.map(i
 function salvarAvatar(){avEdit.acess=avEdit.chapeu?Math.min(7,avEdit.chapeu+1):(avEdit.oculos?1:0);if(avEdit.estado&&!meusItens().includes(avEdit.estado))avEdit.estado=meuAvatar().estado||"";guardar("bnt_avatar",JSON.stringify(avEdit));const n=$("avNome").value.trim().slice(0,16);if(n)guardar("bnt_nome",n);else guardar("bnt_nome",null);history.back();setTimeout(menu,50)}
 
 /* ---------- Procurando oponente ---------- */
-function procurarOponente(){
+function procurarOponente(){prepararBH(partida[0]);
   const o=duelo.op,ov=$("oponente");ov.hidden=false;
   $("opCard").innerHTML=`<div class="busca">
     <div class="opTit" id="opTit">Procurando oponente<span class="pts3"><i>.</i><i>.</i><i>.</i></span></div>
@@ -1292,7 +1295,7 @@ function abertura(){const sp=$("splash");if(!sp)return;
   animSp(m.onda,[{opacity:.9,transform:"scale(.3)"},{opacity:0,transform:"scale(3)"}],{duration:1000,delay:4200,iterations:2,fill:"none"});
   animSp($("spMarca"),[{opacity:0,transform:"translateX(-50%) scale(1.6)",filter:"blur(4px)"},{opacity:1,transform:"translateX(-50%)",filter:"blur(0)"}],{duration:550,delay:4300,easing:"cubic-bezier(.3,1.5,.5,1)"});
   setTimeout(()=>vibra(25),4250/speed);setTimeout(fim,6300/speed)}
-function contagemPartida(depois){
+function contagemPartida(depois){prepararBH(partida[0]);
   const ov=$("contagem"),num=$("ctNum");if(matchMedia("(prefers-reduced-motion: reduce)").matches){ov.hidden=true;depois();return}ov.hidden=false;
   $("ctRod").textContent=(modoJogo==="trilha"&&EST_MAP[trUF]?EST_MAP[trUF][1]+" · ":"")+`Rodada 1 de ${RODADAS}`;let n=3;
   const passo=()=>{if(ov.hidden)return;
@@ -1714,7 +1717,7 @@ function revelar(){ $("falhaBH").hidden=true;
   else $("prox").onclick=avancar;if(modoJogo==="live")LiveBH.result(eu.t);
   if(hudR){const H=hudR;hudMonta($("hudR"),"hr",H.antesE,H.antesB,H.mE0,H.mB0);
     setTimeout(()=>{if(!$("hudR"))return;if(H.empate){const d=$("hrdE");d.textContent="Empate!";d.style.color="#f3e2b8";anima(d,[{opacity:0},{opacity:1,offset:.3},{opacity:0}],{duration:1500,fill:"forwards"})}else{hudDano("hr",H.lado,H.antes,H.depois,H.dano,H.ko);setTimeout(()=>hudMult("hr",H.quem,H.mNovo,true),900)}},2300)}
-  $("verImg").onclick=()=>Viewer.abrir(atual.f);$("verMapa").onclick=abrirMapa;
+  $("verImg").onclick=()=>Viewer.abrir($("foto").naturalWidth?$("foto").src:atual.f);$("verMapa").onclick=abrirMapa;
   const m=$("mapaModal");m.classList.add("res");$("mTitulo").textContent=`Rodada ${rodada+1}${duelo?"":"/"+RODADAS} · resultado`;$("mOk").textContent="Fechar";$("mOk").disabled=false;
   const txtR=`${atual.p.split(",")[0]} · ${ev?ev[0]+" / "+atual.y:atual.yl}`;
   const vai=()=>{abrirMapa();setTimeout(()=>Mapa.animar([atual.lon,atual.lat],marcas,txtR,r.offsetHeight+40),140)};
@@ -1809,7 +1812,7 @@ function menu(){
   if(A3D.ok){$("globo").hidden=true;$("palco").hidden=false;A3D.vivo($("palco"),meuAvatar(),"palco",{pose:"cruz",arrastar:true})}
   else{$("palco").hidden=true;$("globo").hidden=false;globo.ligar()}}
 
-$("cartao").addEventListener("click",()=>{if(atual)Viewer.abrir(atual.f)});
+$("cartao").addEventListener("click",()=>{if(atual&&$("bhLoading").hidden&&$("falhaBH").hidden)Viewer.abrir($("foto").naturalWidth?$("foto").src:atual.f)});
 $("ano").oninput=e=>mudaAno(e.target.value);
 $("menos").onclick=()=>mudaAno(anos[campo]-1);$("mais").onclick=()=>mudaAno(anos[campo]+1);
 $("menos10").onclick=()=>mudaAno(anos[campo]-10);$("mais10").onclick=()=>mudaAno(anos[campo]+10);
@@ -1886,11 +1889,36 @@ function contextoBH(d){
  if(y<1989)return "A redemocratização abriu espaço para a participação popular na vida política. Observe os espaços públicos desta imagem.";
  return "Depois da Constituição de 1988, os municípios ganharam mais autonomia. Que elementos do passado a cidade preservou nesse lugar?";
 }
+let bhRequest=0,bhPreload=null;
+function prepararBH(d){
+ if(!d||!d.f||bhPreload?.src===d.f||navigator.connection?.saveData)return;
+ bhPreload=new Image();bhPreload.fetchPriority="low";bhPreload.src=d.f
+}
 function fotoBH(d){
- const el=$("foto"),erro=$("falhaBH");erro.hidden=true;
- el.onload=()=>{erro.hidden=true};
- el.onerror=()=>{if(atual===d&&!respondido)erro.hidden=false};
- el.src=d.f;
+ const id=++bhRequest,el=$("foto"),erro=$("falhaBH"),load=$("bhLoading");
+ const valid=()=>id===bhRequest&&atual===d;
+ let done=false,backup=null,delay,limit;
+ const timers=()=>{clearTimeout(delay);clearTimeout(limit)};
+ function ready(){
+ if(!valid()||done||!el.naturalWidth)return;
+ done=true;timers();el.style.visibility="";load.hidden=erro.hidden=true;
+ if(!$("jogo").hidden)prepararBH(partida[rodada+1])
+ }
+ function fail(){
+ if(!valid()||done)return;timers();load.hidden=true;erro.hidden=respondido
+ }
+ function lighter(){
+ if(!valid()||done||backup)return;
+ const url=d.f.replace(/width=\d+/,"width=500");
+ if(url===d.f)return;
+ load.textContent="Buscando uma imagem mais leve…";
+ backup=new Image();backup.onload=()=>{if(valid()&&!done)el.src=url};
+ backup.onerror=()=>{if(el.complete&&!el.naturalWidth)fail()};backup.src=url
+ }
+ erro.hidden=true;load.hidden=false;load.textContent="Carregando imagem…";el.style.visibility="hidden";
+ el.onload=ready;el.onerror=()=>{lighter();if(!backup||backup.complete&&!backup.naturalWidth)fail()};
+ delay=setTimeout(lighter,3500);limit=setTimeout(fail,16000);
+ el.fetchPriority="high";el.src=d.f;
 }
 $("falhaBH").onclick=e=>{
  e.stopPropagation();if(respondido)return;
