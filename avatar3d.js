@@ -23,8 +23,70 @@ function avNorm(c){c={...c};const h=((c.pele|0)*7+(c.cabelo|0)*3+(c.roupa|0)*5+(
 
 const A3D=(()=>{
   if(!window.THREE)return{ok:false};
-  const T=THREE;let R;
-  try{R=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15}catch(e){return{ok:false}}
+  const T=THREE;let R,soft=false;
+  // Rasterização reduzida para navegadores sem WebGL. Mesma cena e câmera.
+  function cpuRenderer(){
+    const cv=document.createElement("canvas"),ctx=cv.getContext("2d"),maps=new WeakMap();
+    let dpr=1,img,zbuf;
+    function pixels(m){
+      if(!m||!m.image||!m.image.getContext)return null;
+      let p=maps.get(m);if(p&&p.ver===m.version)return p;
+      try{const c=m.image;p=c.getContext("2d").getImageData(0,0,c.width,c.height);p.ver=m.version;maps.set(m,p);return p}catch(_){return null}
+    }
+    const vp=new T.Matrix4(),mvp=new T.Matrix4(),nm=new T.Matrix3(),v=new T.Vector3(),n=new T.Vector3();
+    let buf=new Float32Array(4096*6);
+    function draw(obj){
+      if(!obj.isMesh)return;
+      const geo=obj.geometry,m=obj.material,a=geo.attributes,pt=a.position,idx=geo.index&&geo.index.array;
+      if(!pt||!a.normal||!m.color||!m.visible)return;
+      const tex=pixels(m.map),base=m.color.clone().convertLinearToSRGB(),alpha=m.opacity;
+      const W=cv.width,H=cv.height,out=img.data;
+      mvp.multiplyMatrices(vp,obj.matrixWorld);nm.getNormalMatrix(obj.matrixWorld);
+      if(buf.length<pt.count*6)buf=new Float32Array(pt.count*6);
+      const b=buf;
+      for(let i=0,j=0;i<pt.count;i++,j+=6){
+        v.fromBufferAttribute(pt,i).applyMatrix4(mvp);
+        n.fromBufferAttribute(a.normal,i).applyNormalMatrix(nm);
+        b[j]=(v.x+1)*W*.5;b[j+1]=(1-v.y)*H*.5;b[j+2]=v.z;
+        b[j+3]=m.isMeshBasicMaterial?1:.72+.32*Math.max(0,-.38*n.x+.66*n.y+.65*n.z)+.16*Math.max(0,n.x-.8*n.z);
+        if(tex&&a.uv){b[j+4]=a.uv.getX(i)*(tex.width-1);b[j+5]=(1-a.uv.getY(i))*(tex.height-1)}
+      }
+      const len=idx?idx.length:pt.count;
+      for(let i=0;i<len;i+=3){
+        const l=(idx?idx[i]:i)*6,q=(idx?idx[i+1]:i+1)*6,r=(idx?idx[i+2]:i+2)*6;
+        const x=b[l],y=b[l+1],ax=b[q]-x,ay=b[q+1]-y,bx=b[r]-x,by=b[r+1]-y,det=ax*by-ay*bx;
+        if(Math.abs(det)<.0001||(m.side===0&&det>0))continue;
+        const x0=Math.max(0,Math.ceil(Math.min(x,b[q],b[r]))),x1=Math.min(W-1,Math.floor(Math.max(x,b[q],b[r])));
+        const y0=Math.max(0,Math.ceil(Math.min(y,b[q+1],b[r+1]))),y1=Math.min(H-1,Math.floor(Math.max(y,b[q+1],b[r+1])));
+        for(let Y=y0;Y<=y1;Y++)for(let X=x0;X<=x1;X++){
+          const u=((X-x)*by-(Y-y)*bx)/det,w=((Y-y)*ax-(X-x)*ay)/det,h=1-u-w;
+          if(u<-.00001||w<-.00001||h<-.00001)continue;
+          const z=h*b[l+2]+u*b[q+2]+w*b[r+2],p=Y*W+X,j=p*4;
+          if(z>=zbuf[p]||z< -1)continue;
+          let R=255,G=255,B=255,A=alpha;
+          if(tex){
+            const k=4*(Math.round(h*b[l+4]+u*b[q+4]+w*b[r+4])+tex.width*Math.round(h*b[l+5]+u*b[q+5]+w*b[r+5]));
+            R=tex.data[k];G=tex.data[k+1];B=tex.data[k+2];A*=tex.data[k+3]/255;
+          }
+          if(!A)continue;
+          const shade=(h*b[l+3]+u*b[q+3]+w*b[r+3])*A;
+          out[j]=R*base.r*shade+out[j]*(1-A);out[j+1]=G*base.g*shade+out[j+1]*(1-A);out[j+2]=B*base.b*shade+out[j+2]*(1-A);out[j+3]=255*A+out[j+3]*(1-A);
+          if(m.depthWrite)zbuf[p]=z;
+        }
+      }
+    }
+    return {domElement:cv,getPixelRatio:()=>dpr,setPixelRatio:x=>dpr=x,setSize(w,h){
+      w=Math.round(w*dpr);h=Math.round(h*dpr);if(img&&cv.width===w&&cv.height===h)return;
+      cv.width=w;cv.height=h;img=ctx.createImageData(w,h);zbuf=new Float32Array(w*h)
+    },render(scene,cam){
+      scene.updateMatrixWorld();cam.updateMatrixWorld();vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
+      zbuf.fill(2);img.data.fill(0);
+      const trans=[];scene.traverseVisible(obj=>{if(obj.material&&obj.material.transparent)trans.push(obj);else draw(obj)});
+      trans.forEach(draw);ctx.putImageData(img,0,0)
+    }};
+  }
+
+  try{R=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15}catch(e){soft=true;R=cpuRenderer()}
   const lin=c=>new T.Color(c).convertSRGBToLinear();
   const matC={};
   function mat(cor,o){o=o||{};const k=cor+"|"+(o.r==null?.62:o.r)+"|"+(o.op||1);if(!o.map&&matC[k])return matC[k];
@@ -32,7 +94,7 @@ const A3D=(()=>{
     if(!o.map)matC[k]=m;return m}
   const plano=cor=>new T.MeshBasicMaterial({color:lin(cor)});
   function M(geo,m,pos,o){const x=new T.Mesh(geo,m);if(pos)x.position.set(...pos);o=o||{};if(o.rot)x.rotation.set(...o.rot);if(o.esc)x.scale.set(...o.esc);return x}
-  const S=(r,a,b)=>new T.SphereGeometry(r,a||28,b||20);
+  const S=(r,a,b)=>new T.SphereGeometry(r,soft?Math.min(18,a||16):a||28,soft?Math.min(14,b||12):b||20);
   const Cap=(r,l,a)=>new T.CapsuleGeometry(r,l,6,a||16);
   const Cil=(a,b,h,n,o)=>new T.CylinderGeometry(a,b,h,n||28,1,!!o);
   const HC=new T.Vector3(0,3.28,0),HR=.8;
@@ -250,8 +312,8 @@ const A3D=(()=>{
     tronco:{w:160,h:160,pos:[0,2.0,3.9],alvo:[0,1.92,0]},pernas:{w:160,h:160,pos:[0,1.0,4.1],alvo:[0,.88,0]},
     pes:{w:160,h:160,pos:[0,.75,1.9],alvo:[0,.14,.05]},semCab:{w:160,h:160,pos:[0,1.6,6],alvo:[0,1.32,0]},palco:{w:360,h:400,pos:[0,1.9,13.4],alvo:[0,1.3,0]}};
   function camera(p){const k=CAM[p],c=new T.PerspectiveCamera(30,k.w/k.h,.1,60);c.position.set(...k.pos);c.lookAt(...k.alvo);return c}
-  const DPR=Math.min(2,Math.max(1,window.devicePixelRatio||1));
-  function desenha(Sc,p){const k=CAM[p];R.setPixelRatio(p==="corpo"||p==="busto"?DPR:Math.min(2.5,DPR+.5));R.setSize(k.w,k.h,false);R.render(Sc,camera(p));return R.domElement}
+  const DPR=soft?1:Math.min(2,Math.max(1,window.devicePixelRatio||1));
+  function desenha(Sc,p){const k=CAM[p];R.setPixelRatio(soft?1:p==="corpo"||p==="busto"?DPR:Math.min(2.5,DPR+.5));R.setSize(k.w,k.h,false);R.render(Sc,camera(p));return R.domElement}
   function limpa(Sc){Sc.traverse(o=>{if(o.material&&o.material.vertexColors)o.material.dispose();if(o.geometry)o.geometry.dispose();if(o.material&&o.material.map&&o.material.map!==brilhoChao&&o.material.map!==bandeiraBR){o.material.map.dispose();o.material.dispose()}})}
   const cache=new Map();
   function guarda(k,v){cache.set(k,v);if(cache.size>260)cache.delete(cache.keys().next().value);return v}
@@ -285,7 +347,7 @@ const A3D=(()=>{
   function montaPalco(Sc,g){const RG=3.1,raiz=new T.Group();raiz.position.set(0,-RG,0);Sc.add(raiz);
     const sp=new T.Sprite(new T.SpriteMaterial({map:brilhoAzul,depthWrite:false,transparent:true}));sp.scale.set(RG*3.1,RG*3.1,1);sp.position.set(0,0,-RG*.6);raiz.add(sp);
     const giro=new T.Group();raiz.add(giro);
-    const terra=new T.Mesh(new T.SphereGeometry(RG,72,48),new T.MeshStandardMaterial({map:texTerra(),roughness:.85}));
+    const terra=new T.Mesh(new T.SphereGeometry(RG,soft?36:72,soft?24:48),new T.MeshStandardMaterial({map:texTerra(),roughness:.85}));
     const lon=-47.9,lat=-15.8,ph=(lon+180)/360*Math.PI*2,th=(90-lat)*Math.PI/180,P0=new T.Vector3(-Math.cos(ph)*Math.sin(th),Math.cos(th),Math.sin(ph)*Math.sin(th)).normalize();
     const al=new T.Vector3(0,.93,.37).normalize();terra.quaternion.setFromUnitVectors(P0,al);const N=new T.Vector3(0,1,0).applyQuaternion(terra.quaternion),pr=N.sub(al.clone().multiplyScalar(N.dot(al))).normalize(),de=new T.Vector3(0,1,0).sub(al.clone().multiplyScalar(al.y)).normalize();
     terra.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(al,Math.atan2(pr.clone().cross(de).dot(al),pr.dot(de))));giro.add(terra);
@@ -309,7 +371,7 @@ const A3D=(()=>{
     }
     vivos.add(v);if(!raf)raf=requestAnimationFrame(loop);return v}
   function parar(cv){vivos.forEach(v=>{if(v.cv===cv){if(v.detach)v.detach();vivos.delete(v);limpa(v.S)}})}
-  function loop(t){raf=0;if(!vivos.size)return;raf=requestAnimationFrame(loop);if(t-ult<32)return;const dt=Math.min(.1,(t-ult)/1000);ult=t;
+  function loop(t){raf=0;if(!vivos.size)return;raf=requestAnimationFrame(loop);if(t-ult<(soft?80:32))return;const dt=Math.min(.1,(t-ult)/1000);ult=t;
     vivos.forEach(v=>{if(!v.cv.isConnected){parar(v.cv);return}if(!v.cv.offsetParent)return;const U=v.g.userData,P=U.P,s=t/1000+v.ph,b=Math.sin(s*2.1);
       v.g.rotation.y=Math.sin(s*.5)*.32+v.giro;P.tronco.scale.set(1+b*.01,1+b*.015,.8);
       U.gH.position.y=HC.y+b*.018;U.gH.rotation.z=Math.sin(s*.8)*.05;U.gH.rotation.x=Math.sin(s*.6)*.04;U.gH.rotation.y=Math.sin(s*.45)*.12;
