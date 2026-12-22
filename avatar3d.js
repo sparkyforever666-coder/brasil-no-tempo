@@ -209,7 +209,7 @@ const A3D=(()=>{
       const ante=new T.Group();ante.position.set(0,-.52,0);ante.rotation.x=-.12;b.add(ante);
       ante.add(M(Cap(.11,.38,20),longa?mManga:mP,[0,-.22,0]));
       if(longa)ante.add(M(Cil(.105,.105,.07,18),mat(tom(manga,.8)),[0,-.4,0]));
-      const mao=new T.Group();mao.position.set(0,-.48,0);ante.add(mao);
+      const mao=new T.Group();mao.position.set(0,-.46,0);mao.scale.set(1.4,1.06,1.12);mao.rotation.y=-s*.58;ante.add(mao);
       mao.add(M(S(.134,18,12),mP,[0,-.004,0],{esc:[.59,1.04,1]}));
       for(let j=0;j<4;j++){
         const len=[.068,.113,.135,.108][j];
@@ -227,7 +227,7 @@ const A3D=(()=>{
       const cheek=gauss((Math.abs(x)-.405)/.155,(y+.155)/.108)*Math.max(0,z/.7);
       const brow=gauss((Math.abs(x)-.25)/.18,(y-.16)/.095)*Math.max(0,z/.7);
       const tone=1-.17*Math.max(0,-y/.8)**2-.08*brow;
-      xyz.setXYZ(i,x*(1+.075*Math.abs(y)-.26*Math.max(0,-y-.25)),y*.942,z*.93+.019*cheek);
+      xyz.setXYZ(i,x*(1+.075*Math.abs(y)-.26*Math.max(0,-y-.25)),y*.895,z*.93+.019*cheek);
       rgb.push(tone+cheek*.21,tone-cheek*.2,tone-cheek*.14);
     }
     face.setAttribute("color",new T.Float32BufferAttribute(rgb,3));face.computeVertexNormals();
@@ -239,8 +239,8 @@ const A3D=(()=>{
     }
     P.mira=[];P.sobrancelhas=[];
     for(const s of [-1,1]){
-      gH.add(M(S(.15,18,12),mP,[s*.776,-.182,-.02],{esc:[.78,1.12,.68]}));
-      gH.add(M(S(.08,14,10),mat(tom(pele,.76)),[s*.81,-.182,.045],{esc:[.55,1,.43]}));
+      gH.add(M(S(.15,18,12),mP,[s*.776,-.191,-.02],{esc:[.78,1.12,.68]}));
+      gH.add(M(S(.08,14,10),mat(tom(pele,.76)),[s*.81,-.191,.045],{esc:[.55,1,.43]}));
     }
     const olhos=[];
     [-1,1].forEach(s=>{const p=naCara(s*.25,.04,.01);let o=new T.Group();o.position.copy(p);olhando(o);
@@ -257,14 +257,14 @@ const A3D=(()=>{
       }
 
 
-      gR.add(o);olhos.push(o);
-      const sb=new T.Group();sb.position.copy(naCara(s*.316,.26,.03));olhando(sb);gR.add(sb);
+      if(c.oculos!==3)gR.add(o);olhos.push(o);
+      const sb=new T.Group();sb.position.copy(naCara(s*.316,.291,.03));olhando(sb);gR.add(sb);
       const browMat=plano(c.cabelo===0?"#422a25":tom(cab,.78));
       curva(sb,[[-s*.108,c.olhos===2?-.045:0,-.01],[0,.03,0],[s*.105,-.006,-.02]],.033,browMat);
       P.sobrancelhas.push(sb);
     });
     P.olhos=olhos;
-    const nz=M(S(.038,12,10),mat(tom(pele,.9),{r:.55}),null,{esc:[1,.85,1]});nz.position.copy(naCara(0,-.17,.0));gR.add(nz);
+    const nz=M(S(.038,12,10),mat(tom(pele,.9),{r:.55}),null,{esc:[1,.85,1]});nz.position.copy(naCara(0,-.17,.0));if(c.oculos!==3)gR.add(nz);
     let boca;const fb=c.barba===2?.06:.012,bp=naCara(0,-.33,fb);
     if(c.boca===1){boca=new T.Mesh(new T.CircleGeometry(.13,22,Math.PI,Math.PI),plano("#5e1b1b"));boca.position.copy(bp);olhando(boca);const d=M(new T.PlaneGeometry(.19,.035),mBr,[0,-.018,.002]);boca.add(d)}
     else if(c.boca===2){boca=M(Cap(.016,.13,8),plano("#6e2a2a"));boca.position.copy(bp);olhando(boca);boca.rotateZ(Math.PI/2)}
@@ -306,8 +306,8 @@ const A3D=(()=>{
       case 7:gH.add(capa([1.05,1.02,1.02],1));for(let i=0;i<22;i++){const a=i*2.4,r=.25+((i*37)%10)/22,th=.35+((i*13)%9)/14;gH.add(M(S(.17,12,10),mC,[Math.sin(a)*r*.95,.55+Math.cos(th)*.22,Math.cos(a)*r*.75-.08]))}break}
     /* óculos */
     if(c.oculos===3){
-      const g=new T.Group();g.position.set(0,.002,.823);gH.add(g);
-      const frame=mat("#20212a",{r:.36}),mirror=new T.MeshBasicMaterial({map:bandeiraBR});
+      const g=new T.Group();g.position.set(0,.006,.852);gH.add(g);
+      const frame=mat("#20212a",{r:.36}),mirror=new T.MeshBasicMaterial({map:bandeiraBR,toneMapped:false});
       function lens(rim){
         const path=new T.Shape(),w=.251+rim,h=.167+rim,r=.06+rim*.38;
         path.moveTo(-w+r,h);path.lineTo(w-r,h);path.quadraticCurveTo(w,h,w,h-r);
@@ -323,7 +323,7 @@ const A3D=(()=>{
         const side=new T.Group();side.position.set(s*.337,0,-.054);side.rotation.y=-s*.264;g.add(side);
         side.add(M(lens(.048),frame,[0,0,-.039]),M(lens(0),mirror,[0,0,.014]));
         side.add(M(Cap(.012,.051,7),mat("#c4b991"),[s*.263,.148,.017],{rot:[0,0,Math.PI/2]}));
-        curva(g,[[s*.615,.122,-.092],[s*.739,.134,-.246],[s*.794,.086,-.68],[s*.785,.015,-.89]],.033,frame);
+        curva(g,[[s*.615,.122,-.092],[s*.739,.134,-.246],[s*.77,.046,-.68],[s*.759,-.018,-.89]],.033,frame);
       }
       curva(g,[[-.107,.105,.025],[0,.125,.052],[.107,.105,.025]],.04,frame);
     }else     if(c.oculos){const g=new T.Group();g.position.copy(naCara(0,.04,.09));olhando(g);gH.add(g);
@@ -366,7 +366,7 @@ const A3D=(()=>{
     const f=new T.DirectionalLight(0xd1e2ff,.48);f.position.set(4,1,3);Sc.add(f);
     const r=new T.DirectionalLight(0xb5deff,1.65);r.position.set(2,3,-4);Sc.add(r);
     const g=modelo(c,manequim);Sc.add(g);return{S:Sc,g}}
-  const CAM={corpo:{w:300,h:420,pos:[0,2.27,9.0],alvo:[0,2.23,0]},busto:{w:256,h:256,pos:[0,3.2,5.9],alvo:[0,3.05,0]},
+  const CAM={corpo:{w:300,h:420,pos:[0,2.32,9.55],alvo:[0,2.24,0]},busto:{w:256,h:256,pos:[0,3.2,5.9],alvo:[0,3.05,0]},
     cab:{w:160,h:160,pos:[0,3.45,4.7],alvo:[0,3.38,0]},rosto:{w:160,h:160,pos:[0,3.3,3.9],alvo:[0,3.25,0]},
     tronco:{w:160,h:160,pos:[0,1.91,4.38],alvo:[0,1.84,0]},pernas:{w:160,h:160,pos:[0,.76,3.3],alvo:[0,.65,0]},
     pes:{w:160,h:160,pos:[0,.75,1.9],alvo:[0,.14,.05]},semCab:{w:160,h:160,pos:[0,1.6,6],alvo:[0,1.32,0]},palco:{w:360,h:400,pos:[0,2.0,12.55],alvo:[0,1.39,0]}};
@@ -432,20 +432,20 @@ const A3D=(()=>{
   function parar(cv){vivos.forEach(v=>{if(v.cv===cv){if(v.detach)v.detach();vivos.delete(v);limpa(v.S)}})}
   function loop(t){raf=0;if(!vivos.size)return;raf=requestAnimationFrame(loop);if(t-ult<(soft?80:32))return;const dt=Math.min(.1,(t-ult)/1000);ult=t;
     vivos.forEach(v=>{if(!v.cv.isConnected){parar(v.cv);return}if(!v.cv.offsetParent)return;const U=v.g.userData,P=U.P,s=t/1000+v.ph,b=Math.sin(s*2.1);
-      v.g.rotation.y=Math.sin(s*.5)*.14+v.giro;P.tronco.scale.set(1+b*.01,1+b*.015,.8);
+      v.g.rotation.y=Math.sin(s*.5)*.075+v.giro;P.tronco.scale.set(1+b*.01,1+b*.015,.8);
       U.gH.position.y=HC.y+b*.018;U.gH.rotation.z=Math.sin(s*.8)*.05;U.gH.rotation.x=Math.sin(s*.6)*.04;U.gH.rotation.y=Math.sin(s*.45)*.063;
       if(v.pl){v.pl.giro.rotation.y=Math.sin(s*.12)*.45;v.pl.nuv.rotation.y=-s*.05;v.g.rotation.y=Math.sin(s*.4)*.112+v.giro}
       const wave=Math.max(0,Math.min(1,(1.7-v.acena)/.36,v.acena/.37));
       const w=wave*wave*(3-2*wave),cross=v.pose==="cruz"&&!v.kit?1-w:0;
-      const swing=.426+.018*b;
+      const swing=.443+.015*b;
       P.bracoE.rotation.set(-.62*cross,0,-swing+.10*cross);
       P.anteE.rotation.set(-.13-1.29*cross,0,1.32*cross);
       P.bracoD.rotation.set(-.66*cross-.23*w,0,swing-.10*cross+1.56*w);
       P.anteD.rotation.set(-.13-1.17*cross-.18*w,0,-1.30*cross+(1.01+Math.sin(s*10)*.23)*w);
-      P.anteD.position.z=.045*cross;P.maoD.rotation.set(0,-1.38*w,Math.sin(s*10-.43)*.22*w);
+      P.anteD.position.z=.045*cross;P.maoD.rotation.set(0,-.58-.80*w,Math.sin(s*10-.43)*.22*w);
       v.acena=Math.max(0,v.acena-dt);
       U.gH.rotation.z+=.085*w;
-      P.sobrancelhas.forEach((o,i)=>o.position.y=.26+w*(i?.04:.022)+b*.004);
+      P.sobrancelhas.forEach((o,i)=>o.position.y=.291+w*(i?.04:.022)+b*.004);
       P.mira.forEach(o=>{o.position.x=.012*Math.sin(s*.87);o.position.y=.006*Math.cos(s*.67)});
       v.pisca-=dt;if(v.pisca<-.18)v.pisca=2.2+Math.random()*3;
       const open=v.pisca>=0?1:.085+.915*Math.cos(v.pisca*Math.PI/.18)**2;
