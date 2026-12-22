@@ -161,10 +161,38 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 #boutique summary{cursor:pointer;font-weight:750}
 #boutique #shopNote{color:#8deacd;font-weight:700}
 </style>
+<style>
+#ufRoom{margin:auto;width:min(94vw,450px);max-height:94dvh;background:linear-gradient(150deg,#252343,#100f24 70%);color:white;border:1px solid #655b85;border-radius:23px;padding:16px;overflow:auto;font:500 15px/1.4 system-ui;text-align:left}
+#ufRoom::backdrop{background:#08061ddd}
+#ufRoom header,#ufRoom label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#ufRoom h2{font-size:1.25rem;margin:0}
+#ufRoom button,#ufRoom select{min-height:44px;cursor:pointer;border-radius:12px;border:1px solid #ffffff38;color:white;font:700 15px system-ui;background:#302d50;padding:8px 12px}
+#ufRoom select{flex:1;min-width:0;width:100%}
+#ufRoom label{margin-top:8px}
+#ufRoom label span{width:64px;font-size:14px}
+#ufRoom label img{width:36px;border-radius:4px}
+#ufRoom label img[hidden]{display:none}
+#ufRoom #ufWear{background:#ffd16e;color:#16112b;width:100%}
+#ufRoom #ufWear:disabled{opacity:.65}
+#ufRoom #ufGlasses{width:100%;margin-top:8px}
+#ufRoom #ufFigure{height:clamp(168px,34dvh,345px);width:100%;border-radius:16px;background:radial-gradient(ellipse at 50% 80%,#514886,#191933 74%)!important;touch-action:pan-y;overflow:hidden;margin:10px 0;aspect-ratio:auto}
+#ufFigure canvas,#ufFigure svg{width:100%;height:100%;object-fit:contain;display:block}
+#ufRoom p{font-size:14px;color:#e5dffb;margin:10px 0}
+#ufRoom small{display:block;text-align:center;color:#ccc6e8}
+</style>
+<dialog id="ufRoom" aria-labelledby="ufTitle">
+<header><h2 id="ufTitle">Seleção dos estados</h2><b id="ufCoins"></b><button id="ufExit" aria-label="Fechar">✕</button></header>
+<div id="ufFigure"></div>
+<small id="ufHelp">Arraste para girar o avatar</small>
+<label><span>Camisa</span><img alt="" id="shirtFlag"><select id="shirtUF"></select></label>
+<label><span>Óculos</span><img alt="" id="lensFlag"><select id="lensUF"></select></label>
+<p id="ufStatus" role="status"></p>
+<button id="ufWear"></button><button id="ufGlasses">Usar só os óculos · Grátis</button>
+</dialog>
 <dialog id="boutique" aria-labelledby="shopTitle">
 <header class="row"><h2 id="shopTitle">Loja</h2><b id="shopCash"></b><button id="shopExit" aria-label="Fechar loja">✕</button></header>
 <div id="showcase"></div>
-<footer><button id="stateStore">Camisas dos estados →</button>
+<footer><button id="stateStore">Camisas e óculos dos estados →</button>
 <details><summary>BrasHist Premium · Em estudo</summary><p>A proposta inclui uma coleção de trajes por temporada e molduras exclusivas de perfil. Todos os modos continuariam gratuitos, com as mesmas regras e pontuações.</p>Prévia sem cobrança. Ainda não há assinatura disponível.</details>
 <small>Use moedas ganhas nas partidas. Seus itens ficam neste perfil e neste navegador.</small></footer>
 </dialog>
@@ -884,7 +912,7 @@ body:has(#jogo:not([hidden])),body:has(#fim:not([hidden])){background:radial-gra
 <script src="https://cdn.jsdelivr.net/npm/ol@10.3.1/dist/ol.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script src="som.js?v=1"></script><script src="itens.js?v=2"></script>
-<script src="avatar3d.js?v=11"></script>
+<script src="avatar3d.js?v=12"></script>
 <script>
 "use strict";
 if(typeof A3D==="undefined")window.A3D={ok:false};if(typeof SOM==="undefined")window.SOM=new Proxy({estado:()=>({musica:false,efeitos:false})},{get:(o,k)=>o[k]||(()=>{})});if(typeof avNorm!=="function")window.avNorm=c=>({...c});
@@ -1206,6 +1234,7 @@ const ESTADOS=[["AC","Acre","Norte",["#f7d117","#2e8b3d"],"d"],["AP","Amapá","N
 const EST_MAP=Object.fromEntries(ESTADOS.map(e=>[e[0],e])),PRECO_CAMISA=250,REGIOES=["Norte","Nordeste","Centro-Oeste","Sudeste","Sul"];
 const CAM="M26,204C26,162 58,146 100,146C142,146 174,162 174,204Z";
 function camisaSVG(u,c){const e=c.estado&&EST_MAP[c.estado];if(!e)return `<path d="${CAM}" fill="url(#${u}r)"/>`;
+  if(typeof UFKit!=="undefined"&&UFKit.images[e[0]])return `<clipPath id="${u}jersey"><path d="${CAM}"/></clipPath><g clip-path="url(#${u}jersey)"><path d="${CAM}" fill="#101932"/><image x="54" y="149" width="92" height="56" href="${UFKit.images[e[0]].src}" preserveAspectRatio="none"/><path d="M54 149V204M146 149V204" stroke="#ffcf67" stroke-width="3"/><path d="${CAM}" fill="url(#${u}sh)"/></g>`;
   const cores=e[3],t=e[4];let f="";
   if(t==="h"){for(let y=140,i=0;y<210;y+=10,i++)f+=`<rect x="20" y="${y}" width="160" height="10" fill="${cores[i%cores.length]}"/>`}
   else{const w=t==="v"?24:16;for(let x=-90,i=0;x<290;x+=w,i++)f+=`<rect x="${x}" y="60" width="${w}" height="240" fill="${cores[i%cores.length]}"/>`;if(t==="d")f=`<g transform="rotate(35 100 176)">${f}</g>`}
@@ -1241,7 +1270,8 @@ function avatarSVG(c){
     `<ellipse cx="100" cy="123" rx="5" ry="6.5" fill="#6b1f1f"/>`][c.boca];
   const bigode=`<path d="M85,116Q93,108 100,113Q107,108 115,116Q107,114 100,117Q93,114 85,116Z" fill="${sob}"/>`;
   const barba=c.barba===1?bigode:c.barba===2?`<path d="M57,100C59,142 80,151 100,151C120,151 141,142 143,100C137,126 124,135 100,135C76,135 63,126 57,100Z" fill="${sob}"/>${bigode}`:"";
-  const oculos=c.acess===1?`<g fill="rgba(200,230,255,.25)" stroke="#1c1c1c" stroke-width="3"><circle cx="84" cy="97" r="11"/><circle cx="116" cy="97" r="11"/><path d="M95,96L105,96M73,95L58,92M127,95L142,92" fill="none"/></g>`:"";
+  const flagCode=typeof UFKit!=="undefined"&&UFKit.lens(c.oculos);
+  const oculos=flagCode?`<g><path d="M56 90H144" stroke="#121326" stroke-width="5"/>${[60,103].map(x=>`<rect x="${x}" y="86" width="37" height="25" rx="6" fill="#141526"/><image x="${x+3}" y="89" width="31" height="19" href="${UFKit.images[flagCode].src}" preserveAspectRatio="none"/>`).join("")}</g>`:c.acess===1?`<g fill="rgba(200,230,255,.25)" stroke="#1c1c1c" stroke-width="3"><circle cx="84" cy="97" r="11"/><circle cx="116" cy="97" r="11"/><path d="M95,96L105,96M73,95L58,92M127,95L142,92" fill="none"/></g>`:"";
   const ouro=`url(#${u}o)`;
   const acess=["","",
     `<path d="M62,62Q100,-6 138,62Z" fill="#6e4320"/><path d="M34,66Q100,10 166,66Q100,50 34,66Z" fill="#8a5a2b" stroke="#5a3515" stroke-width="2"/><path d="M100,30L104,40L114,40L106,46L109,56L100,50L91,56L94,46L86,40L96,40Z" fill="${ouro}"/>`,
@@ -1326,7 +1356,7 @@ function edItens(k){const c=avEdit,L=(key,lista,f,nada)=>lista.map((n,i)=>({key,
     case "calca":return L("calca",AVX.calca,i=>edT({...c,calca:i},"pernas"));
     case "sapato":return L("sapato",AVX.sapato,i=>edT({...c,sapato:i},"pes"));
     case "chapeu":return L("chapeu",AVX.chapeu,i=>edT({...c,chapeu:i,oculos:0},"cab"),1);
-    case "oculos":return L("oculos",AVX.oculos,i=>edT({...c,oculos:i,chapeu:0},"cab"),1);
+    case "oculos":return L("oculos",AVX.oculos.concat(typeof UFKit==="undefined"?[]:UFKit.codes.map(uf=>EST_MAP[uf][1])),i=>edT({...c,oculos:i,chapeu:0},"cab"),1);
     case "fundo":return AV.fundo.map((f,i)=>({key:"fundo",v:i,sw:`radial-gradient(circle at 50% 38%,${tom(f,1.45)},${tom(f,.6)} 78%)`}))}}
 function edCores(k){const c=avEdit;
   if(k==="cabelo"||k==="barba")return AV.corCab.map((_,j)=>({key:"corCab",v:j,html:edT({...c,corCab:j,chapeu:0,oculos:0,cabelo:k==="barba"?0:c.cabelo,barba:k==="barba"?(c.barba||2):0},"cab")}));
@@ -2001,7 +2031,7 @@ $("comoJogar").onclick=()=>{$("ajuda").hidden=!$("ajuda").hidden};$("ajudaOk").o
  };
  }
  $("shopExit").onclick=()=>panel.close();
- $("stateStore").onclick=()=>{panel.close();edCat="loja";edSub=edSubs("loja")[0][0];abrirAvatar()};
+
  return {open(){paint();panel.showModal();panel.scrollTop=0},colors(){return AV.roupa.map((_,i)=>i).filter(i=>i<8||meusItens().includes(kits[i-8]?.id))}}
 })();
 $("nvLoja").onclick=()=>Boutique.open();
@@ -2602,9 +2632,76 @@ window.BHCloud=(()=>{
  return {refresh(){if(token&&Date.now()>=expires)reset();compare()},dirty(){if(token){compare();note("Houve alterações locais. Salve para atualizar a nuvem.")}}}
 })();
 
+const Regional=(()=>{
+ const room=$("ufRoom"),shirt=$("shirtUF"),lens=$("lensUF");
+ let pending=false;
+ function options(sel,empty){
+   sel.add(new Option(empty,""));
+   for(const r of REGIOES){
+     const group=document.createElement("optgroup");group.label=r;
+     for(const [uf,name,reg] of ESTADOS)if(reg===r)group.append(new Option(name,uf));
+     sel.append(group)
+   }
+ }
+ options(shirt,"Sem camisa estadual");options(lens,"Sem óculos");
+ lens.add(new Option("Manter óculos atuais","keep"));
+ function look(only){
+   const c=avNorm(meuAvatar());
+   if(!only)c.estado=shirt.value;
+   if(lens.value!=="keep")c.oculos=lens.value?UFKit.id(lens.value):0;
+   c.acess=c.chapeu?Math.min(7,c.chapeu+1):(c.oculos?1:0);
+   return c
+ }
+ function price(){return shirt.value&&!meusItens().includes(shirt.value)?PRECO_CAMISA:0}
+ function paint(note=""){
+   pending=false;const m=moedas(),p=price(),c=look(false);
+   $("ufCoins").textContent="🪙 "+m;
+   for(const [id,uf] of [["shirtFlag",shirt.value],["lensFlag",UFKit.lens(c.oculos)]]){
+     $(id).hidden=!uf;if(uf)$(id).src=UFKit.images[uf].src
+   }
+   avatarEm($("ufFigure"),c,{vivo:true,arrastar:true,corpo:true});
+   $("ufHelp").textContent=A3D.ok?"Arraste para girar o avatar":"Prévia em 2D";
+   $("ufWear").disabled=p>m;
+   $("ufWear").textContent=p?(p>m?"Faltam "+(p-m)+" moedas":"Comprar camisa e vestir · 🪙 "+p):"Salvar visual";
+   $("ufGlasses").hidden=!lens.value||lens.value==="keep"||c.oculos===avNorm(meuAvatar()).oculos;
+   $("ufStatus").textContent=note||(p?"A camisa custa "+p+" moedas. Os óculos são grátis.":"Você pode salvar esta combinação sem gastar moedas.")
+ }
+ function save(only){
+   const p=only?0:price(),m=moedas(),items=meusItens();
+   if(p){
+     if(!Number.isSafeInteger(m)||m<p)return paint("Verifique seu saldo.");
+     if(!pending||pending.uf!==shirt.value||pending.m!==m){
+       pending={uf:shirt.value,m};
+       $("ufStatus").textContent="Comprar a camisa de "+EST_MAP[shirt.value][1]+"? Seu saldo ficará em "+(m-p)+" moedas.";
+       $("ufWear").textContent="Confirmar · 🪙 "+p;return
+     }
+     const before=ler("bnt_itens"),after=JSON.stringify([...items,shirt.value]);
+     guardar("bnt_itens",after);
+     if(ler("bnt_itens")!==after)return paint("Não foi possível salvar. Saldo mantido.");
+     guardar("bnt_moedas",m-p);
+     if(ler("bnt_moedas")!==String(m-p)){guardar("bnt_itens",before);return paint("Falha ao salvar a compra.")}
+     SOM.moeda()
+   }
+   const value=JSON.stringify(look(only));guardar("bnt_avatar",value);
+   if(ler("bnt_avatar")!==value)return paint("Não foi possível vestir o item. Confira o armazenamento do navegador.");
+   menu();room.close()
+ }
+ shirt.onchange=lens.onchange=()=>paint();
+ $("ufExit").onclick=()=>room.close();
+ room.onclose=()=>$("ufFigure").replaceChildren();
+ $("ufWear").onclick=()=>save(false);$("ufGlasses").onclick=()=>save(true);
+ return {open(){
+   const c=avNorm(meuAvatar());shirt.value=c.estado||"PA";lens.value=UFKit.lens(c.oculos)||shirt.value;
+   room.showModal();paint();room.scrollTop=0
+ }}
+})();
+$("stateStore").onclick=()=>{$("boutique").close();if(typeof UFKit!=="undefined")Regional.open();else{edCat="loja";edSub="reg:Norte";abrirAvatar()}};
+const openRegional=location.hash==="#estados";
 const openShop=location.hash==="#loja";
 const openToday=location.hash==="#hoje";
 const bhInvite=location.hash.match(/^#desafio-(.{1,120})$/i);
 const livePin=location.hash.match(/^#sala-([A-Z2-9]{10})$/);
-if(location.hash)history.replaceState(null,"",location.pathname);BHProfiles.init();menu();if(bhInvite||livePin||openToday||openShop)$("splash")?.remove();else abertura();if(openShop)Boutique.open();if(openToday)Journey.show();if(bhInvite)FriendsBH.check(bhInvite[1]);if(livePin){$("splash")?.remove();location.hash="duelos";LiveBH.show("Convite recebido. Confirme para entrar.",livePin[1])}
+if(location.hash)history.replaceState(null,"",location.pathname);BHProfiles.init();function startBH(){menu();if(openRegional||bhInvite||livePin||openToday||openShop)$("splash")?.remove();else abertura();if(openRegional&&typeof UFKit!=="undefined")Regional.open();if(openShop)Boutique.open();if(openToday)Journey.show();if(bhInvite)FriendsBH.check(bhInvite[1]);if(livePin){$("splash")?.remove();location.hash="duelos";LiveBH.show("Convite recebido. Confirme para entrar.",livePin[1])}
+}
+if(typeof UFKit!=="undefined")UFKit.ready.then(startBH);else startBH();
 </script></body></html>
