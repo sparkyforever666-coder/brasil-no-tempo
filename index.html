@@ -78,6 +78,16 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 .lojaGrid .item .mini{display:block;width:78%;margin:0 auto 4px;aspect-ratio:1;border-radius:50%;overflow:hidden}.lojaGrid .item .mini svg{width:100%;height:100%;display:block}
 .lojaGrid .item b{display:block;font-size:.72rem;line-height:1.15}.lojaGrid .item small{font-size:.7rem;color:#e8c170;font-weight:800}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><style>
+#metaBH{font-size:.88rem;color:#ffe198;line-height:1.5}
+#extraBH{background:linear-gradient(140deg,#146975,#103553);color:white}
+#amigoBH{background:linear-gradient(140deg,#6642bd,#302063);color:white}
+#falhaBH{position:absolute;z-index:3;top:35%;left:10%;width:80%;padding:14px;background:#ffda74;color:#201337;border-radius:14px;font-weight:bold}
+.muDetArte{background:radial-gradient(ellipse at 50% 85%,#fff5cc44,transparent 52%),linear-gradient(90deg,#0004,transparent,#0004)}
+.muDetArte:before{content:"";position:absolute;bottom:9px;width:63%;height:23px;border-radius:50%;background:linear-gradient(#fff2bf,#a67436);box-shadow:0 4px #82582c,0 7px #eac47b,0 14px 15px #080518}
+.muDetArte .ia{filter:drop-shadow(0 7px 3px #12092e99) drop-shadow(0 0 9px #fff4);margin-bottom:12px}
+.muCard.on{box-shadow:inset 0 0 0 3px #ffffff20, inset 0 -22px 36px #0a051e88,0 4px var(--rd)}
+@media(max-width:365px){.muGrade{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
 <div id="splash" class="splash" aria-label="BrasHist">
   <div class="fotoCard" id="spFoto"><div class="fotoImg"><img id="spImg" alt="Construção do Congresso Nacional, Brasília, 1959"></div><div class="fotoLeg">Brasília · 1959</div></div>
@@ -97,7 +107,9 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
   <div id="modos" class="mdFundo" hidden><div class="mdCaixa"><h3>Como você quer jogar?</h3>
     <button class="mdBtn" id="mdRapida"><span>⚡</span><b>Partida rápida</b><small>5 imagens de todo o Brasil</small></button>
     <button class="mdBtn tr" id="mdTrilha"><span>🗺️</span><b>Trilha dos Estados</b><small id="mdTrilhaTxt">0/27 estados</small></button>
-    <button class="mdX" id="mdFechar">Cancelar</button></div></div>
+    <button class="mdBtn" id="extraBH"><span>📸</span><b>Brasil em fotos</b><small>362 imagens em teste · locais aproximados</small></button>
+<button class="mdBtn" id="amigoBH"><span>🤝</span><b>Aceitar desafio</b><small>Use o código de uma partida rápida</small></button>
+<p id="metaBH"></p><button class="mdX" id="mdFechar">Cancelar</button></div></div>
   <div id="ajuda" class="painel" hidden>
     <div class="somCfg"><button id="tgMusica"></button><button id="tgEfeitos"></button></div>
     <p>1. Observe a imagem. Toque nela para ampliar; use dois dedos para dar zoom.</p>
@@ -162,7 +174,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
 <section id="jogo" hidden>
   <div class="topo"><span class="pill" id="rodada">1/5</span><span id="relogio" hidden></span><span class="pill" id="total">0 pts</span></div>
   <div class="hud mini" id="hudJogo" hidden></div>
-  <div class="palco"><div class="cartao" id="cartao"><img id="foto" alt="Imagem da rodada"><span class="dica">🔍 toque para ampliar</span></div></div>
+  <div class="palco"><div class="cartao" id="cartao"><button id="falhaBH" hidden>Imagem indisponível · tentar novamente</button><img id="foto" alt="Imagem da rodada"><span class="dica">🔍 toque para ampliar</span></div></div>
   <div class="status" id="status"></div>
 </section>
 <div id="controles" class="barra" hidden>
@@ -482,7 +494,7 @@ main{max-width:600px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top))
   <h1 class="titulo3d" style="font-size:2rem" id="fimTitulo">FIM DE JOGO</h1>
   <div class="painel" id="fimPainel"></div>
   <div class="painel liga" id="liga"></div>
-  <button class="btn" id="denovo">Jogar de novo</button>
+  <button class="btn sec" id="enviarBH" hidden>Desafiar um amigo</button><button class="btn" id="denovo">Jogar de novo</button>
   <button class="btn sec" id="voltar">Menu</button>
 </section>
 <div id="viewer" hidden><button class="btn sec" id="fechar">✕ Fechar</button><img id="vimg" alt="Imagem ampliada"></div>
@@ -1182,10 +1194,10 @@ function trColecaoAntiga(){const st=trSt();
     $("trDesc").innerHTML=st.feitos.includes(uf)?`<b>${it[0]} ${esc(it[1])}</b> · ${esc(it[2])}<br><small style="color:#b8b0f0">${esc(e[1])}</small><br>${esc(it[3])}`:`🔒 Conclua a missão de <b>${esc(e[1])}</b> para ganhar este item.`});
   $("trCol").hidden=false}
 function iniciar(modo){
-  modoJogo=modo||modoJogo;SOM.musica(modoJogo==="duelo"?"duelo":"jogo");const trl=modoJogo==="trilha";RODADAS=trl?RODADAS_TRILHA:5;dif=trl?"normal":difInterna();if(trl)trEsc=trParams(trUF);const p=trl?trPool(trUF):pool();if(p.length<1||(!trl&&p.length<RODADAS)){alert("Faltam imagens no jogo.");return}if(trl)RODADAS=Math.min(RODADAS,p.length);
+  modoJogo=modo||modoJogo;SOM.musica(modoJogo==="duelo"?"duelo":"jogo");const trl=modoJogo==="trilha";RODADAS=trl?RODADAS_TRILHA:5;dif=trl?"normal":difInterna();if(trl)trEsc=trParams(trUF);const p=modoJogo==="extra"?window.BHExtra:trl?trPool(trUF):pool();if(p.length<1||(!trl&&p.length<RODADAS)){alert("Faltam imagens no jogo.");return}if(trl)RODADAS=Math.min(RODADAS,p.length);
   if(location.hash!=="#jogo")location.hash="jogo";globo.desligar();
   // no Difícil, garante pelo menos uma obra com ano do evento
-  partida=trl?trPartida(p):montarPartida(p,modoJogo==="duelo"?p.length:RODADAS);
+  if(modoJogo==="amigo")dif=convite.regra;partida=modoJogo==="amigo"?convite.fotos.slice():trl?trPartida(p):montarPartida(p,modoJogo==="duelo"?p.length:RODADAS);
   if(modoJogo==="solo"&&dif==="dificil"&&!partida.some(d=>EVENTOS[d.t])){const e=embaralhar(p.filter(d=>EVENTOS[d.t]));if(e.length)partida[Math.floor(Math.random()*RODADAS)]=e[0]}
   rodada=0;total=0;hist=[];
   if(modoJogo==="duelo"){duelo={op:escolherOponente(),meu:0,dele:0,vE:VIDA,vB:VIDA,mE:1,mB:1};procurarOponente()}else{duelo=null;mostrar("jogo");contagemPartida(novaRodada)}}
@@ -1201,7 +1213,7 @@ function novaRodada(){
   if(rodada>=partida.length)partida=partida.concat(montarPartida(pool(),pool().length));
   atual=partida[rodada];palpite=null;respondido=false;anos={ev:1850,ob:1850};
   $("rodada").textContent=duelo?`Rodada ${rodada+1}`:`Rodada ${rodada+1}/${RODADAS}`;marcaVista(atual);topoPlacar();
-  $("foto").src=atual.f;const c=$("cartao");c.classList.remove("entra");void c.offsetWidth;c.classList.add("entra");
+  fotoBH(atual);const c=$("cartao");c.classList.remove("entra");void c.offsetWidth;c.classList.add("entra");
   Mapa.iniciar();Mapa.reset();const ev=duplo(atual);$("abas").hidden=!ev;escolheCampo(ev?"ev":"ob");
   $("controles").hidden=false;$("resultado").hidden=true;document.querySelector(".dica").hidden=false;$("resultado").classList.remove("sobreMapa");$("mapaModal").classList.remove("res");fecharMapaSeAberto();
   $("chutar").disabled=true;$("status").textContent=ev?"🎨 Pintura de um fato anterior: responda os dois anos":"📍 Local ainda não marcado";
@@ -1303,7 +1315,7 @@ function textoErroAno(ev,anos,item){
 
 /* ---------- Resultado da rodada ---------- */
 function contar(el,ate){let v=0;const passo=Math.max(1,Math.ceil(ate/25));const t=setInterval(()=>{v=Math.min(ate,v+passo);el.textContent=v;if(v>=ate)clearInterval(t)},30)}
-function revelar(){
+function revelar(){ $("falhaBH").hidden=true;
   respondido=true;const ev=duplo(atual);
   const meuP=duelo?duelo.r.meuP:palpite,meusAnos=duelo?duelo.r.meusAnos:{...anos};
   const eu=avaliar(atual,meuP,meusAnos);total+=eu.t;SOM.revelar(eu.t);
@@ -1331,8 +1343,8 @@ function revelar(){
   const r=$("resultado");r.classList.add("sobreMapa");r.hidden=false;r.style.animation="none";void r.offsetWidth;r.style.animation="";
   r.innerHTML=`<h3>${esc(atual.t)}</h3><div class="sub2">${esc(atual.tp)} · ${esc(atual.a)}</div>${corpo}
    <div class="anoBox">${ah.html}</div>
-   <div>📍 ${esc(atual.p)} · 📅 ${certo}</div>${ev?`<div class="fonte">Evento retratado: ${esc(ev[1])} (${ev[0]}). A obra é de ${atual.y}.</div>`:""}
-   <p class="fonte">${esc(atual.lic)} · <a href="${esc(atual.u)}" target="_blank" rel="noopener">fonte</a></p>
+   <div>📍 ${esc(atual.p)}${modoJogo==="extra"?" · localização aproximada":""} · 📅 ${certo}</div>${ev?`<div class="fonte">Evento retratado: ${esc(ev[1])} (${ev[0]}). A obra é de ${atual.y}.</div>`:""}
+   <p class="fonte">${esc(contextoBH(atual))}</p><p class="fonte">${esc(atual.lic)} · <a href="${esc(atual.u)}" target="_blank" rel="noopener">fonte</a></p>
    <div class="linha"><button class="btn sec mini" id="verImg" aria-label="Ver imagem">🖼️</button><button class="btn sec mini" id="verMapa" aria-label="Ver mapa">🗺️</button>${duelo?`<div class="autoProx" id="prox"><span id="proxTxt">Próxima rodada em instantes…</span><i id="proxBar"></i></div>`:`<button class="btn" id="prox">${rodada<RODADAS-1?"Próxima rodada ▶":"Ver resultado 🏆"}</button>`}</div>`;
   ah.anima();
   const avancar=()=>{if(duelo&&duelo.ko){fim();return}if(++rodada<RODADAS||duelo)novaRodada();else fim()};
@@ -1369,11 +1381,13 @@ function patente(t){return t>=850?"🏛️ Mestre da História":t>=600?"📜 His
 function fim(){
   marcaDia();pararRelogio();$("controles").hidden=true;$("resultado").hidden=true;$("mapaModal").classList.remove("res");fecharMapaSeAberto();mostrar("fim");
   const trl=!duelo&&modoJogo==="trilha",tr=trl?trFim():null;
-  const rec=+(ler("bnt_recorde")||0);if(!trl&&total>rec)guardar("bnt_recorde",total);
-  const ganhoXP=duelo?duelo.meu+(duelo.vE>duelo.vB?150:duelo.vE===duelo.vB?50:0):total,ganhoM=trl?(tr.venceu?PREMIO_TRILHA:0):ganhoXP;guardar("bnt_xp",xp()+ganhoXP);guardar("bnt_moedas",moedas()+ganhoM);if(trl&&tr.venceu)setTimeout(()=>SOM.moeda(),900);
+  const rec=+(ler("bnt_recorde")||0);if(modoJogo==="solo"&&total>rec)guardar("bnt_recorde",total);
+  $("enviarBH").hidden=modoJogo!=="solo";
+ const premio=premiosBH();
+ const ganhoXP=modoJogo==="amigo"?0:duelo?duelo.meu+(duelo.vE>duelo.vB?150:duelo.vE===duelo.vB?50:0):total,ganhoM=trl?(tr.venceu?PREMIO_TRILHA:0):ganhoXP;guardar("bnt_xp",xp()+ganhoXP);guardar("bnt_moedas",moedas()+ganhoM+premio.bonus);if(trl&&tr.venceu)setTimeout(()=>SOM.moeda(),900);
   $("liga").hidden=trl||!!duelo;$("voltar").textContent=trl?"Voltar à trilha 🗺️":"Menu";
-  if(!duelo&&!trl){let n=nivelJogador();if(total>=650)n+=.3;else if(total<300)n-=.3;guardar("bnt_nivel",Math.min(10,Math.max(1,n)))}
-  const xpTxt=`<p style="text-align:center;font-weight:800;color:var(--ouro)">+${ganhoXP} XP · +${ganhoM} 🪙 · total ${xp()} XP</p>`;
+  if(modoJogo==="solo"){let n=nivelJogador();if(total>=650)n+=.3;else if(total<300)n-=.3;guardar("bnt_nivel",Math.min(10,Math.max(1,n)))}
+  const xpTxt=`<p style="text-align:center;color:#ffe198">${premio.txt}${modoJogo==="amigo"?(total===convite.pontos?"Empate":total>convite.pontos?"Você venceu":"Seu amigo venceu")+" · "+total+" × "+convite.pontos+" · Amistoso":""}</p><p style="text-align:center;font-weight:800;color:var(--ouro)">+${ganhoXP} XP · +${ganhoM} 🪙 · total ${xp()} XP</p>`;
   if(duelo){const o=duelo.op,v=duelo.vE>duelo.vB,e=duelo.vE===duelo.vB;
     let seq=sequencia(),niv=nivelJogador();
     if(e){seq=0}else if(v){seq=seq>0?seq+1:1;niv=Math.min(10,niv+.5)}else{seq=seq<0?seq-1:-1;niv=Math.max(1,niv-.5)}
@@ -1393,7 +1407,7 @@ function fim(){
     contar($("placar"),total);$("denovo").textContent=tr.venceu?(prox&&tr.novo?`Ir para ${prox[1]} ▶`:"Jogar de novo"):"Tentar de novo";
     if(tr.novo){const tok=++itemTok;setTimeout(()=>{if(tok===itemTok&&!$("fim").hidden)itemGanho(tr)},1500)}}
   else{SOM.musica(null);SOM.fim("solo");$("fimTitulo").textContent="FIM DE JOGO";
-    $("fimPainel").innerHTML=`<div class="grande" id="placar">0</div><div class="patente">${patente(total)}</div><div class="hist">${hist.map(h=>`<p><span>${esc(h[0])}</span><b>${h[1]}</b></p>`).join("")}<p><span>Recorde</span><b>${Math.max(rec,total)}</b></p></div>${xpTxt}`;
+    $("fimPainel").innerHTML=`<div class="grande" id="placar">0</div><div class="patente">${patente(total)}</div><div class="hist">${hist.map(h=>`<p><span>${esc(h[0])}</span><b>${h[1]}</b></p>`).join("")}<p><span>Recorde</span><b>${modoJogo==="solo"?Math.max(rec,total):rec}</b></p></div>${xpTxt}`;
     contar($("placar"),total);$("denovo").textContent="Jogar de novo"}
   if(!trl)$("liga").innerHTML=liga(duelo?duelo.meu:total)}
 const TITULOS=[[0,"TURISTA DO TEMPO"],[1500,"VIAJANTE"],[4000,"EXPLORADOR"],[8000,"HISTORIADOR"],[15000,"CRONISTA"],[25000,"MESTRE DA HISTÓRIA"],[40000,"LENDA DO BRASIL"]];
@@ -1419,7 +1433,7 @@ function fundoMenu(){const el=$("mnFundo");if(el.childElementCount)return;
     let h="";for(let i=0;i<7;i++)h+=(i+li)%3===1?cartaoMapa(li*7+i):`<div class="mnCartao" style="transform:rotate(${((i*37+li*11)%9-4)*.8}deg)"><img alt="" src="${fotos[fi++%fotos.length]}"></div>`;
     f.innerHTML=h+h;el.appendChild(f);
     const a=f.animate(dir<0?[{transform:"translateX(0)"},{transform:"translateX(-50%)"}]:[{transform:"translateX(-50%)"},{transform:"translateX(0)"}],{duration:dur*1000,iterations:Infinity,easing:"linear"});a.currentTime=li*9000})}
-function menu(){pararRelogio();fundoMenu();SOM.musica("menu");pintaSom();$("controles").hidden=true;$("resultado").hidden=true;$("mapaModal").hidden=true;$("oponente").hidden=true;mostrar("menu");
+function menu(){$("metaBH").textContent=missaoBH().texto+" · "+medalhasBH().length+"/3 medalhas "+medalhasBH().join(" · ");pararRelogio();fundoMenu();SOM.musica("menu");pintaSom();$("controles").hidden=true;$("resultado").hidden=true;$("mapaModal").hidden=true;$("oponente").hidden=true;mostrar("menu");
   const rec=ler("bnt_recorde");$("recorde").textContent=rec?`🏆 Seu recorde: ${rec} pontos`:"";
   const x=xp(),t=tituloXP(x);$("nivelTxt").textContent=t.prox?`${x} / ${t.prox}`:`${x}`;$("mnTitulo").textContent=t.nome;
   requestAnimationFrame(()=>$("mnBarra").style.width=(t.prox?Math.max(2,Math.min(100,(x-t.ini)/(t.prox-t.ini)*100)):100)+"%");
@@ -1448,6 +1462,89 @@ $("voltar").onclick=()=>{if(location.hash)history.back();else menu()};
 addEventListener("hashchange",()=>{const h=location.hash;if(h!=="#zoom")$("viewer").hidden=true;if(h!=="#mapa")$("mapaModal").hidden=true;if(h==="#trilha"){abrirTrilha();return}if(h==="#duelos"){abrirDuelos();return}if(!h&&($("menu").hidden||!$("oponente").hidden))menu()});
 $("perfil").onclick=abrirAvatar;$("avSorte").onclick=()=>{const r=n=>Math.floor(Math.random()*n);avEdit=avNorm({...avatarAleatorio(),cabelo:r(8),barba:r(4),camisa:r(6),calca:r(4),corCalca:r(8),sapato:r(4),corSapato:r(7),chapeu:Math.random()<.4?1+r(8):0,oculos:Math.random()<.3?1+r(4):0});vibra(15);desenhaEditor()};$("avVoltar").onclick=()=>history.back();$("avSalvar").onclick=salvarAvatar;
 $("comoJogar").onclick=()=>{$("ajuda").hidden=!$("ajuda").hidden};$("ajudaOk").onclick=()=>{$("ajuda").hidden=true};$("tgMusica").onclick=()=>{SOM.ligarMusica(!SOM.estado().musica);pintaSom()};$("tgEfeitos").onclick=()=>{SOM.ligarEfeitos(!SOM.estado().efeitos);pintaSom()};$("mnSom").onclick=()=>{const e=SOM.estado(),v=!(e.musica||e.efeitos);SOM.ligarMusica(v);SOM.ligarEfeitos(v);pintaSom()};$("nvAjuda").onclick=()=>$("comoJogar").click();$("nvDuelo").onclick=()=>$("duelar").click();$("nvLoja").onclick=()=>{edCat="loja";edSub=edSubs("loja")[0][0];abrirAvatar()};
-DADOS.forEach(d=>{const i=new Image();i.src=d.f});
+// BrasHist: partidas entre amigos por código, sem enviar dados pessoais
+let convite=null;
+const chaveDia=()=>new Date().toLocaleDateString("sv-SE");
+function codigoBH(){
+ return "BH1-"+dif.charAt(0)+"-"+partida.map(d=>DADOS.indexOf(d)).join(".")+"-"+total;
+}
+function lerConvite(str){
+ str=(str.match(/BH1-[fnd]-[\d.]+-\d+/i)||[str])[0];
+ const m=/^BH1-([fnd])-(\d{1,3}(?:\.\d{1,3}){4})-(\d{1,4})$/i.exec(str.trim());
+ if(!m||+m[3]>1000)return null;
+ const fotos=m[2].split(".").map(i=>DADOS[+i]);
+ if(fotos.includes(undefined)||new Set(fotos).size!==5)return null;
+ return {fotos,pontos:+m[3],regra:({f:"facil",n:"normal",d:"dificil"})[m[1].toLowerCase()]};
+}
+$("amigoBH").onclick=()=>{
+ const v=prompt("Cole o código BH1 recebido de um amigo. São 5 imagens iguais, fora da liga.");
+ if(!v)return;
+ convite=lerConvite(v);
+ if(!convite)return alert("Código inválido. Confira a mensagem original.");
+ $("modos").hidden=true;iniciar("amigo");
+};
+$("enviarBH").onclick=async()=>{
+ const code=codigoBH();
+ const msg="BrasHist • Fiz "+total+" pontos. Consegue superar? Abra https://sparkyforever666-coder.github.io/brasil-no-tempo/ e escolha Jogar → Aceitar desafio. Código: "+code;
+ try{if(navigator.share){await navigator.share({text:msg});return}
+ await navigator.clipboard.writeText(msg);alert("Convite copiado!")}catch(e){if(e.name!=="AbortError")prompt("Copie o código do desafio",code)}
+};
+$("extraBH").onclick=async()=>{
+ const b=$("extraBH");b.disabled=true;
+ try{
+ if(!window.BHExtra)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.onload=resolve;s.onerror=reject;s.src="acervo-v1.js";document.head.append(s)});
+ if(!Array.isArray(window.BHExtra)||window.BHExtra.length<5)throw Error();
+ if(!$("modos").hidden){$("modos").hidden=true;iniciar("extra")}
+ }catch(e){alert("Não foi possível abrir as fotos extras. Confira a conexão.")}finally{b.disabled=false}
+};
+function missaoBH(){
+ const dia=chaveDia(),meta=[400,450,500,550,600][new Date().getDay()%5];
+ const ja=ler("bh_dia")===dia;
+ return {dia,meta,ja,texto:ja?"✓ Missão cumprida hoje":"Missão diária · "+meta+" pontos em uma partida rápida · +100 moedas"};
+}
+function medalhasBH(){
+ let lista=[];
+ try{lista=JSON.parse(ler("bh_medalhas")||"[]")}catch{}
+ return Array.isArray(lista)?lista:[];
+}
+function premiosBH(){
+ const m=missaoBH(),ok=modoJogo==="solo"&&!m.ja&&total>=m.meta;
+ if(ok)guardar("bh_dia",m.dia);
+ const velhas=medalhasBH(),novas=[];
+ if(modoJogo==="solo"){
+ for(const [nome,ganhou] of [["Primeira viagem",true],["Olhar atento",hist.some(h=>h[1]>=180)],["Mestre das pistas",total>=850]])
+ if(ganhou&&!velhas.includes(nome))novas.push(nome);
+ guardar("bh_medalhas",JSON.stringify(velhas.concat(novas)));
+ }
+ return {bonus:ok?100:0,txt:(ok?"✓ Missão diária · +100 moedas<br>":"")+novas.map(n=>"🏅 "+n).join(" · ")};
+}
+function contextoBH(d){
+ const notas={"A Primeira Missa no Brasil":"Victor Meirelles pintou a cena em 1860, séculos depois da missa de 1500. Observe como ele distribuiu os grupos em torno da cruz.","Independência ou Morte":"Pedro Américo concluiu a obra em 1888. A cena de 1822 foi construída para destacar o protagonismo de D. Pedro.","Pelznickel de Guabiruba":"Na tradição natalina de Guabiruba, os Pelznickel usam máscaras e vestimentas de materiais naturais. Quais detalhes da foto ajudam a identificar essa tradição?"};
+ if(notas[d.t])return notas[d.t];
+ const y=d.y;
+ if(y===1822)return "Em 1822, a independência política não encerrou a escravidão. Que relações sociais aparecem na imagem?";
+ if(y<1822)return "No período colonial, as imagens também refletiam os interesses de quem as encomendava. Quem aparece em destaque?";
+ if(y<1889)return "No Brasil imperial, a escravidão perdurou até 1888. Que grupos sociais aparecem ou ficam fora deste enquadramento?";
+ if(y<1930)return "Na Primeira República, reformas urbanas mudaram diversas cidades. Observe as ruas, construções e formas de transporte.";
+ if(y<1964)return "A industrialização acelerou o crescimento urbano no século XX. Que sinais de mudança você reconhece?";
+ if(y<1985)return "Durante a ditadura militar, grandes obras transformaram a paisagem brasileira. Quais intervenções humanas aparecem aqui?";
+ if(y<1989)return "A redemocratização abriu espaço para a participação popular na vida política. Observe os espaços públicos desta imagem.";
+ return "Depois da Constituição de 1988, os municípios ganharam mais autonomia. Que elementos do passado a cidade preservou nesse lugar?";
+}
+function fotoBH(d){
+ const el=$("foto"),erro=$("falhaBH");erro.hidden=true;
+ el.onload=()=>{erro.hidden=true};
+ el.onerror=()=>{if(atual===d&&!respondido)erro.hidden=false};
+ el.src=d.f;
+}
+$("falhaBH").onclick=e=>{
+ e.stopPropagation();if(respondido)return;
+ if(modoJogo==="extra"){
+ const p=window.BHExtra.filter(d=>!partida.includes(d));const alt=montarPartida(p,1)[0];
+ if(alt){atual=partida[rodada]=alt;marcaVista(alt)}
+ }
+ fotoBH(atual);
+};
+
 if(location.hash)history.replaceState(null,"",location.pathname);menu();abertura();
 </script></body></html>
